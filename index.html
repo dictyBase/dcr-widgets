@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DCR Widgets Playground</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: #f1f6f4;
+        color: #16302b;
+        padding: 40px 20px 80px;
+      }
+      main {
+        max-width: 900px;
+        margin: 0 auto;
+        display: grid;
+        gap: 40px;
+      }
+      section {
+        background: #ffffff;
+        border: 1px solid #d7e5e0;
+        border-radius: 16px;
+        padding: 28px;
+      }
+      section.dark-card {
+        background: #0d211d;
+        border-color: #264a43;
+        color: #eef6f4;
+      }
+      h2 {
+        margin: 0 0 16px;
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        opacity: 0.75;
+      }
+      dcr-search-box:not(:defined) {
+        visibility: hidden;
+        opacity: 0;
+        animation: dcr-defined-fallback 0.2s 2s forwards;
+      }
+      @keyframes dcr-defined-fallback {
+        to {
+          visibility: visible;
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section>
+        <h2>Default Green Theme + Hero (dicty / lg)</h2>
+        <dcr-search-box show-hero backdrop></dcr-search-box>
+      </section>
+
+      <section>
+        <h2>Nord Theme + Custom Option C URL Templates (md)</h2>
+        <dcr-search-box
+          theme="nord"
+          size="md"
+          strain-url-template="https://example.org/stocks?strain={id}"
+          plasmid-url-template="https://example.org/stocks?plasmid={id}"
+          catalog-url-template="https://example.org/stocks?search={query}"
+        ></dcr-search-box>
+      </section>
+
+      <section class="dark-card">
+        <h2>Dark Theme (sm)</h2>
+        <dcr-search-box theme="dark" size="sm" target="_blank"></dcr-search-box>
+      </section>
+    </main>
+    <script type="module" src="/src/index.ts"></script>
+  </body>
+</html>

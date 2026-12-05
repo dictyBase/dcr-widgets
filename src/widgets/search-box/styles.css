@@ -1,0 +1,60 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "../../shared/theme.css";
+@source "./**/*.ts";
+
+@theme inline {
+  --color-dcr-surface: var(--_surface);
+  --color-dcr-strip: var(--_strip);
+  --color-dcr-ink: var(--_ink);
+  --color-dcr-muted: var(--_muted);
+  --color-dcr-border: var(--_border);
+  --color-dcr-accent: var(--_accent);
+  --color-dcr-accent-hover: var(--_accent-hover);
+  --color-dcr-accent-fg: var(--_accent-fg);
+  --color-dcr-active-bg: var(--_active-bg);
+  --color-dcr-hover-bg: var(--_hover-bg);
+  --color-dcr-strain-bg: var(--_strain-bg);
+  --color-dcr-strain-fg: var(--_strain-fg);
+  --color-dcr-strain-border: var(--_strain-border);
+  --color-dcr-plasmid-bg: var(--_plasmid-bg);
+  --color-dcr-plasmid-fg: var(--_plasmid-fg);
+  --color-dcr-plasmid-border: var(--_plasmid-border);
+  --color-dcr-hero-eyebrow: var(--_hero-eyebrow);
+  --color-dcr-hero-title: var(--_hero-title);
+  --color-dcr-hero-subtitle: var(--_hero-subtitle);
+  --radius-dcr-bar: var(--_radius);
+  --radius-dcr-btn: var(--_btn-radius);
+  --radius-dcr-dropdown: var(--_dropdown-radius);
+}
+
+input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.dcr-root {
+  max-width: var(--_max-width);
+}
+
+.dcr-bar-surface {
+  box-shadow: var(--_bar-shadow);
+}
+
+.dcr-bar-surface:focus-within {
+  border-color: var(--_accent);
+  box-shadow: 0 0 0 3px var(--_ring), var(--_bar-shadow);
+}
+
+.dcr-dropdown-surface {
+  box-shadow: var(--_dropdown-shadow);
+}
+
+.dcr-backdrop {
+  background-color: var(--_backdrop);
+}
+
+.dcr-row-active {
+  box-shadow: inset 3px 0 0 var(--_accent);
+}
