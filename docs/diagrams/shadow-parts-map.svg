@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1000 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="parts-title parts-desc" id="parts-root">
+  <title id="parts-title">Annotated map of all 12 Shadow Parts on dcr-search-box</title>
+  <desc id="parts-desc">Exploded layout diagram mapping every Shadow Part (backdrop, hero, form, bar, input, clear, submit, dropdown, item, badge-strain, badge-plasmid, and footer-link) to its exact element inside dcr-search-box, plus a ::part() customization preview.</desc>
+  <defs>
+    <style>
+      #parts-root { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #16302b; }
+      .mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; }
+    </style>
+    <marker id="part-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#0a4f47"/>
+    </marker>
+  </defs>
+
+  <rect width="1000" height="540" fill="#f5f5f5"/>
+
+  <rect x="28" y="18" width="166" height="22" rx="4" fill="#16302b"/>
+  <text x="111" y="33" fill="#ffffff" font-size="10" font-weight="700" class="mono" text-anchor="middle">12 SHADOW PARTS</text>
+  <text x="208" y="33" fill="#16302b" font-size="13.5" font-weight="700">Target exact internal elements with dcr-search-box::part(...)</text>
+
+  <!-- Center widget anatomy inside simulated backdrop box -->
+  <rect x="236" y="54" width="528" height="398" rx="12" fill="#d2e0dc" stroke="#0b746a" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <!-- Inner elevated container -->
+  <rect x="266" y="72" width="468" height="362" rx="10" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.2"/>
+
+  <!-- Hero section -->
+  <rect x="286" y="84" width="428" height="62" rx="8" fill="#f8fbfa" stroke="#b7ddd4" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="500" y="102" fill="#0b746a" font-size="9.5" font-weight="700" text-anchor="middle" letter-spacing="0.08em">DICTY STOCK CENTER</text>
+  <text x="500" y="124" fill="#16302b" font-size="18" font-weight="800" text-anchor="middle">Explore the Catalog</text>
+  <text x="500" y="139" fill="#5a6a66" font-size="10" text-anchor="middle">Central repository for Dictyostelium strains and plasmids…</text>
+
+  <!-- Form + Bar -->
+  <rect x="286" y="158" width="428" height="60" rx="12" fill="#ffffff" stroke="#0b746a" stroke-width="1.5"/>
+  <!-- Input area -->
+  <rect x="296" y="168" width="322" height="40" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 2"/>
+  <text x="308" y="193" fill="#16302b" font-size="15">sadA</text>
+  <!-- Clear btn -->
+  <circle cx="640" cy="188" r="14" fill="#f1f6f4" stroke="#b7ddd4" stroke-width="1"/>
+  <path d="M635.5 183.5 L644.5 192.5 M644.5 183.5 L635.5 192.5" stroke="#5a6a66" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- Submit btn -->
+  <rect x="664" y="168" width="40" height="40" rx="8" fill="#0b746a"/>
+  <circle cx="682" cy="186" r="5.5" fill="none" stroke="#ffffff" stroke-width="2"/>
+  <line x1="686" y1="190" x2="690" y2="194" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Dropdown -->
+  <rect x="286" y="228" width="428" height="190" rx="10" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.4"/>
+  <!-- Item 1 (Strain) -->
+  <path d="M287 238 Q287 229 296 229 H704 Q713 229 713 238 V284 H287 Z" fill="#dcefea"/>
+  <rect x="300" y="242" width="50" height="18" rx="4" fill="#dcefea" stroke="#0a4f47" stroke-width="1"/>
+  <text x="325" y="254" fill="#0a4f47" font-size="9" font-weight="700" class="mono" text-anchor="middle">STRAIN</text>
+  <text x="362" y="255" fill="#0b746a" font-size="12.5" font-weight="700">axeA1,sadA-[sadA-KO]</text>
+  <text x="362" y="273" fill="#5a6a66" font-size="10.5">DBS0236922 · Genotype</text>
+
+  <!-- Item 2 (Plasmid) -->
+  <line x1="287" y1="284" x2="713" y2="284" stroke="#d7e5e0" stroke-width="2"/>
+  <rect x="300" y="298" width="56" height="18" rx="4" fill="#fef3c7" stroke="#8a5b16" stroke-width="1"/>
+  <text x="328" y="310" fill="#8a5b16" font-size="9" font-weight="700" class="mono" text-anchor="middle">PLASMID</text>
+  <text x="368" y="311" fill="#0b746a" font-size="12.5" font-weight="700">pSadA-GFP</text>
+  <text x="368" y="329" fill="#5a6a66" font-size="10.5">DBP0000123 · Plasmid name</text>
+
+  <!-- Footer link -->
+  <line x1="287" y1="364" x2="713" y2="364" stroke="#d7e5e0" stroke-width="1"/>
+  <path d="M287 365 H713 V408 Q713 417 704 417 H296 Q287 417 287 408 Z" fill="#f1f6f4"/>
+  <text x="300" y="396" fill="#0b746a" font-size="12" font-weight="700">See all search results for &quot;sadA&quot; →</text>
+
+  <!-- LEFT LABELS (6 parts) -->
+  <!-- 1. backdrop -->
+  <rect x="24" y="56" width="186" height="34" rx="6" fill="#ffffff" stroke="#0a4f47" stroke-width="1.1"/>
+  <text x="34" y="77" fill="#0a4f47" font-size="11" font-weight="700" class="mono">::part(backdrop)</text>
+  <line x1="210" y1="73" x2="244" y2="73" stroke="#0a4f47" stroke-width="1.3" marker-end="url(#part-arrow)"/>
+
+  <!-- 2. hero -->
+  <rect x="24" y="100" width="186" height="34" rx="6" fill="#ffffff" stroke="#0a4f47" stroke-width="1.1"/>
+  <text x="34" y="121" fill="#0a4f47" font-size="11" font-weight="700" class="mono">::part(hero)</text>
+  <line x1="210" y1="117" x2="286" y2="117" stroke="#0a4f47" stroke-width="1.3" marker-end="url(#part-arrow)"/>
+
+  <!-- 3. form -->
+  <rect x="24" y="144" width="186" height="34" rx="6" fill="#ffffff" stroke="#0a4f47" stroke-width="1.1"/>
+  <text x="34" y="165" fill="#0a4f47" font-size="11" font-weight="700" class="mono">::part(form)</text>
+  <path d="M210 161 H254 V172 H286" fill="none" stroke="#0a4f47" stroke-width="1.3" marker-end="url(#part-arrow)"/>
+
+  <!-- 4. input -->
+  <rect x="24" y="188" width="186" height="34" rx="6" fill="#ffffff" stroke="#0a4f47" stroke-width="1.1"/>
+  <text x="34" y="209" fill="#0a4f47" font-size="11" font-weight="700" class="mono">::part(input)</text>
+  <path d="M210 205 H254 V190 H296" fill="none" stroke="#0a4f47" stroke-width="1.3" marker-end="url(#part-arrow)"/>
+
+  <!-- 5. badge-strain -->
+  <rect x="24" y="236" width="186" height="34" rx="6" fill="#dcefea" stroke="#0a4f47" stroke-width="1.1"/>
+  <text x="34" y="257" fill="#0a4f47" font-size="11" font-weight="700" class="mono">::part(badge-strain)</text>
+  <line x1="210" y1="253" x2="300" y2="253" stroke="#0a4f47" stroke-width="1.3" marker-end="url(#part-arrow)"/>
+
+  <!-- 6. badge-plasmid -->
+  <rect x="24" y="290" width="186" height="34" rx="6" fill="#fef3c7" stroke="#8a5b16" stroke-width="1.1"/>
+  <text x="34" y="311" fill="#8a5b16" font-size="11" font-weight="700" class="mono">::part(badge-plasmid)</text>
+  <line x1="210" y1="307" x2="300" y2="307" stroke="#0a4f47" stroke-width="1.3" marker-end="url(#part-arrow)"/>
+
+  <!-- 7. footer-link -->
+  <rect x="24" y="374" width="186" height="34" rx="6" fill="#ffffff" stroke="#0a4f47" stroke-width="1.1"/>
+  <text x="34" y="395" fill="#0a4f47" font-size="11" font-weight="700" class="mono">::part(footer-link)</text>
+  <line x1="210" y1="391" x2="286" y2="391" stroke="#0a4f47" stroke-width="1.3" marker-end="url(#part-arrow)"/>
+
+  <!-- RIGHT LABELS (5 parts) -->
+  <!-- 8. bar -->
+  <rect x="790" y="114" width="186" height="34" rx="6" fill="#ffffff" stroke="#0a4f47" stroke-width="1.1"/>
+  <text x="800" y="135" fill="#0a4f47" font-size="11" font-weight="700" class="mono">::part(bar)</text>
+  <path d="M790 131 H746 V164 H714" fill="none" stroke="#0a4f47" stroke-width="1.3" marker-end="url(#part-arrow)"/>
+
+  <!-- 9. submit -->
+  <rect x="790" y="160" width="186" height="34" rx="6" fill="#ffffff" stroke="#0a4f47" stroke-width="1.1"/>
+  <text x="800" y="181" fill="#0a4f47" font-size="11" font-weight="700" class="mono">::part(submit)</text>
+  <path d="M790 177 H754 V188 H704" fill="none" stroke="#0a4f47" stroke-width="1.3" marker-end="url(#part-arrow)"/>
+
+  <!-- 10. clear -->
+  <rect x="790" y="206" width="186" height="34" rx="6" fill="#ffffff" stroke="#0a4f47" stroke-width="1.1"/>
+  <text x="800" y="227" fill="#0a4f47" font-size="11" font-weight="700" class="mono">::part(clear)</text>
+  <path d="M790 223 H742 V216 H640 V202" fill="none" stroke="#0a4f47" stroke-width="1.3" marker-end="url(#part-arrow)"/>
+
+  <!-- 11. dropdown -->
+  <rect x="790" y="256" width="186" height="34" rx="6" fill="#ffffff" stroke="#0a4f47" stroke-width="1.1"/>
+  <text x="800" y="277" fill="#0a4f47" font-size="11" font-weight="700" class="mono">::part(dropdown)</text>
+  <path d="M790 273 H746 V246 H714" fill="none" stroke="#0a4f47" stroke-width="1.3" marker-end="url(#part-arrow)"/>
+
+  <!-- 12. item -->
+  <rect x="790" y="308" width="186" height="34" rx="6" fill="#ffffff" stroke="#0a4f47" stroke-width="1.1"/>
+  <text x="800" y="329" fill="#0a4f47" font-size="11" font-weight="700" class="mono">::part(item)</text>
+  <path d="M790 325 H713" fill="none" stroke="#0a4f47" stroke-width="1.3" marker-end="url(#part-arrow)"/>
+
+  <!-- Bottom ::part() customization snippet preview -->
+  <rect x="24" y="466" width="952" height="56" rx="10" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.2"/>
+  <rect x="40" y="482" width="108" height="24" rx="4" fill="#0b746a"/>
+  <text x="94" y="498" fill="#ffffff" font-size="10" font-weight="700" class="mono" text-anchor="middle">PART OVERRIDE</text>
+  <text x="164" y="491" fill="#16302b" font-size="11.5" font-weight="700" class="mono">dcr-search-box::part(badge-strain) { border-radius: 9999px; }</text>
+  <text x="164" y="510" fill="#5a6a66" font-size="11">Reshapes only the strain badge inside Shadow DOM without touching host CSS or other parts.</text>
+</svg>

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1000 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="events-title events-desc" id="events-root">
+  <title id="events-title">Default browser navigation versus SPA router event interception</title>
+  <desc id="events-desc">Flow diagram comparing standard browser navigation on click/submit with SPA router interception using dcr-select, dcr-submit, event.preventDefault(), or navigateHandler.</desc>
+  <defs>
+    <style>
+      #events-root { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #16302b; }
+      .mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; }
+    </style>
+    <marker id="ev-arrow-teal" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#0b746a"/>
+    </marker>
+    <marker id="ev-arrow-blue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+
+  <rect width="1000" height="440" fill="#f5f5f5"/>
+
+  <!-- TOP FLOW: Default Browser Navigation -->
+  <rect x="24" y="24" width="952" height="178" rx="12" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.2"/>
+  <rect x="42" y="40" width="176" height="22" rx="4" fill="#dcefea" stroke="#b7ddd4" stroke-width="1"/>
+  <text x="130" y="55" fill="#0a4f47" font-size="10" font-weight="700" class="mono" text-anchor="middle">DEFAULT NAVIGATION</text>
+  <text x="232" y="55" fill="#16302b" font-size="13.5" font-weight="700">Zero JS required — standard links &amp; browser redirects</text>
+
+  <!-- Step 1 -->
+  <rect x="42" y="78" width="212" height="98" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="56" y="100" fill="#16302b" font-size="12" font-weight="700">1. User selects or submits</text>
+  <text x="56" y="122" fill="#5a6a66" font-size="11">Clicks &lt;a part=&quot;item&quot;&gt;,</text>
+  <text x="56" y="138" fill="#5a6a66" font-size="11">presses Enter, or clicks</text>
+  <text x="56" y="154" fill="#5a6a66" font-size="11">submit button</text>
+
+  <line x1="254" y1="127" x2="294" y2="127" stroke="#0b746a" stroke-width="1.8" marker-end="url(#ev-arrow-teal)"/>
+
+  <!-- Step 2 -->
+  <rect x="298" y="78" width="286" height="98" rx="8" fill="#f1f6f4" stroke="#b7ddd4" stroke-width="1"/>
+  <text x="312" y="100" fill="#0a4f47" font-size="12" font-weight="700">2. Cancelable event bubbles out</text>
+  <text x="312" y="122" fill="#16302b" font-size="11" class="mono">dcr-select { item, href, query }</text>
+  <text x="312" y="140" fill="#16302b" font-size="11" class="mono">dcr-submit { query, href }</text>
+  <text x="312" y="160" fill="#5a6a66" font-size="10.5">No listener calls preventDefault()</text>
+
+  <line x1="584" y1="127" x2="624" y2="127" stroke="#0b746a" stroke-width="1.8" marker-end="url(#ev-arrow-teal)"/>
+
+  <!-- Step 3 -->
+  <rect x="628" y="78" width="328" height="98" rx="8" fill="#ffffff" stroke="#0b746a" stroke-width="1.4"/>
+  <text x="642" y="100" fill="#0b746a" font-size="12" font-weight="700">3. Browser navigates to href</text>
+  <text x="642" y="122" fill="#16302b" font-size="11">target=&quot;_self&quot; → window.location.assign(href)</text>
+  <text x="642" y="140" fill="#16302b" font-size="11">target=&quot;_blank&quot; → opens safe new tab</text>
+  <text x="642" y="159" fill="#5a6a66" font-size="10.5">Middle-click &amp; Cmd/Ctrl-click work natively.</text>
+
+  <!-- BOTTOM FLOW: SPA Router Interception -->
+  <rect x="24" y="220" width="952" height="196" rx="12" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.4"/>
+  <rect x="42" y="236" width="212" height="22" rx="4" fill="#1d4ed8"/>
+  <text x="148" y="251" fill="#ffffff" font-size="10" font-weight="700" class="mono" text-anchor="middle">SPA ROUTER INTERCEPTION</text>
+  <text x="268" y="251" fill="#1e3a8a" font-size="13.5" font-weight="700">Route inside React, Next.js, or Vue without a full reload</text>
+
+  <!-- Step 1 -->
+  <rect x="42" y="274" width="212" height="118" rx="8" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
+  <text x="56" y="296" fill="#1e40af" font-size="12" font-weight="700">1. Listen on host element</text>
+  <text x="56" y="318" fill="#1e3a8a" font-size="10.5" class="mono">el.addEventListener(</text>
+  <text x="56" y="334" fill="#1e3a8a" font-size="10.5" class="mono">  &quot;dcr-select&quot;, handler)</text>
+  <text x="56" y="352" fill="#1e3a8a" font-size="10.5" class="mono">el.addEventListener(</text>
+  <text x="56" y="368" fill="#1e3a8a" font-size="10.5" class="mono">  &quot;dcr-submit&quot;, handler)</text>
+
+  <line x1="254" y1="333" x2="294" y2="333" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#ev-arrow-blue)"/>
+
+  <!-- Step 2 -->
+  <rect x="298" y="274" width="286" height="118" rx="8" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
+  <text x="312" y="296" fill="#1e40af" font-size="12" font-weight="700">2. Cancel default browser jump</text>
+  <text x="312" y="318" fill="#1d4ed8" font-size="11.5" font-weight="700" class="mono">event.preventDefault()</text>
+  <text x="312" y="340" fill="#1e3a8a" font-size="11">Stops full-page redirect and reads:</text>
+  <text x="312" y="358" fill="#1e3a8a" font-size="10.5" class="mono">detail.item (id, entity, kind)</text>
+  <text x="312" y="374" fill="#1e3a8a" font-size="10.5" class="mono">detail.href · detail.query</text>
+
+  <line x1="584" y1="333" x2="624" y2="333" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#ev-arrow-blue)"/>
+
+  <!-- Step 3 -->
+  <rect x="628" y="274" width="328" height="118" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.4"/>
+  <text x="642" y="296" fill="#1e40af" font-size="12" font-weight="700">3. Dispatch to your app router</text>
+  <text x="642" y="318" fill="#0f172a" font-size="11" class="mono">navigate(`/strains/${item.id}`)</text>
+  <text x="642" y="338" fill="#0f172a" font-size="11" class="mono">router.push(detail.href)</text>
+  <text x="642" y="360" fill="#475569" font-size="10.5">Or assign element.navigateHandler = fn</text>
+  <text x="642" y="376" fill="#475569" font-size="10.5">to centralize every allowed navigation.</text>
+</svg>
