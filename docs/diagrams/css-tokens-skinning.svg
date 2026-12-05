@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="css-title css-desc" id="css-root">
+  <title id="css-title">Customizing appearance with --dcr-* CSS custom properties</title>
+  <desc id="css-desc">Comparison between default green dicty styling and a custom royal-blue pill-shaped brand skin created via --dcr-max-width, --dcr-radius, --dcr-btn-radius, --dcr-accent, --dcr-ring, --dcr-active-bg, and badge token overrides.</desc>
+  <defs>
+    <style>
+      #css-root { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #16302b; }
+      .mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; }
+    </style>
+    <marker id="css-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+
+  <rect width="1000" height="520" fill="#f5f5f5"/>
+
+  <!-- LEFT: Default reference -->
+  <rect x="24" y="24" width="332" height="472" rx="12" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.2"/>
+  <rect x="42" y="42" width="84" height="20" rx="4" fill="#dcefea" stroke="#b7ddd4" stroke-width="1"/>
+  <text x="84" y="56" fill="#0a4f47" font-size="10" font-weight="700" class="mono" text-anchor="middle">DEFAULT</text>
+  <text x="42" y="84" fill="#16302b" font-size="13.5" font-weight="700">Stock green box (760px, 12px radius)</text>
+
+  <!-- Default miniature widget -->
+  <rect x="42" y="106" width="296" height="52" rx="12" fill="#ffffff" stroke="#0b746a" stroke-width="1.5"/>
+  <rect x="39" y="103" width="302" height="58" rx="14" fill="none" stroke="#0b746a" stroke-opacity="0.18" stroke-width="3"/>
+  <text x="58" y="137" fill="#16302b" font-size="15">sadA</text>
+  <rect x="292" y="114" width="36" height="36" rx="8" fill="#0b746a"/>
+  <circle cx="308" cy="130" r="5" fill="none" stroke="#ffffff" stroke-width="1.8"/>
+  <line x1="312" y1="134" x2="316" y2="138" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+
+  <rect x="42" y="168" width="296" height="196" rx="12" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.2"/>
+  <path d="M43 179 Q43 169 53 169 H327 Q337 169 337 179 V230 H43 Z" fill="#dcefea"/>
+  <rect x="43" y="169" width="3" height="61" fill="#0b746a"/>
+  <rect x="56" y="182" width="48" height="18" rx="4" fill="#dcefea" stroke="#b7ddd4" stroke-width="1"/>
+  <text x="80" y="194" fill="#0a4f47" font-size="9" font-weight="700" class="mono" text-anchor="middle">STRAIN</text>
+  <text x="114" y="195" fill="#0b746a" font-size="12.5" font-weight="700">axeA1,sadA-</text>
+  <text x="114" y="214" fill="#5a6a66" font-size="11">DBS0236922 · Genotype</text>
+
+  <line x1="43" y1="230" x2="337" y2="230" stroke="#d7e5e0" stroke-width="2"/>
+  <rect x="56" y="246" width="54" height="18" rx="4" fill="#fef3c7" stroke="#fde68a" stroke-width="1"/>
+  <text x="83" y="258" fill="#8a5b16" font-size="9" font-weight="700" class="mono" text-anchor="middle">PLASMID</text>
+  <text x="120" y="259" fill="#0b746a" font-size="12.5" font-weight="700">pSadA-GFP</text>
+  <text x="120" y="278" fill="#5a6a66" font-size="11">DBP0000123 · Plasmid name</text>
+
+  <line x1="43" y1="306" x2="337" y2="306" stroke="#d7e5e0" stroke-width="1"/>
+  <path d="M43 307 H337 V353 Q337 363 327 363 H53 Q43 363 43 353 Z" fill="#f1f6f4"/>
+  <text x="56" y="340" fill="#0b746a" font-size="11.5" font-weight="700">See all search results →</text>
+
+  <!-- Default token notes -->
+  <rect x="42" y="384" width="296" height="92" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="54" y="405" fill="#16302b" font-size="11" font-weight="700">Default token baseline</text>
+  <text x="54" y="424" fill="#5a6a66" font-size="10.5" class="mono">--dcr-max-width: 760px</text>
+  <text x="54" y="441" fill="#5a6a66" font-size="10.5" class="mono">--dcr-radius: 12px · --dcr-btn-radius: 8px</text>
+  <text x="54" y="458" fill="#5a6a66" font-size="10.5" class="mono">--dcr-accent: #0b746a</text>
+
+  <!-- RIGHT: Custom brand skin with token callouts -->
+  <rect x="378" y="24" width="598" height="472" rx="12" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.4"/>
+  <rect x="396" y="42" width="142" height="20" rx="4" fill="#1d4ed8"/>
+  <text x="467" y="56" fill="#ffffff" font-size="10" font-weight="700" class="mono" text-anchor="middle">CUSTOM BRAND SKIN</text>
+  <text x="550" y="56" fill="#1e3a8a" font-size="13" font-weight="700">Royal-blue pill header via --dcr-* CSS vars</text>
+
+  <!-- Width ruler above pill widget -->
+  <line x1="398" y1="90" x2="722" y2="90" stroke="#1d4ed8" stroke-width="1.4"/>
+  <line x1="398" y1="84" x2="398" y2="96" stroke="#1d4ed8" stroke-width="1.4"/>
+  <line x1="722" y1="84" x2="722" y2="96" stroke="#1d4ed8" stroke-width="1.4"/>
+  <rect x="498" y="80" width="124" height="18" rx="4" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
+  <text x="560" y="92" fill="#1d4ed8" font-size="9.5" font-weight="700" class="mono" text-anchor="middle">--dcr-max-width: 520px</text>
+
+  <!-- Pill search bar -->
+  <rect x="395" y="109" width="330" height="58" rx="29" fill="none" stroke="#1d4ed8" stroke-opacity="0.22" stroke-width="3.5"/>
+  <rect x="398" y="112" width="324" height="52" rx="26" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+  <text x="422" y="143" fill="#0f172a" font-size="15">sadA</text>
+  <circle cx="654" cy="138" r="13" fill="#eff6ff"/>
+  <path d="M649.5 133.5 L658.5 142.5 M658.5 133.5 L649.5 142.5" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="696" cy="138" r="18" fill="#1d4ed8"/>
+  <circle cx="694" cy="136" r="5" fill="none" stroke="#ffffff" stroke-width="1.8"/>
+  <line x1="698" y1="140" x2="702" y2="144" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- Pill dropdown -->
+  <rect x="398" y="176" width="324" height="226" rx="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <!-- Active row -->
+  <path d="M399 194 Q399 177 416 177 H704 Q721 177 721 194 V242 H399 Z" fill="#eff6ff"/>
+  <rect x="399" y="177" width="3.5" height="65" fill="#1d4ed8"/>
+  <rect x="414" y="191" width="48" height="18" rx="4" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="438" y="203" fill="#1e40af" font-size="9" font-weight="700" class="mono" text-anchor="middle">STRAIN</text>
+  <text x="472" y="204" fill="#1d4ed8" font-size="12.5" font-weight="700">axeA1,sadA-</text>
+  <text x="472" y="224" fill="#64748b" font-size="11">DBS0236922 · Genotype</text>
+
+  <!-- Plasmid row -->
+  <line x1="399" y1="242" x2="721" y2="242" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="414" y="260" width="54" height="18" rx="4" fill="#f3e8ff" stroke="#d8b4fe" stroke-width="1"/>
+  <text x="441" y="272" fill="#6b21a8" font-size="9" font-weight="700" class="mono" text-anchor="middle">PLASMID</text>
+  <text x="478" y="273" fill="#1d4ed8" font-size="12.5" font-weight="700">pSadA-GFP</text>
+  <text x="478" y="293" fill="#64748b" font-size="11">DBP0000123 · Plasmid name</text>
+
+  <!-- Footer -->
+  <line x1="399" y1="336" x2="721" y2="336" stroke="#e2e8f0" stroke-width="1"/>
+  <path d="M399 337 H721 V384 Q721 401 704 401 H416 Q399 401 399 384 Z" fill="#f8fafc"/>
+  <text x="414" y="374" fill="#1d4ed8" font-size="12" font-weight="700">See all search results for &quot;sadA&quot; →</text>
+
+  <!-- Right-side leader-line callouts pointing to tokens -->
+  <path d="M714 132 H748" fill="none" stroke="#1d4ed8" stroke-width="1.4" marker-end="url(#css-arrow)"/>
+  <rect x="754" y="96" width="206" height="62" rx="8" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
+  <text x="766" y="115" fill="#1e40af" font-size="10.5" font-weight="700" class="mono">Pill Shape &amp; Button</text>
+  <text x="766" y="132" fill="#1e3a8a" font-size="10" class="mono">--dcr-radius: 9999px</text>
+  <text x="766" y="147" fill="#1e3a8a" font-size="10" class="mono">--dcr-btn-radius: 9999px</text>
+
+  <path d="M722 156 H740 V190 H748" fill="none" stroke="#1d4ed8" stroke-width="1.4" marker-end="url(#css-arrow)"/>
+  <rect x="754" y="168" width="206" height="62" rx="8" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
+  <text x="766" y="187" fill="#1e40af" font-size="10.5" font-weight="700" class="mono">Brand Accent &amp; Focus</text>
+  <text x="766" y="204" fill="#1e3a8a" font-size="10" class="mono">--dcr-accent: #1d4ed8</text>
+  <text x="766" y="219" fill="#1e3a8a" font-size="10" class="mono">--dcr-ring: rgba(...,0.22)</text>
+
+  <path d="M722 224 H740 V268 H748" fill="none" stroke="#1d4ed8" stroke-width="1.4" marker-end="url(#css-arrow)"/>
+  <rect x="754" y="242" width="206" height="62" rx="8" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
+  <text x="766" y="261" fill="#1e40af" font-size="10.5" font-weight="700" class="mono">Row &amp; Hover States</text>
+  <text x="766" y="278" fill="#1e3a8a" font-size="10" class="mono">--dcr-active-bg: #eff6ff</text>
+  <text x="766" y="293" fill="#1e3a8a" font-size="10" class="mono">--dcr-hover-bg: #f8fafc</text>
+
+  <path d="M468 270 H494 V422 H748" fill="none" stroke="#6b21a8" stroke-width="1.4" stroke-dasharray="3 3" marker-end="url(#css-arrow)"/>
+  <rect x="754" y="316" width="206" height="86" rx="8" fill="#faf5ff" stroke="#d8b4fe" stroke-width="1"/>
+  <text x="766" y="336" fill="#6b21a8" font-size="10.5" font-weight="700" class="mono">Entity Pill Tokens</text>
+  <text x="766" y="353" fill="#581c87" font-size="10" class="mono">--dcr-strain-bg / -fg</text>
+  <text x="766" y="368" fill="#581c87" font-size="10" class="mono">--dcr-plasmid-bg / -fg</text>
+  <text x="766" y="383" fill="#581c87" font-size="10" class="mono">--dcr-dropdown-radius</text>
+
+  <rect x="398" y="418" width="562" height="58" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="412" y="440" fill="#1e3a8a" font-size="11.5" font-weight="700">Tokens cascade through Shadow DOM with zero specificity battles</text>
+  <text x="412" y="460" fill="#475569" font-size="11">Any --dcr-* variable set on dcr-search-box (or an ancestor) overrides the active theme.</text>
+</svg>

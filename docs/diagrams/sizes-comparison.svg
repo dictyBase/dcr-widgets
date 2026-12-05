@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1000 450" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sizes-title sizes-desc" id="sizes-root">
+  <title id="sizes-title">Size comparison: lg, md, and sm search bar proportions</title>
+  <desc id="sizes-desc">True-proportion visual comparison of size=&quot;lg&quot; (70px), size=&quot;md&quot; (48px), and size=&quot;sm&quot; (38px) showing bar heights, font scales, clear/submit button sizes, and recommended page placement.</desc>
+  <defs>
+    <style>
+      #sizes-root { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #16302b; }
+      .mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; }
+    </style>
+  </defs>
+
+  <rect width="1000" height="450" fill="#f5f5f5"/>
+
+  <!-- Row 1: size="lg" (70px) -->
+  <rect x="28" y="24" width="944" height="134" rx="12" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.2"/>
+  <rect x="48" y="42" width="104" height="22" rx="4" fill="#dcefea" stroke="#b7ddd4" stroke-width="1"/>
+  <text x="100" y="57" fill="#0a4f47" font-size="10.5" font-weight="700" class="mono" text-anchor="middle">size=&quot;lg&quot;</text>
+  <rect x="160" y="42" width="76" height="22" rx="4" fill="#0b746a"/>
+  <text x="198" y="57" fill="#ffffff" font-size="9.5" font-weight="700" class="mono" text-anchor="middle">DEFAULT</text>
+  <text x="250" y="57" fill="#16302b" font-size="13" font-weight="700">Landing page hero</text>
+  <text x="250" y="74" fill="#5a6a66" font-size="11" class="mono">Bar 70px · Text 1.15–1.25rem · Clear 32px · Submit 44px</text>
+
+  <!-- Height ruler -->
+  <line x1="56" y1="80" x2="56" y2="150" stroke="#0b746a" stroke-width="1.5"/>
+  <line x1="50" y1="80" x2="62" y2="80" stroke="#0b746a" stroke-width="1.5"/>
+  <line x1="50" y1="150" x2="62" y2="150" stroke="#0b746a" stroke-width="1.5"/>
+  <text x="72" y="119" fill="#0a4f47" font-size="10.5" font-weight="700" class="mono">70px</text>
+
+  <!-- lg bar (70px tall) -->
+  <rect x="118" y="80" width="830" height="70" rx="12" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.4"/>
+  <text x="140" y="122" fill="#5a6a66" font-size="19">Enter 3 or more characters to search strains and plasmids</text>
+  <circle cx="866" cy="115" r="16" fill="#f1f6f4"/>
+  <path d="M861 110 L871 120 M871 110 L861 120" stroke="#5a6a66" stroke-width="2" stroke-linecap="round"/>
+  <rect x="892" y="93" width="44" height="44" rx="8" fill="#0b746a"/>
+  <circle cx="912" cy="113" r="6.5" fill="none" stroke="#ffffff" stroke-width="2.2"/>
+  <line x1="917" y1="118" x2="922" y2="123" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- Row 2: size="md" (48px) -->
+  <rect x="28" y="176" width="944" height="120" rx="12" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.2"/>
+  <rect x="48" y="194" width="104" height="22" rx="4" fill="#f1f6f4" stroke="#d7e5e0" stroke-width="1"/>
+  <text x="100" y="209" fill="#16302b" font-size="10.5" font-weight="700" class="mono" text-anchor="middle">size=&quot;md&quot;</text>
+  <text x="168" y="209" fill="#16302b" font-size="13" font-weight="700">Content card or portal sidebar</text>
+  <text x="168" y="226" fill="#5a6a66" font-size="11" class="mono">Bar 48px · Text 1rem · Clear 28px · Submit 36px</text>
+
+  <!-- Height ruler -->
+  <line x1="56" y1="236" x2="56" y2="284" stroke="#0b746a" stroke-width="1.5"/>
+  <line x1="50" y1="236" x2="62" y2="236" stroke="#0b746a" stroke-width="1.5"/>
+  <line x1="50" y1="284" x2="62" y2="284" stroke="#0b746a" stroke-width="1.5"/>
+  <text x="72" y="264" fill="#0a4f47" font-size="10.5" font-weight="700" class="mono">48px</text>
+
+  <!-- md bar (48px tall) -->
+  <rect x="118" y="236" width="830" height="48" rx="11" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.4"/>
+  <text x="136" y="266" fill="#5a6a66" font-size="16">Enter 3 or more characters to search strains and plasmids</text>
+  <circle cx="878" cy="260" r="14" fill="#f1f6f4"/>
+  <path d="M873.5 255.5 L882.5 264.5 M882.5 255.5 L873.5 264.5" stroke="#5a6a66" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="900" y="242" width="36" height="36" rx="8" fill="#0b746a"/>
+  <circle cx="916" cy="258" r="5.5" fill="none" stroke="#ffffff" stroke-width="2"/>
+  <line x1="920" y1="262" x2="924" y2="266" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Row 3: size="sm" (38px) -->
+  <rect x="28" y="314" width="944" height="112" rx="12" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.2"/>
+  <rect x="48" y="332" width="104" height="22" rx="4" fill="#f1f6f4" stroke="#d7e5e0" stroke-width="1"/>
+  <text x="100" y="347" fill="#16302b" font-size="10.5" font-weight="700" class="mono" text-anchor="middle">size=&quot;sm&quot;</text>
+  <text x="168" y="347" fill="#16302b" font-size="13" font-weight="700">Compact top navigation bar</text>
+  <text x="168" y="364" fill="#5a6a66" font-size="11" class="mono">Bar 38px · Text 0.875rem · Clear 24px · Submit 28px</text>
+
+  <!-- Height ruler -->
+  <line x1="56" y1="374" x2="56" y2="412" stroke="#0b746a" stroke-width="1.5"/>
+  <line x1="50" y1="374" x2="62" y2="374" stroke="#0b746a" stroke-width="1.5"/>
+  <line x1="50" y1="412" x2="62" y2="412" stroke="#0b746a" stroke-width="1.5"/>
+  <text x="72" y="397" fill="#0a4f47" font-size="10.5" font-weight="700" class="mono">38px</text>
+
+  <!-- sm bar (38px tall) -->
+  <rect x="118" y="374" width="830" height="38" rx="9" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.4"/>
+  <text x="132" y="398" fill="#5a6a66" font-size="14">Enter 3 or more characters to search strains and plasmids</text>
+  <circle cx="890" cy="393" r="12" fill="#f1f6f4"/>
+  <path d="M886 389 L894 397 M894 389 L886 397" stroke="#5a6a66" stroke-width="1.6" stroke-linecap="round"/>
+  <rect x="910" y="379" width="28" height="28" rx="7" fill="#0b746a"/>
+  <circle cx="922.5" cy="391.5" r="4.5" fill="none" stroke="#ffffff" stroke-width="1.8"/>
+  <line x1="926" y1="395" x2="929.5" y2="398.5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

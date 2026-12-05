@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1000 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="bc-title bc-desc" id="bc-root">
+  <title id="bc-title">Choosing between dcr-search-box.js and dcr-widgets.js</title>
+  <desc id="bc-desc">Side-by-side comparison of the single-widget dcr-search-box.js bundle and the full-suite dcr-widgets.js bundle for CDN or self-hosted script module embedding.</desc>
+  <defs>
+    <style>
+      #bc-root { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #16302b; }
+      .mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; }
+    </style>
+  </defs>
+
+  <rect width="1000" height="320" fill="#f5f5f5"/>
+
+  <!-- Left Card: Single Widget Bundle -->
+  <rect x="28" y="24" width="458" height="272" rx="12" fill="#ffffff" stroke="#0b746a" stroke-width="1.6"/>
+  <rect x="48" y="42" width="154" height="22" rx="4" fill="#0b746a"/>
+  <text x="125" y="57" fill="#ffffff" font-size="10.5" font-weight="700" class="mono" text-anchor="middle">dcr-search-box.js</text>
+  <rect x="212" y="42" width="110" height="22" rx="4" fill="#dcefea" stroke="#b7ddd4" stroke-width="1"/>
+  <text x="267" y="57" fill="#0a4f47" font-size="9.5" font-weight="700" class="mono" text-anchor="middle">SINGLE WIDGET</text>
+
+  <text x="48" y="90" fill="#16302b" font-size="15.5" font-weight="700">Smallest download for search only</text>
+  <text x="48" y="110" fill="#5a6a66" font-size="12">Enables &lt;dcr-search-box&gt; on any page with one tag.</text>
+
+  <!-- Script options -->
+  <rect x="48" y="130" width="418" height="58" rx="8" fill="#f1f6f4" stroke="#b7ddd4" stroke-width="1"/>
+  <text x="62" y="150" fill="#0a4f47" font-size="10" font-weight="700" class="mono">HOSTED CDN</text>
+  <text x="62" y="171" fill="#16302b" font-size="10.8" class="mono">src=&quot;https://dictybase.org/widgets/dcr-search-box.js&quot;</text>
+
+  <rect x="48" y="200" width="418" height="58" rx="8" fill="#f8fafc" stroke="#d7e5e0" stroke-width="1"/>
+  <text x="62" y="220" fill="#5a6a66" font-size="10" font-weight="700" class="mono">SELF-HOSTED ASSET</text>
+  <text x="62" y="241" fill="#16302b" font-size="10.8" class="mono">src=&quot;/assets/dcr-search-box.js&quot;</text>
+
+  <text x="48" y="280" fill="#0b746a" font-size="11.5" font-weight="600">Registers: &lt;dcr-search-box&gt; only</text>
+
+  <!-- Right Card: Full Suite Bundle -->
+  <rect x="514" y="24" width="458" height="272" rx="12" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.3"/>
+  <rect x="534" y="42" width="132" height="22" rx="4" fill="#2d3142"/>
+  <text x="600" y="57" fill="#ffffff" font-size="10.5" font-weight="700" class="mono" text-anchor="middle">dcr-widgets.js</text>
+  <rect x="676" y="42" width="96" height="22" rx="4" fill="#f1f6f4" stroke="#d7e5e0" stroke-width="1"/>
+  <text x="724" y="57" fill="#5a6a66" font-size="9.5" font-weight="700" class="mono" text-anchor="middle">FULL SUITE</text>
+
+  <text x="534" y="90" fill="#16302b" font-size="15.5" font-weight="700">All DCR widgets from one script tag</text>
+  <text x="534" y="110" fill="#5a6a66" font-size="12">Ideal for portals embedding multiple DCR components.</text>
+
+  <!-- Script options -->
+  <rect x="534" y="130" width="418" height="58" rx="8" fill="#f8fafc" stroke="#d7e5e0" stroke-width="1"/>
+  <text x="548" y="150" fill="#2d3142" font-size="10" font-weight="700" class="mono">HOSTED CDN</text>
+  <text x="548" y="171" fill="#16302b" font-size="10.8" class="mono">src=&quot;https://dictybase.org/widgets/dcr-widgets.js&quot;</text>
+
+  <rect x="534" y="200" width="418" height="58" rx="8" fill="#f8fafc" stroke="#d7e5e0" stroke-width="1"/>
+  <text x="548" y="220" fill="#5a6a66" font-size="10" font-weight="700" class="mono">SELF-HOSTED ASSET</text>
+  <text x="548" y="241" fill="#16302b" font-size="10.8" class="mono">src=&quot;/assets/dcr-widgets.js&quot;</text>
+
+  <text x="534" y="280" fill="#2d3142" font-size="11.5" font-weight="600">Registers: &lt;dcr-search-box&gt; + every DCR widget</text>
+</svg>

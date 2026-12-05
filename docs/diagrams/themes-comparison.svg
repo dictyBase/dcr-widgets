@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1000 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="themes-title themes-desc" id="themes-root">
+  <title id="themes-title">Built-in themes: dicty, nord, and dark</title>
+  <desc id="themes-desc">Side-by-side comparison of theme=&quot;dicty&quot; (default teal), theme=&quot;nord&quot; (cool slate/blue), and theme=&quot;dark&quot; (dark teal) showing surface, accent, active row, strain/plasmid badge, and footer colors.</desc>
+  <defs>
+    <style>
+      #themes-root { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+      .mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; }
+    </style>
+  </defs>
+
+  <rect width="1000" height="480" fill="#f5f5f5"/>
+
+  <!-- COLUMN 1: theme="dicty" -->
+  <rect x="24" y="24" width="302" height="432" rx="12" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.2"/>
+  <rect x="40" y="40" width="114" height="22" rx="4" fill="#dcefea" stroke="#b7ddd4" stroke-width="1"/>
+  <text x="97" y="55" fill="#0a4f47" font-size="10.5" font-weight="700" class="mono" text-anchor="middle">theme=&quot;dicty&quot;</text>
+  <rect x="162" y="40" width="68" height="22" rx="4" fill="#0b746a"/>
+  <text x="196" y="55" fill="#ffffff" font-size="9.5" font-weight="700" class="mono" text-anchor="middle">DEFAULT</text>
+  <text x="40" y="84" fill="#5a6a66" font-size="12">dictyBase green/teal palette</text>
+
+  <!-- dicty search bar -->
+  <rect x="40" y="102" width="270" height="44" rx="10" fill="#ffffff" stroke="#0b746a" stroke-width="1.5"/>
+  <text x="54" y="129" fill="#16302b" font-size="14">sadA</text>
+  <rect x="272" y="109" width="30" height="30" rx="7" fill="#0b746a"/>
+  <circle cx="285.5" cy="122.5" r="4.5" fill="none" stroke="#ffffff" stroke-width="1.8"/>
+  <line x1="289" y1="126" x2="293" y2="130" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- dicty dropdown -->
+  <rect x="40" y="154" width="270" height="194" rx="10" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.2"/>
+  <path d="M41 164 Q41 155 50 155 H300 Q309 155 309 164 V216 H41 Z" fill="#dcefea"/>
+  <rect x="41" y="155" width="3" height="61" fill="#0b746a"/>
+  <rect x="52" y="166" width="46" height="17" rx="3" fill="#dcefea" stroke="#b7ddd4" stroke-width="1"/>
+  <text x="75" y="178" fill="#0a4f47" font-size="8.5" font-weight="700" class="mono" text-anchor="middle">STRAIN</text>
+  <text x="106" y="179" fill="#0b746a" font-size="12" font-weight="700">axeA1,sadA-</text>
+  <text x="106" y="198" fill="#5a6a66" font-size="10.5">DBS0236922 · Genotype</text>
+
+  <line x1="41" y1="216" x2="309" y2="216" stroke="#d7e5e0" stroke-width="2"/>
+  <rect x="52" y="230" width="52" height="17" rx="3" fill="#fef3c7" stroke="#fde68a" stroke-width="1"/>
+  <text x="78" y="242" fill="#8a5b16" font-size="8.5" font-weight="700" class="mono" text-anchor="middle">PLASMID</text>
+  <text x="112" y="243" fill="#0b746a" font-size="12" font-weight="700">pSadA-GFP</text>
+  <text x="112" y="262" fill="#5a6a66" font-size="10.5">DBP0000123 · Name</text>
+
+  <line x1="41" y1="286" x2="309" y2="286" stroke="#d7e5e0" stroke-width="1"/>
+  <path d="M41 287 H309 V338 Q309 347 300 347 H50 Q41 347 41 338 Z" fill="#f1f6f4"/>
+  <text x="52" y="322" fill="#0b746a" font-size="11.5" font-weight="700">See all search results →</text>
+
+  <!-- dicty swatches -->
+  <text x="40" y="378" fill="#5a6a66" font-size="10.5" font-weight="700" class="mono">PALETTE TOKENS</text>
+  <rect x="40" y="390" width="28" height="22" rx="4" fill="#ffffff" stroke="#d7e5e0" stroke-width="1"/>
+  <rect x="74" y="390" width="28" height="22" rx="4" fill="#0b746a"/>
+  <rect x="108" y="390" width="28" height="22" rx="4" fill="#dcefea" stroke="#b7ddd4" stroke-width="1"/>
+  <rect x="142" y="390" width="28" height="22" rx="4" fill="#fef3c7" stroke="#fde68a" stroke-width="1"/>
+  <text x="40" y="432" fill="#5a6a66" font-size="10.5" class="mono">Accent #0b746a · Active #dcefea</text>
+
+  <!-- COLUMN 2: theme="nord" -->
+  <rect x="349" y="24" width="302" height="432" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="365" y="40" width="108" height="22" rx="4" fill="#ebf8ff" stroke="#bee3f8" stroke-width="1"/>
+  <text x="419" y="55" fill="#2b6cb0" font-size="10.5" font-weight="700" class="mono" text-anchor="middle">theme=&quot;nord&quot;</text>
+  <text x="365" y="84" fill="#718096" font-size="12">Cool slate &amp; Arctic blue palette</text>
+
+  <!-- nord search bar -->
+  <rect x="365" y="102" width="270" height="44" rx="10" fill="#ffffff" stroke="#5e81ac" stroke-width="1.5"/>
+  <text x="379" y="129" fill="#1a202c" font-size="14">sadA</text>
+  <rect x="597" y="109" width="30" height="30" rx="7" fill="#5e81ac"/>
+  <circle cx="610.5" cy="122.5" r="4.5" fill="none" stroke="#ffffff" stroke-width="1.8"/>
+  <line x1="614" y1="126" x2="618" y2="130" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- nord dropdown -->
+  <rect x="365" y="154" width="270" height="194" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <path d="M366 164 Q366 155 375 155 H625 Q634 155 634 164 V216 H366 Z" fill="#edf2f7"/>
+  <rect x="366" y="155" width="3" height="61" fill="#5e81ac"/>
+  <rect x="377" y="166" width="46" height="17" rx="3" fill="#ebf8ff" stroke="#bee3f8" stroke-width="1"/>
+  <text x="400" y="178" fill="#2b6cb0" font-size="8.5" font-weight="700" class="mono" text-anchor="middle">STRAIN</text>
+  <text x="431" y="179" fill="#5e81ac" font-size="12" font-weight="700">axeA1,sadA-</text>
+  <text x="431" y="198" fill="#718096" font-size="10.5">DBS0236922 · Genotype</text>
+
+  <line x1="366" y1="216" x2="634" y2="216" stroke="#e2e8f0" stroke-width="2"/>
+  <rect x="377" y="230" width="52" height="17" rx="3" fill="#f0fff4" stroke="#c6f6d5" stroke-width="1"/>
+  <text x="403" y="242" fill="#276749" font-size="8.5" font-weight="700" class="mono" text-anchor="middle">PLASMID</text>
+  <text x="437" y="243" fill="#5e81ac" font-size="12" font-weight="700">pSadA-GFP</text>
+  <text x="437" y="262" fill="#718096" font-size="10.5">DBP0000123 · Name</text>
+
+  <line x1="366" y1="286" x2="634" y2="286" stroke="#e2e8f0" stroke-width="1"/>
+  <path d="M366 287 H634 V338 Q634 347 625 347 H375 Q366 347 366 338 Z" fill="#f7fafc"/>
+  <text x="377" y="322" fill="#5e81ac" font-size="11.5" font-weight="700">See all search results →</text>
+
+  <!-- nord swatches -->
+  <text x="365" y="378" fill="#718096" font-size="10.5" font-weight="700" class="mono">PALETTE TOKENS</text>
+  <rect x="365" y="390" width="28" height="22" rx="4" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="399" y="390" width="28" height="22" rx="4" fill="#5e81ac"/>
+  <rect x="433" y="390" width="28" height="22" rx="4" fill="#ebf8ff" stroke="#bee3f8" stroke-width="1"/>
+  <rect x="467" y="390" width="28" height="22" rx="4" fill="#f0fff4" stroke="#c6f6d5" stroke-width="1"/>
+  <text x="365" y="432" fill="#718096" font-size="10.5" class="mono">Accent #5e81ac · Active #edf2f7</text>
+
+  <!-- COLUMN 3: theme="dark" -->
+  <rect x="674" y="24" width="302" height="432" rx="12" fill="#0d211d" stroke="#264a43" stroke-width="1.2"/>
+  <rect x="690" y="40" width="108" height="22" rx="4" fill="#183c36" stroke="#265950" stroke-width="1"/>
+  <text x="744" y="55" fill="#6ee7b7" font-size="10.5" font-weight="700" class="mono" text-anchor="middle">theme=&quot;dark&quot;</text>
+  <text x="690" y="84" fill="#9cb5af" font-size="12">Deep forest-teal dark palette</text>
+
+  <!-- dark search bar -->
+  <rect x="690" y="102" width="270" height="44" rx="10" fill="#132d28" stroke="#149688" stroke-width="1.5"/>
+  <text x="704" y="129" fill="#eef6f4" font-size="14">sadA</text>
+  <rect x="922" y="109" width="30" height="30" rx="7" fill="#149688"/>
+  <circle cx="935.5" cy="122.5" r="4.5" fill="none" stroke="#ffffff" stroke-width="1.8"/>
+  <line x1="939" y1="126" x2="943" y2="130" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- dark dropdown -->
+  <rect x="690" y="154" width="270" height="194" rx="10" fill="#132d28" stroke="#264a43" stroke-width="1.2"/>
+  <path d="M691 164 Q691 155 700 155 H950 Q959 155 959 164 V216 H691 Z" fill="#1c4039"/>
+  <rect x="691" y="155" width="3" height="61" fill="#149688"/>
+  <rect x="702" y="166" width="46" height="17" rx="3" fill="#183c36" stroke="#265950" stroke-width="1"/>
+  <text x="725" y="178" fill="#6ee7b7" font-size="8.5" font-weight="700" class="mono" text-anchor="middle">STRAIN</text>
+  <text x="756" y="179" fill="#5eead4" font-size="12" font-weight="700">axeA1,sadA-</text>
+  <text x="756" y="198" fill="#9cb5af" font-size="10.5">DBS0236922 · Genotype</text>
+
+  <line x1="691" y1="216" x2="959" y2="216" stroke="#264a43" stroke-width="2"/>
+  <rect x="702" y="230" width="52" height="17" rx="3" fill="#3b2f13" stroke="#5c481c" stroke-width="1"/>
+  <text x="728" y="242" fill="#fcd34d" font-size="8.5" font-weight="700" class="mono" text-anchor="middle">PLASMID</text>
+  <text x="762" y="243" fill="#5eead4" font-size="12" font-weight="700">pSadA-GFP</text>
+  <text x="762" y="262" fill="#9cb5af" font-size="10.5">DBP0000123 · Name</text>
+
+  <line x1="691" y1="286" x2="959" y2="286" stroke="#264a43" stroke-width="1"/>
+  <path d="M691 287 H959 V338 Q959 347 950 347 H700 Q691 347 691 338 Z" fill="#0f2420"/>
+  <text x="702" y="322" fill="#5eead4" font-size="11.5" font-weight="700">See all search results →</text>
+
+  <!-- dark swatches -->
+  <text x="690" y="378" fill="#9cb5af" font-size="10.5" font-weight="700" class="mono">PALETTE TOKENS</text>
+  <rect x="690" y="390" width="28" height="22" rx="4" fill="#132d28" stroke="#264a43" stroke-width="1"/>
+  <rect x="724" y="390" width="28" height="22" rx="4" fill="#149688"/>
+  <rect x="758" y="390" width="28" height="22" rx="4" fill="#183c36" stroke="#265950" stroke-width="1"/>
+  <rect x="792" y="390" width="28" height="22" rx="4" fill="#3b2f13" stroke="#5c481c" stroke-width="1"/>
+  <text x="690" y="432" fill="#9cb5af" font-size="10.5" class="mono">Surface #132d28 · Accent #149688</text>
+</svg>

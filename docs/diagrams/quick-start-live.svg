@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1000 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="qs-title qs-desc" id="qs-root">
+  <title id="qs-title">Default dcr-search-box live autocomplete dropdown</title>
+  <desc id="qs-desc">Visual anatomy of the default green dicty theme dcr-search-box showing the 70px search bar, clear button, submit button, active strain row, secondary strain row, thicker group divider before plasmids, and catalog footer link.</desc>
+  <defs>
+    <style>
+      #qs-root { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #16302b; }
+      .mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; }
+    </style>
+    <marker id="qs-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#0b746a"/>
+    </marker>
+    <filter id="bar-shadow" x="-5%" y="-10%" width="110%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0a4f47" flood-opacity="0.10"/>
+    </filter>
+    <filter id="drop-shadow" x="-5%" y="-5%" width="110%" height="120%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#17211d" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <rect width="1000" height="460" fill="#f5f5f5"/>
+
+  <!-- Left badge -->
+  <rect x="34" y="20" width="196" height="22" rx="4" fill="#dcefea" stroke="#b7ddd4" stroke-width="1"/>
+  <text x="132" y="35" fill="#0a4f47" font-size="10" font-weight="700" class="mono" text-anchor="middle" letter-spacing="0.06em">DEFAULT &lt;dcr-search-box&gt;</text>
+
+  <!-- Search bar (70px height, default dicty theme) -->
+  <g filter="url(#bar-shadow)">
+    <rect x="34" y="56" width="584" height="70" rx="12" fill="#ffffff" stroke="#0b746a" stroke-width="1.6"/>
+  </g>
+  <!-- Focus ring -->
+  <rect x="31" y="53" width="590" height="76" rx="14" fill="none" stroke="#0b746a" stroke-opacity="0.20" stroke-width="3"/>
+
+  <!-- Query text + caret -->
+  <text x="54" y="98" fill="#16302b" font-size="20" font-weight="400">sadA</text>
+  <line x1="100" y1="77" x2="100" y2="105" stroke="#0b746a" stroke-width="1.8"/>
+
+  <!-- Clear button -->
+  <circle cx="534" cy="91" r="16" fill="#f1f6f4"/>
+  <path d="M529 86 L539 96 M539 86 L529 96" stroke="#5a6a66" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Submit button -->
+  <rect x="558" y="69" width="44" height="44" rx="8" fill="#0b746a" stroke="#0a4f47" stroke-width="1"/>
+  <circle cx="578" cy="89" r="6.5" fill="none" stroke="#ffffff" stroke-width="2.2"/>
+  <line x1="583" y1="94" x2="588" y2="99" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- Dropdown panel -->
+  <g filter="url(#drop-shadow)">
+    <rect x="34" y="134" width="584" height="296" rx="12" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.2"/>
+  </g>
+
+  <!-- Row 0 (Active) -->
+  <path d="M35 146 Q35 135 46 135 H606 Q617 135 617 146 V202 H35 Z" fill="#dcefea"/>
+  <rect x="35" y="135" width="3.5" height="67" fill="#0b746a"/>
+  <rect x="50" y="150" width="54" height="20" rx="4" fill="#dcefea" stroke="#b7ddd4" stroke-width="1"/>
+  <text x="77" y="164" fill="#0a4f47" font-size="10" font-weight="700" class="mono" text-anchor="middle">STRAIN</text>
+  <text x="118" y="164" fill="#0b746a" font-size="14.5" font-weight="700">axeA1,sadA-[sadA-KO]</text>
+  <text x="118" y="185" fill="#5a6a66" font-size="12.5">DBS0236922 · Genotype</text>
+
+  <!-- Row 1 (Strain) -->
+  <line x1="35" y1="202" x2="617" y2="202" stroke="#d7e5e0" stroke-opacity="0.7" stroke-width="1"/>
+  <rect x="50" y="218" width="54" height="20" rx="4" fill="#dcefea" stroke="#b7ddd4" stroke-width="1"/>
+  <text x="77" y="232" fill="#0a4f47" font-size="10" font-weight="700" class="mono" text-anchor="middle">STRAIN</text>
+  <text x="118" y="232" fill="#0b746a" font-size="14.5" font-weight="700">SadA tail</text>
+  <text x="118" y="253" fill="#5a6a66" font-size="12.5">DBS0349793 · Synonym</text>
+
+  <!-- 2px Group divider before PLASMID -->
+  <line x1="35" y1="272" x2="617" y2="272" stroke="#d7e5e0" stroke-width="2.5"/>
+
+  <!-- Row 2 (Plasmid) -->
+  <rect x="50" y="288" width="60" height="20" rx="4" fill="#fef3c7" stroke="#fde68a" stroke-width="1"/>
+  <text x="80" y="302" fill="#8a5b16" font-size="10" font-weight="700" class="mono" text-anchor="middle">PLASMID</text>
+  <text x="124" y="302" fill="#0b746a" font-size="14.5" font-weight="700">pSadA-GFP</text>
+  <text x="124" y="323" fill="#5a6a66" font-size="12.5">DBP0000123 · Plasmid name</text>
+
+  <!-- Footer strip -->
+  <line x1="35" y1="366" x2="617" y2="366" stroke="#d7e5e0" stroke-width="1"/>
+  <path d="M35 367 H617 V418 Q617 429 606 429 H46 Q35 429 35 418 Z" fill="#f1f6f4"/>
+  <text x="52" y="403" fill="#0b746a" font-size="13.5" font-weight="700">See all search results for &quot;sadA&quot; →</text>
+
+  <!-- Right-hand Callout Annotations -->
+  <!-- Callout 1: Clear + Submit -->
+  <path d="M534 72 V42 H648" fill="none" stroke="#0b746a" stroke-width="1.4" marker-end="url(#qs-arrow)"/>
+  <rect x="656" y="24" width="310" height="58" rx="8" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.1"/>
+  <text x="670" y="45" fill="#16302b" font-size="12" font-weight="700">Clear &amp; Submit Controls</text>
+  <text x="670" y="64" fill="#5a6a66" font-size="11">Clear appears when non-empty; submit swaps</text>
+  <text x="670" y="77" fill="#5a6a66" font-size="11">to a spinner while GraphQL is loading.</text>
+
+  <!-- Callout 2: Active selection -->
+  <line x1="618" y1="168" x2="648" y2="168" stroke="#0b746a" stroke-width="1.4" marker-end="url(#qs-arrow)"/>
+  <rect x="656" y="138" width="310" height="60" rx="8" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.1"/>
+  <text x="670" y="159" fill="#16302b" font-size="12" font-weight="700">Keyboard &amp; Hover Highlight</text>
+  <text x="670" y="177" fill="#5a6a66" font-size="11">ArrowDown / ArrowUp updates the active</text>
+  <text x="670" y="191" fill="#5a6a66" font-size="11">accent border; Enter opens the selected row.</text>
+
+  <!-- Callout 3: Grouped divider -->
+  <path d="M618 272 H634 V266 H648" fill="none" stroke="#0b746a" stroke-width="1.4" marker-end="url(#qs-arrow)"/>
+  <rect x="656" y="232" width="310" height="72" rx="8" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.1"/>
+  <text x="670" y="253" fill="#16302b" font-size="12" font-weight="700">Grouped Strains &amp; Plasmids</text>
+  <text x="670" y="271" fill="#5a6a66" font-size="11">Up to 4 strains appear first, separated by a</text>
+  <text x="670" y="285" fill="#5a6a66" font-size="11">2px divider from up to 4 plasmids, each with</text>
+  <text x="670" y="299" fill="#5a6a66" font-size="11">stock ID and matched field subtitle.</text>
+
+  <!-- Callout 4: Catalog Footer -->
+  <line x1="618" y1="398" x2="648" y2="398" stroke="#0b746a" stroke-width="1.4" marker-end="url(#qs-arrow)"/>
+  <rect x="656" y="366" width="310" height="64" rx="8" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.1"/>
+  <text x="670" y="387" fill="#16302b" font-size="12" font-weight="700">Full Catalog Footer Link</text>
+  <text x="670" y="405" fill="#5a6a66" font-size="11">Always links to the complete search results</text>
+  <text x="670" y="419" fill="#5a6a66" font-size="11">page (also reachable via Enter or submit).</text>
+</svg>
