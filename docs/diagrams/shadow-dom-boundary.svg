@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1000 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sdb-title sdb-desc" id="sdb-root">
+  <title id="sdb-title">Shadow DOM style and event boundary</title>
+  <desc id="sdb-desc">Architecture diagram showing how open Shadow DOM with delegatesFocus isolates host global CSS selectors from internal Tailwind v4 styles while allowing --dcr-* CSS custom properties, ::part() selectors, and composed CustomEvents across the boundary.</desc>
+  <defs>
+    <style>
+      #sdb-root { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #16302b; }
+      .mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; }
+    </style>
+    <marker id="sdb-arrow-teal" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#0b746a"/>
+    </marker>
+    <marker id="sdb-arrow-slate" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/>
+    </marker>
+    <marker id="sdb-arrow-red" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#b91c1c"/>
+    </marker>
+  </defs>
+
+  <rect width="1000" height="380" fill="#f5f5f5"/>
+
+  <rect x="28" y="22" width="944" height="336" rx="12" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.2"/>
+  <rect x="48" y="40" width="214" height="22" rx="4" fill="#fef3c7" stroke="#fde68a" stroke-width="1"/>
+  <text x="155" y="55" fill="#8a5b16" font-size="10" font-weight="700" class="mono" text-anchor="middle" letter-spacing="0.06em">SHADOW DOM BOUNDARY</text>
+  <text x="276" y="55" fill="#16302b" font-size="14" font-weight="700">mode: &quot;open&quot;, delegatesFocus: true — style isolation &amp; event composition</text>
+
+  <!-- Host Document Panel -->
+  <rect x="48" y="78" width="366" height="260" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="231" y="102" fill="#334155" font-size="13" font-weight="700" text-anchor="middle">Host Document</text>
+
+  <rect x="66" y="116" width="330" height="60" rx="6" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
+  <text x="80" y="136" fill="#991b1b" font-size="10.5" font-weight="700" class="mono">Host Global CSS</text>
+  <text x="80" y="153" fill="#7f1d1d" font-size="10.5" class="mono">input, button, a { ... }</text>
+  <text x="80" y="168" fill="#b91c1c" font-size="10.5">Blocked from crossing into Shadow Root</text>
+
+  <rect x="66" y="190" width="330" height="60" rx="6" fill="#f1f6f4" stroke="#b7ddd4" stroke-width="1"/>
+  <text x="80" y="210" fill="#0a4f47" font-size="10.5" font-weight="700" class="mono">Supported CSS Contracts</text>
+  <text x="80" y="227" fill="#16302b" font-size="10.5" class="mono">Inherited --dcr-* custom properties</text>
+  <text x="80" y="242" fill="#16302b" font-size="10.5" class="mono">dcr-search-box::part(...) selectors</text>
+
+  <rect x="66" y="264" width="330" height="60" rx="6" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
+  <text x="80" y="284" fill="#1e40af" font-size="10.5" font-weight="700" class="mono">Host Event Listeners</text>
+  <text x="80" y="301" fill="#1e3a8a" font-size="10.5" class="mono">el.addEventListener(&quot;dcr-select&quot;, ...)</text>
+  <text x="80" y="316" fill="#1e3a8a" font-size="10.5" class="mono">el.addEventListener(&quot;dcr-submit&quot;, ...)</text>
+
+  <!-- Boundary Wall -->
+  <line x1="500" y1="84" x2="500" y2="340" stroke="#0b746a" stroke-width="3" stroke-dasharray="6 5"/>
+  <rect x="446" y="76" width="108" height="20" rx="4" fill="#0b746a"/>
+  <text x="500" y="90" fill="#ffffff" font-size="9.5" font-weight="700" class="mono" text-anchor="middle">SHADOW ROOT</text>
+
+  <!-- Crossing arrows -->
+  <!-- Blocked CSS -->
+  <line x1="396" y1="146" x2="486" y2="146" stroke="#b91c1c" stroke-width="2" marker-end="url(#sdb-arrow-red)"/>
+  <line x1="491" y1="136" x2="509" y2="156" stroke="#b91c1c" stroke-width="2.4"/>
+  <line x1="509" y1="136" x2="491" y2="156" stroke="#b91c1c" stroke-width="2.4"/>
+
+  <!-- Allowed tokens & parts -->
+  <line x1="396" y1="220" x2="578" y2="220" stroke="#0b746a" stroke-width="2" marker-end="url(#sdb-arrow-teal)"/>
+
+  <!-- Composed events bubbling out -->
+  <line x1="582" y1="294" x2="404" y2="294" stroke="#4f5d75" stroke-width="2" marker-end="url(#sdb-arrow-slate)"/>
+
+  <!-- Widget Shadow Root Panel -->
+  <rect x="584" y="78" width="368" height="260" rx="10" fill="#f1f6f4" stroke="#0b746a" stroke-width="1.4"/>
+  <text x="768" y="102" fill="#0a4f47" font-size="13" font-weight="700" text-anchor="middle">DcrSearchBoxElement Shadow Tree</text>
+
+  <rect x="602" y="116" width="332" height="60" rx="6" fill="#ffffff" stroke="#d7e5e0" stroke-width="1"/>
+  <text x="616" y="136" fill="#0a4f47" font-size="10.5" font-weight="700" class="mono">Tailwind v4 + unsafeCSS(stylesText)</text>
+  <text x="616" y="153" fill="#5a6a66" font-size="10.5">Utilities &amp; --tw-border-style fallback</text>
+  <text x="616" y="168" fill="#5a6a66" font-size="10.5">scoped inside Shadow Root; zero leakage</text>
+
+  <rect x="602" y="190" width="332" height="60" rx="6" fill="#ffffff" stroke="#d7e5e0" stroke-width="1"/>
+  <text x="616" y="210" fill="#16302b" font-size="10.5" font-weight="700" class="mono">@theme inline &amp; :host([...])</text>
+  <text x="616" y="227" fill="#5a6a66" font-size="10.5">Maps --dcr-* tokens onto theme defaults</text>
+  <text x="616" y="242" fill="#5a6a66" font-size="10.5">and exposes 12 part=&quot;...&quot; attributes</text>
+
+  <rect x="602" y="264" width="332" height="60" rx="6" fill="#ffffff" stroke="#d7e5e0" stroke-width="1"/>
+  <text x="616" y="284" fill="#16302b" font-size="10.5" font-weight="700" class="mono">CustomEvent Dispatch</text>
+  <text x="616" y="301" fill="#5a6a66" font-size="10.5">bubbles: true · composed: true</text>
+  <text x="616" y="316" fill="#5a6a66" font-size="10.5">cancelable: true (blocks navigateHandler)</text>
+</svg>

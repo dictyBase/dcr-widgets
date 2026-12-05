@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="arch-title arch-desc" id="arch-root">
+  <title id="arch-title">dcr-widgets functional module architecture</title>
+  <desc id="arch-desc">Layered module diagram showing the DcrSearchBoxElement Lit boundary and pure view layer at the top, pure state, optics, GraphQL, URL, and shared fp-ts modules in the middle, and fp-ts, monocle-ts, and Lit/Tailwind primitives at the base.</desc>
+  <defs>
+    <style>
+      #arch-root { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #2d3142; }
+      .mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; }
+    </style>
+    <marker id="arch-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/>
+    </marker>
+  </defs>
+
+  <rect width="1000" height="520" fill="#f5f5f5"/>
+
+  <!-- Connectors (drawn before nodes) -->
+  <!-- Element -> View, State, GraphQL, URL, FP -->
+  <path d="M270,124 V146 Q270,154 278,154 H660 Q668,154 668,162 V196" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-arrow)"/>
+  <line x1="340" y1="96" x2="540" y2="96" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-arrow)"/>
+  <path d="M220,124 V146 Q220,154 212,154 H116 Q108,154 108,162 V196" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-arrow)"/>
+  <path d="M245,124 V166 Q245,174 253,174 H474 Q482,174 482,182 V196" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-arrow)"/>
+  <path d="M295,124 V136 Q295,142 303,142 H872 Q880,142 880,150 V196" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-arrow)"/>
+
+  <!-- View -> State, URL, FP -->
+  <path d="M600,124 V174 Q600,182 592,182 H130 Q122,182 122,188 V196" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-arrow)"/>
+  <path d="M645,124 V196" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-arrow)"/>
+  <path d="M685,124 V156 Q685,164 693,164 H852 Q860,164 860,172 V196" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-arrow)"/>
+
+  <!-- State -> Optics & FP -->
+  <line x1="196" y1="226" x2="216" y2="226" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-arrow)"/>
+  <path d="M116,256 V300 Q116,308 124,308 H848 Q856,308 856,300 V256" fill="none" stroke="#4f5d75" stroke-width="1.1" marker-end="url(#arch-arrow)"/>
+
+  <!-- GraphQL -> URL & FP -->
+  <line x1="576" y1="226" x2="594" y2="226" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-arrow)"/>
+  <path d="M486,256 V288 Q486,296 494,296 H824 Q832,296 832,288 V256" fill="none" stroke="#4f5d75" stroke-width="1.1" marker-end="url(#arch-arrow)"/>
+
+  <!-- Middle row -> Bottom foundation row -->
+  <path d="M294,256 V324 Q294,332 286,332 H190 Q182,332 182,340 V366" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-arrow)"/>
+  <path d="M466,256 V332 Q466,340 458,340 H220 Q212,340 212,348 V366" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-arrow)"/>
+  <path d="M686,256 V332 Q686,340 678,340 H508 Q500,340 500,348 V366" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-arrow)"/>
+  <path d="M880,256 V332 Q880,340 872,340 H530 Q522,340 522,348 V366" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-arrow)"/>
+  <path d="M726,124 V328 Q726,336 734,336 H812 Q820,336 820,344 V366" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-arrow)"/>
+
+  <!-- TOP ROW: Boundary & View (API) -->
+  <rect x="140" y="64" width="200" height="60" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.2"/>
+  <rect x="150" y="72" width="44" height="14" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.45"/>
+  <text x="172" y="82" fill="#2d3142" font-size="8" class="mono" text-anchor="middle">EDGE</text>
+  <text x="240" y="102" fill="#2d3142" font-size="12.5" font-weight="700" text-anchor="middle">DcrSearchBoxElement</text>
+  <text x="240" y="116" fill="#4f5d75" font-size="9.5" class="mono" text-anchor="middle">dcr-search-box.ts</text>
+
+  <rect x="540" y="64" width="210" height="60" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.2"/>
+  <rect x="550" y="72" width="38" height="14" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.45"/>
+  <text x="569" y="82" fill="#2d3142" font-size="8" class="mono" text-anchor="middle">VIEW</text>
+  <text x="645" y="102" fill="#2d3142" font-size="12.5" font-weight="700" text-anchor="middle">renderSearchBoxView</text>
+  <text x="645" y="116" fill="#4f5d75" font-size="9.5" class="mono" text-anchor="middle">view.ts · styles.css</text>
+
+  <!-- MIDDLE ROW: Pure Domain Modules (BASE) -->
+  <rect x="28" y="196" width="168" height="60" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1"/>
+  <rect x="36" y="203" width="36" height="13" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.4"/>
+  <text x="54" y="212" fill="#2d3142" font-size="7.5" class="mono" text-anchor="middle">BASE</text>
+  <text x="112" y="232" fill="#2d3142" font-size="12" font-weight="700" text-anchor="middle">state.ts</text>
+  <text x="112" y="246" fill="#4f5d75" font-size="9.5" class="mono" text-anchor="middle">stepKeyDown · updaters</text>
+
+  <rect x="216" y="196" width="168" height="60" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1"/>
+  <rect x="224" y="203" width="36" height="13" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.4"/>
+  <text x="242" y="212" fill="#2d3142" font-size="7.5" class="mono" text-anchor="middle">BASE</text>
+  <text x="300" y="232" fill="#2d3142" font-size="12" font-weight="700" text-anchor="middle">optics.ts</text>
+  <text x="300" y="246" fill="#4f5d75" font-size="9.5" class="mono" text-anchor="middle">SearchBoxState lenses</text>
+
+  <rect x="404" y="196" width="172" height="60" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1"/>
+  <rect x="412" y="203" width="36" height="13" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.4"/>
+  <text x="430" y="212" fill="#2d3142" font-size="7.5" class="mono" text-anchor="middle">BASE</text>
+  <text x="490" y="232" fill="#2d3142" font-size="12" font-weight="700" text-anchor="middle">graphql.ts</text>
+  <text x="490" y="246" fill="#4f5d75" font-size="9.5" class="mono" text-anchor="middle">fetch · decode · navItems</text>
+
+  <rect x="596" y="196" width="172" height="60" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1"/>
+  <rect x="604" y="203" width="36" height="13" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.4"/>
+  <text x="622" y="212" fill="#2d3142" font-size="7.5" class="mono" text-anchor="middle">BASE</text>
+  <text x="682" y="232" fill="#2d3142" font-size="12" font-weight="700" text-anchor="middle">shared/url.ts</text>
+  <text x="682" y="246" fill="#4f5d75" font-size="9.5" class="mono" text-anchor="middle">Option A / C resolvers</text>
+
+  <rect x="788" y="196" width="184" height="60" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1"/>
+  <rect x="796" y="203" width="36" height="13" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.4"/>
+  <text x="814" y="212" fill="#2d3142" font-size="7.5" class="mono" text-anchor="middle">BASE</text>
+  <text x="880" y="232" fill="#2d3142" font-size="12" font-weight="700" text-anchor="middle">shared/fp.ts</text>
+  <text x="880" y="246" fill="#4f5d75" font-size="9.5" class="mono" text-anchor="middle">match · monoid · runTask</text>
+
+  <!-- BOTTOM ROW: Libraries & Runtime Foundations -->
+  <rect x="56" y="366" width="280" height="64" rx="6" fill="#2d3142" fill-opacity="0.04" stroke="#2d3142" stroke-opacity="0.35" stroke-width="1"/>
+  <rect x="66" y="373" width="76" height="13" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.4"/>
+  <text x="104" y="382" fill="#2d3142" font-size="7.5" class="mono" text-anchor="middle">FP-TS · OPTICS</text>
+  <text x="196" y="404" fill="#2d3142" font-size="12" font-weight="700" text-anchor="middle">Option · Either · TaskEither</text>
+  <text x="196" y="420" fill="#4f5d75" font-size="9.5" class="mono" text-anchor="middle">monocle-ts/Lens · LoomError</text>
+
+  <rect x="360" y="366" width="280" height="64" rx="6" fill="#2d3142" fill-opacity="0.04" stroke="#2d3142" stroke-opacity="0.35" stroke-width="1"/>
+  <rect x="370" y="373" width="52" height="13" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.4"/>
+  <text x="396" y="382" fill="#2d3142" font-size="7.5" class="mono" text-anchor="middle">ALGEBRA</text>
+  <text x="500" y="404" fill="#2d3142" font-size="12" font-weight="700" text-anchor="middle">Monoid · Predicate · boolean</text>
+  <text x="500" y="420" fill="#4f5d75" font-size="9.5" class="mono" text-anchor="middle">ReadonlyArray · string · Ord</text>
+
+  <rect x="664" y="366" width="280" height="64" rx="6" fill="#2d3142" fill-opacity="0.04" stroke="#2d3142" stroke-opacity="0.35" stroke-width="1"/>
+  <rect x="674" y="373" width="56" height="13" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.4"/>
+  <text x="702" y="382" fill="#2d3142" font-size="7.5" class="mono" text-anchor="middle">RUNTIME</text>
+  <text x="804" y="404" fill="#2d3142" font-size="12" font-weight="700" text-anchor="middle">Lit 3 · Tailwind CSS v4</text>
+  <text x="804" y="420" fill="#4f5d75" font-size="9.5" class="mono" text-anchor="middle">Shadow DOM · shared/theme.css</text>
+
+  <!-- Legend -->
+  <line x1="40" y1="464" x2="960" y2="464" stroke="#2d3142" stroke-opacity="0.12" stroke-width="1"/>
+  <rect x="40" y="480" width="16" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+  <text x="64" y="490" fill="#4f5d75" font-size="11">Impure boundary &amp; template renderer</text>
+  <rect x="300" y="480" width="16" height="12" rx="2" fill="#ffffff" stroke="#4f5d75" stroke-width="1"/>
+  <text x="324" y="490" fill="#4f5d75" font-size="11">Pure domain modules (zero DOM side effects)</text>
+  <rect x="620" y="480" width="16" height="12" rx="2" fill="#2d3142" fill-opacity="0.04" stroke="#2d3142" stroke-opacity="0.35" stroke-width="1"/>
+  <text x="644" y="490" fill="#4f5d75" font-size="11">fp-ts, monocle-ts &amp; Web Component runtime</text>
+</svg>
