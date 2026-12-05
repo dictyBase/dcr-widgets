@@ -1,0 +1,133 @@
+@layer base {
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    border-style: solid;
+  }
+
+  svg {
+    display: block;
+    vertical-align: middle;
+  }
+
+  input,
+  button {
+    font: inherit;
+    color: inherit;
+    background-color: transparent;
+  }
+}
+
+:host {
+  display: block;
+  width: 100%;
+  container-type: inline-size;
+  font-family: var(--dcr-font-family, inherit);
+
+  --_max-width: var(--dcr-max-width, 760px);
+  --_radius: var(--dcr-radius, 12px);
+  --_btn-radius: var(--dcr-btn-radius, 8px);
+  --_dropdown-radius: var(--dcr-dropdown-radius, 12px);
+
+  --_surface: var(--dcr-surface, #ffffff);
+  --_strip: var(--dcr-strip, #f1f6f4);
+  --_ink: var(--dcr-ink, #16302b);
+  --_muted: var(--dcr-muted, #5a6a66);
+  --_border: var(--dcr-border, #d7e5e0);
+  --_accent: var(--dcr-accent, #0b746a);
+  --_accent-hover: var(--dcr-accent-hover, #0a4f47);
+  --_accent-fg: var(--dcr-accent-fg, #ffffff);
+  --_active-bg: var(--dcr-active-bg, #dcefea);
+  --_hover-bg: var(--dcr-hover-bg, #f1f6f4);
+  --_ring: var(--dcr-ring, rgba(11, 116, 106, 0.18));
+  --_bar-shadow: var(--dcr-bar-shadow, 0 4px 18px rgba(10, 79, 71, 0.08));
+  --_dropdown-shadow: var(
+    --dcr-dropdown-shadow,
+    0 18px 42px rgba(23, 33, 29, 0.14)
+  );
+  --_backdrop: var(--dcr-backdrop, rgba(10, 79, 71, 0.32));
+
+  --_strain-bg: var(--dcr-strain-bg, #dcefea);
+  --_strain-fg: var(--dcr-strain-fg, #0a4f47);
+  --_strain-border: var(--dcr-strain-border, #b7ddd4);
+  --_plasmid-bg: var(--dcr-plasmid-bg, #fef3c7);
+  --_plasmid-fg: var(--dcr-plasmid-fg, #8a5b16);
+  --_plasmid-border: var(--dcr-plasmid-border, #fde68a);
+
+  --_hero-eyebrow: var(--dcr-hero-eyebrow, #0b746a);
+  --_hero-title: var(--dcr-hero-title, #16302b);
+  --_hero-subtitle: var(--dcr-hero-subtitle, #5a6a66);
+
+  /* Explicit border fallbacks for Shadow DOM where @property rules are ignored */
+  --tw-border-style: solid;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+:host([theme="nord"]) {
+  --_surface: var(--dcr-surface, #ffffff);
+  --_strip: var(--dcr-strip, #f7fafc);
+  --_ink: var(--dcr-ink, #1a202c);
+  --_muted: var(--dcr-muted, #718096);
+  --_border: var(--dcr-border, #e2e8f0);
+  --_accent: var(--dcr-accent, #5e81ac);
+  --_accent-hover: var(--dcr-accent-hover, #3b5070);
+  --_accent-fg: var(--dcr-accent-fg, #ffffff);
+  --_active-bg: var(--dcr-active-bg, #edf2f7);
+  --_hover-bg: var(--dcr-hover-bg, #f7fafc);
+  --_ring: var(--dcr-ring, rgba(94, 129, 172, 0.22));
+  --_bar-shadow: var(--dcr-bar-shadow, 0 4px 16px rgba(26, 32, 44, 0.08));
+  --_dropdown-shadow: var(
+    --dcr-dropdown-shadow,
+    0 20px 40px rgba(26, 32, 44, 0.16)
+  );
+  --_backdrop: var(--dcr-backdrop, rgba(0, 0, 0, 0.3));
+
+  --_strain-bg: var(--dcr-strain-bg, #ebf8ff);
+  --_strain-fg: var(--dcr-strain-fg, #2b6cb0);
+  --_strain-border: var(--dcr-strain-border, #bee3f8);
+  --_plasmid-bg: var(--dcr-plasmid-bg, #f0fff4);
+  --_plasmid-fg: var(--dcr-plasmid-fg, #276749);
+  --_plasmid-border: var(--dcr-plasmid-border, #c6f6d5);
+
+  --_hero-eyebrow: var(--dcr-hero-eyebrow, #718096);
+  --_hero-title: var(--dcr-hero-title, #1a202c);
+  --_hero-subtitle: var(--dcr-hero-subtitle, #718096);
+}
+
+:host([theme="dark"]) {
+  --_surface: var(--dcr-surface, #132d28);
+  --_strip: var(--dcr-strip, #0f2420);
+  --_ink: var(--dcr-ink, #eef6f4);
+  --_muted: var(--dcr-muted, #9cb5af);
+  --_border: var(--dcr-border, #264a43);
+  --_accent: var(--dcr-accent, #149688);
+  --_accent-hover: var(--dcr-accent-hover, #0f7a6e);
+  --_accent-fg: var(--dcr-accent-fg, #ffffff);
+  --_active-bg: var(--dcr-active-bg, #1c4039);
+  --_hover-bg: var(--dcr-hover-bg, #173630);
+  --_ring: var(--dcr-ring, rgba(20, 150, 136, 0.28));
+  --_bar-shadow: var(--dcr-bar-shadow, 0 6px 22px rgba(0, 0, 0, 0.35));
+  --_dropdown-shadow: var(
+    --dcr-dropdown-shadow,
+    0 20px 44px rgba(0, 0, 0, 0.5)
+  );
+  --_backdrop: var(--dcr-backdrop, rgba(3, 14, 12, 0.55));
+
+  --_strain-bg: var(--dcr-strain-bg, #183c36);
+  --_strain-fg: var(--dcr-strain-fg, #6ee7b7);
+  --_strain-border: var(--dcr-strain-border, #265950);
+  --_plasmid-bg: var(--dcr-plasmid-bg, #3b2f13);
+  --_plasmid-fg: var(--dcr-plasmid-fg, #fcd34d);
+  --_plasmid-border: var(--dcr-plasmid-border, #5c481c);
+
+  --_hero-eyebrow: var(--dcr-hero-eyebrow, #5eead4);
+  --_hero-title: var(--dcr-hero-title, #eef6f4);
+  --_hero-subtitle: var(--dcr-hero-subtitle, #9cb5af);
+}
