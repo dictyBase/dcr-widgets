@@ -1,0 +1,19 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    target-branch: develop
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: saturday
+      time: "16:00"
+      timezone: America/Chicago
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    target-branch: develop
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: saturday
+      time: "11:00"
+      timezone: America/Chicago

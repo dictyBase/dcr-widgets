@@ -1,0 +1,7 @@
+name: Pull Request Checks
+on:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  call-gate:
+    uses: ./.github/workflows/gate.yml

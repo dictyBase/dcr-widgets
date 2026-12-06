@@ -1,0 +1,8 @@
+name: Continuous Integration
+on:
+  push:
+    branches:
+      - develop
+jobs:
+  call-gate:
+    uses: ./.github/workflows/gate.yml

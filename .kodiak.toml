@@ -1,0 +1,14 @@
+version = 1
+
+[merge]
+automerge_label = "automerge"
+method = "rebase"
+delete_branch_on_merge = true
+
+[merge.automerge_dependencies]
+# Merge Dependabot PRs without a label once all required checks pass.
+versions = ["minor", "patch"]
+usernames = ["dependabot"]
+
+[update]
+ignored_usernames = ["dependabot"]
