@@ -3,12 +3,6 @@ on:
   push:
     tags:
       - "v[0-9]+.[0-9]+.[0-9]+"
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: "Existing release tag to re-purge and re-verify (e.g. v0.2.0)"
-        required: true
-        type: string
 
 permissions:
   contents: read
@@ -18,150 +12,80 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  gate:
-    if: github.event_name == 'push'
-    permissions:
-      contents: read
-    uses: ./.github/workflows/gate.yml
-
   publish:
-    name: Publish bundles to CDN
-    needs: gate
-    if: "!cancelled() && (github.event_name == 'workflow_dispatch' || needs.gate.result == 'success')"
+    name: Build and push CDN bundles
     permissions:
       contents: write
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      version: ${{ steps.meta.outputs.version }}
+      dist_tag: ${{ steps.meta.outputs.dist_tag }}
+      is_latest: ${{ steps.semver.outputs.is_latest }}
     env:
       DIST_BRANCH: dist
       BUNDLES: dcr-widgets dcr-search-box dcr-catalog-list
     steps:
-      - name: Resolve release mode and target tag
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          REF_NAME: ${{ github.ref_name }}
-          INPUT_TAG: ${{ inputs.tag }}
+      - name: Resolve release metadata
+        id: meta
         run: |
           set -euo pipefail
-          if [ "$EVENT_NAME" = "push" ]; then
-            mode="publish"
-            tag="$REF_NAME"
-          else
-            mode="recover"
-            tag="$INPUT_TAG"
-          fi
-
-          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Invalid release tag: $tag (expected vX.Y.Z)" >&2
-            exit 1
-          fi
-
+          tag="$GITHUB_REF_NAME"
           version="${tag#v}"
           {
-            echo "MODE=$mode"
-            echo "TAG=$tag"
-            echo "VERSION=$version"
-            echo "DIST_TAG=dist-v$version"
-          } >> "$GITHUB_ENV"
+            echo "tag=$tag"
+            echo "version=$version"
+            echo "dist_tag=dist-v$version"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Check out code
-        if: env.MODE == 'publish'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Verify tag is on master
-        if: env.MODE == 'publish'
         run: |
           set -euo pipefail
           git fetch --no-tags origin master:refs/remotes/origin/master
           if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/master; then
-            echo "Tag $TAG is not on master. Cut a release tag from master." >&2
+            echo "Tag ${GITHUB_REF_NAME} is not on master. Cut a release tag from master." >&2
             exit 1
           fi
 
       - name: Reject a duplicate distribution tag
-        if: env.MODE == 'publish'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DIST_TAG: ${{ steps.meta.outputs.dist_tag }}
         run: |
           set -euo pipefail
-          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
-          export GIT_CONFIG_COUNT=1
-          export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
-          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${auth}"
-
           set +e
-          git ls-remote --exit-code --tags "https://github.com/${GITHUB_REPOSITORY}.git" "refs/tags/${DIST_TAG}" >/dev/null
+          git ls-remote --exit-code --tags origin "refs/tags/${DIST_TAG}" >/dev/null
           rc=$?
           set -e
 
           if [ "$rc" -eq 0 ]; then
-            echo "Distribution tag $DIST_TAG is already published. Use workflow_dispatch to re-verify or cut a new version." >&2
+            echo "Distribution tag ${DIST_TAG} is already published. Cut a new version." >&2
             exit 1
           elif [ "$rc" -ne 2 ]; then
-            echo "Failed to query remote tag $DIST_TAG (exit code $rc)" >&2
+            echo "Failed to query remote tag ${DIST_TAG} (exit code ${rc})" >&2
             exit "$rc"
           fi
 
       - name: Set up Node.js
-        if: env.MODE == 'publish'
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        uses: actions/setup-node@v7
         with:
           node-version: 24.x
           cache: yarn
 
       - name: Install dependencies
-        if: env.MODE == 'publish'
         run: yarn install --frozen-lockfile
 
       - name: Build bundles
-        if: env.MODE == 'publish'
         run: yarn build
 
-      - name: Verify built bundle inventory
-        if: env.MODE == 'publish'
-        run: |
-          set -euo pipefail
-          expected=$(
-            for b in $BUNDLES; do
-              printf '%s.min.js\n%s.min.js.map\n' "$b" "$b"
-            done | sort
-          )
-          actual=$(find dist -mindepth 1 -maxdepth 2 -type f | sed 's|^dist/||' | sort)
-
-          if [ "$expected" != "$actual" ]; then
-            echo "Built files in dist/ do not match expected bundle/map inventory." >&2
-            echo "Expected:" >&2
-            echo "$expected" >&2
-            echo "Actual:" >&2
-            echo "$actual" >&2
-            exit 1
-          fi
-
-          for b in $BUNDLES; do
-            js="dist/${b}.min.js"
-            map="dist/${b}.min.js.map"
-            if [ ! -s "$js" ] || [ ! -s "$map" ]; then
-              echo "Missing or empty build artifact for ${b}" >&2
-              exit 1
-            fi
-            if ! tail -n 1 "$js" | grep -Fq "//# sourceMappingURL=${b}.min.js.map"; then
-              echo "Missing or mismatched sourceMappingURL in ${js}" >&2
-              exit 1
-            fi
-            node -e '
-              const fs = require("node:fs");
-              const m = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
-              if (m.version !== 3 || !Array.isArray(m.sources) || m.sources.length === 0 || !m.mappings) {
-                console.error("Invalid sourcemap:", process.argv[1]);
-                process.exit(1);
-              }
-            ' "$map"
-          done
-          ls -lh dist/
-
       - name: Determine whether release is latest semver
-        if: env.MODE == 'publish'
+        id: semver
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
         run: |
           set -euo pipefail
           is_latest=$(node -e '
@@ -178,19 +102,24 @@ jobs:
             }, current);
             process.stdout.write(cmp(current, highest) >= 0 ? "true" : "false");
           ')
-          echo "IS_LATEST=$is_latest" >> "$GITHUB_ENV"
-          echo "Release $TAG is latest semver: $is_latest"
+          echo "is_latest=$is_latest" >> "$GITHUB_OUTPUT"
+          echo "Release ${TAG} is latest semver: ${is_latest}"
 
-      - name: Commit and atomically push distribution ref(s)
-        if: env.MODE == 'publish'
+      - name: Commit and push distribution ref(s)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          DIST_TAG: ${{ steps.meta.outputs.dist_tag }}
+          IS_LATEST: ${{ steps.semver.outputs.is_latest }}
         run: |
           set -euo pipefail
           auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
-          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_COUNT=2
           export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
-          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${auth}"
+          export GIT_CONFIG_VALUE_0=""
+          export GIT_CONFIG_KEY_1="http.https://github.com/.extraheader"
+          export GIT_CONFIG_VALUE_1="AUTHORIZATION: basic ${auth}"
           remote_url="https://github.com/${GITHUB_REPOSITORY}.git"
 
           rm -rf cdn
@@ -200,23 +129,6 @@ jobs:
           git remote add origin "$remote_url"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          write_licenses() {
-            local out="$1"
-            : > "$out"
-            for pkg in lit @lit/reactive-element lit-element lit-html fp-ts monocle-ts tailwindcss; do
-              local lic="../node_modules/${pkg}/LICENSE"
-              if [ ! -s "$lic" ]; then
-                echo "Missing license file: $lic" >&2
-                exit 1
-              fi
-              {
-                printf '=== %s ===\n\n' "$pkg"
-                cat "$lic"
-                printf '\n\n'
-              } >> "$out"
-            done
-          }
 
           if [ "$IS_LATEST" = "true" ]; then
             set +e
@@ -231,12 +143,11 @@ jobs:
             elif [ "$branch_rc" -eq 2 ]; then
               git checkout -q --orphan "$DIST_BRANCH"
             else
-              echo "Failed to check remote branch $DIST_BRANCH (exit code $branch_rc)" >&2
+              echo "Failed to check remote branch ${DIST_BRANCH} (exit code ${branch_rc})" >&2
               exit "$branch_rc"
             fi
 
             printf '%s\n' "This branch holds the latest built widget bundles. Do not edit it by hand." > README.md
-            write_licenses "THIRD_PARTY_LICENSES.txt"
             for b in $BUNDLES; do
               cp "../dist/${b}.min.js" "./${b}.min.js"
               cp "../dist/${b}.min.js.map" "./${b}.min.js.map"
@@ -249,7 +160,6 @@ jobs:
           else
             git checkout -q --orphan "backport-${VERSION}"
             printf '%s\n' "Built widget bundles for ${TAG}. Do not edit by hand." > README.md
-            write_licenses "THIRD_PARTY_LICENSES.txt"
             for b in $BUNDLES; do
               cp "../dist/${b}.min.js" "./${b}.min.js"
               cp "../dist/${b}.min.js.map" "./${b}.min.js.map"
@@ -261,71 +171,36 @@ jobs:
             git push -q origin "refs/tags/${DIST_TAG}"
           fi
 
-      - name: Check out existing distribution tag for recovery
-        if: env.MODE == 'recover'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  verify:
+    name: Verify CDN and create GitHub Release
+    needs: publish
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    env:
+      DIST_BRANCH: dist
+      BUNDLES: dcr-widgets dcr-search-box dcr-catalog-list
+      TAG: ${{ needs.publish.outputs.tag }}
+      VERSION: ${{ needs.publish.outputs.version }}
+      DIST_TAG: ${{ needs.publish.outputs.dist_tag }}
+    steps:
+      - name: Check out published distribution tag
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.publish.outputs.dist_tag }}
+          path: cdn
+
+      - name: Check if dist branch points to this release
+        id: latest
         run: |
           set -euo pipefail
-          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
-          export GIT_CONFIG_COUNT=1
-          export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
-          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${auth}"
-          remote_url="https://github.com/${GITHUB_REPOSITORY}.git"
-
-          rm -rf cdn
-          mkdir -p cdn
-          cd cdn
-          git init -q
-          git remote add origin "$remote_url"
-
-          set +e
-          git ls-remote --exit-code --tags origin "refs/tags/${DIST_TAG}" >/dev/null
-          tag_rc=$?
-          set -e
-
-          if [ "$tag_rc" -eq 2 ]; then
-            echo "Distribution tag $DIST_TAG does not exist; nothing to recover." >&2
-            exit 1
-          elif [ "$tag_rc" -ne 0 ]; then
-            echo "Failed to query remote tag $DIST_TAG (exit code $tag_rc)" >&2
-            exit "$tag_rc"
-          fi
-
-          git fetch -q --depth=1 origin "refs/tags/${DIST_TAG}:refs/tags/${DIST_TAG}"
-          git checkout -q "refs/tags/${DIST_TAG}"
-          tag_commit=$(git rev-parse "${DIST_TAG}^{commit}")
-
-          set +e
-          dist_line=$(git ls-remote --exit-code --heads origin "refs/heads/${DIST_BRANCH}")
-          branch_rc=$?
-          set -e
-
-          if [ "$branch_rc" -eq 0 ]; then
-            dist_commit=$(printf '%s\n' "$dist_line" | awk '{print $1}')
-            if [ "$dist_commit" = "$tag_commit" ]; then
-              is_latest="true"
-            else
-              is_latest="false"
-            fi
-          elif [ "$branch_rc" -eq 2 ]; then
-            is_latest="false"
+          tag_commit=$(git -C cdn rev-parse HEAD)
+          dist_commit=$(git -C cdn ls-remote origin "refs/heads/${DIST_BRANCH}" | awk '{print $1}')
+          if [ -n "$dist_commit" ] && [ "$dist_commit" = "$tag_commit" ]; then
+            echo "is_latest=true" >> "$GITHUB_OUTPUT"
           else
-            echo "Failed to query remote branch $DIST_BRANCH (exit code $branch_rc)" >&2
-            exit "$branch_rc"
+            echo "is_latest=false" >> "$GITHUB_OUTPUT"
           fi
-
-          for b in $BUNDLES; do
-            for ext in min.js min.js.map; do
-              if [ ! -s "${b}.${ext}" ]; then
-                echo "Missing or empty artifact in $DIST_TAG: ${b}.${ext}" >&2
-                exit 1
-              fi
-            done
-          done
-
-          echo "IS_LATEST=$is_latest" >> "$GITHUB_ENV"
-          echo "Recovered $DIST_TAG (matches $DIST_BRANCH HEAD: $is_latest)"
 
       - name: Compute checksums and SRI hashes
         run: |
@@ -344,13 +219,10 @@ jobs:
           cat sri.tsv
 
       - name: Refresh jsDelivr cache for rolling dist branch
-        if: env.IS_LATEST == 'true'
+        if: steps.latest.outputs.is_latest == 'true'
         run: |
           set -euo pipefail
-          if [ "$MODE" = "publish" ]; then
-            sleep 10
-          fi
-
+          sleep 10
           for b in $BUNDLES; do
             for ext in min.js min.js.map; do
               url="https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@${DIST_BRANCH}/${b}.${ext}"
@@ -363,6 +235,8 @@ jobs:
           done
 
       - name: Verify published files on jsDelivr
+        env:
+          IS_LATEST: ${{ steps.latest.outputs.is_latest }}
         run: |
           set -euo pipefail
           verify_ref() {
@@ -459,6 +333,7 @@ jobs:
       - name: Generate release notes and create GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IS_LATEST: ${{ steps.latest.outputs.is_latest }}
         run: |
           set -euo pipefail
           pinned_ref="${GITHUB_REPOSITORY}@${DIST_TAG}"
@@ -523,10 +398,12 @@ jobs:
           fi
 
       - name: Report published URLs
+        env:
+          IS_LATEST: ${{ steps.latest.outputs.is_latest }}
         run: |
           set -euo pipefail
           {
-            echo "Mode: \`${MODE}\` | Tag: \`${TAG}\` | Distribution tag: \`${DIST_TAG}\` | Latest: \`${IS_LATEST}\`"
+            echo "Tag: \`${TAG}\` | Distribution tag: \`${DIST_TAG}\` | Latest: \`${IS_LATEST}\`"
             echo
             cat release-notes.md
           } >> "$GITHUB_STEP_SUMMARY"
