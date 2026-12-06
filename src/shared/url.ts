@@ -1,6 +1,9 @@
-import { pipe } from "fp-ts/function"
 import { match as Bmatch } from "fp-ts/boolean"
-import { replace as Sreplace, size as Ssize, trim as Strim } from "fp-ts/string"
+import { flow, pipe } from "fp-ts/function"
+import { replace as Sreplace, trim as Strim } from "fp-ts/string"
+
+import type { StockEntityKind } from "./decode"
+import { isNonEmptyString } from "./fp"
 
 type DcrUrlConfig = Readonly<{
   stockcenterUrl: string
@@ -14,10 +17,15 @@ type UrlTemplateParams = Readonly<{
   query?: string
 }>
 
+const hasTemplate: (template: string) => boolean = flow(Strim, isNonEmptyString)
+
 /**
  * Joins a base Stock Center URL and a relative catalog path without duplicate slashes.
  */
-const resolveStockCenterHref = (stockcenterUrl: string, path: string): string => {
+const resolveStockCenterHref = (
+  stockcenterUrl: string,
+  path: string,
+): string => {
   const cleanBase = pipe(stockcenterUrl, Sreplace(/\/+$/, ""))
   const cleanPath = pipe(path, Sreplace(/^\/+/, ""))
   return `${cleanBase}/${cleanPath}`
@@ -40,16 +48,14 @@ const applyUrlTemplate = (
   )
 }
 
-const hasTemplate = (template: string): boolean =>
-  pipe(template, Strim, Ssize) > 0
-
 /**
  * Resolves a strain detail URL using Option C (`strainUrlTemplate`) when present,
  * falling back to Option A (`stockcenterUrl` + `/strains/{id}`).
  */
 const resolveStrainHref = (config: DcrUrlConfig, id: string): string =>
   pipe(
-    hasTemplate(config.strainUrlTemplate),
+    config.strainUrlTemplate,
+    hasTemplate,
     Bmatch(
       () =>
         resolveStockCenterHref(
@@ -66,7 +72,8 @@ const resolveStrainHref = (config: DcrUrlConfig, id: string): string =>
  */
 const resolvePlasmidHref = (config: DcrUrlConfig, id: string): string =>
   pipe(
-    hasTemplate(config.plasmidUrlTemplate),
+    config.plasmidUrlTemplate,
+    hasTemplate,
     Bmatch(
       () =>
         resolveStockCenterHref(
@@ -77,13 +84,30 @@ const resolvePlasmidHref = (config: DcrUrlConfig, id: string): string =>
     ),
   )
 
+const ENTITY_HREF_RESOLVERS: Readonly<
+  Record<StockEntityKind, (config: DcrUrlConfig, id: string) => string>
+> = {
+  STRAIN: resolveStrainHref,
+  PLASMID: resolvePlasmidHref,
+}
+
+/**
+ * Resolves a strain or plasmid detail URL by entity kind.
+ */
+const resolveEntityHref = (
+  config: DcrUrlConfig,
+  entity: StockEntityKind,
+  id: string,
+): string => ENTITY_HREF_RESOLVERS[entity](config, id)
+
 /**
  * Resolves a full catalog query URL using Option C (`catalogUrlTemplate`) when present,
  * falling back to Option A (`stockcenterUrl` + `/catalog?q={query}`).
  */
 const resolveCatalogHref = (config: DcrUrlConfig, query: string): string =>
   pipe(
-    hasTemplate(config.catalogUrlTemplate),
+    config.catalogUrlTemplate,
+    hasTemplate,
     Bmatch(
       () =>
         resolveStockCenterHref(
@@ -97,6 +121,7 @@ const resolveCatalogHref = (config: DcrUrlConfig, query: string): string =>
 export {
   applyUrlTemplate,
   resolveCatalogHref,
+  resolveEntityHref,
   resolvePlasmidHref,
   resolveStockCenterHref,
   resolveStrainHref,
