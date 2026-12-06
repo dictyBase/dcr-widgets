@@ -1,0 +1,98 @@
+name: Publish Release to CDN
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cdn-release
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    uses: ./.github/workflows/gate.yml
+
+  publish:
+    name: Publish bundles
+    needs: gate
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.ref_name }}
+      BUCKET: ${{ vars.MINIO_BUCKET }}
+      IMMUTABLE: Cache-Control=public,max-age=31536000,immutable
+      ROLLING: Cache-Control=public,max-age=300,must-revalidate
+      CTYPE: Content-Type=application/javascript
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Verify tag matches package.json version
+        run: |
+          pkg=$(node -p "require('./package.json').version")
+          if [ "v$pkg" != "$TAG" ]; then
+            echo "Tag $TAG does not match package.json version $pkg" >&2
+            exit 1
+          fi
+          echo "VERSION=$pkg" >> "$GITHUB_ENV"
+
+      - name: Verify tag is on master
+        run: |
+          git fetch --no-tags origin master:refs/remotes/origin/master
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/master; then
+            echo "Tag $TAG is not on master. Cut a release tag from master." >&2
+            exit 1
+          fi
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+          cache: yarn
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Build bundles
+        run: yarn build
+
+      - name: Install the MinIO client
+        run: |
+          curl -fsSL -o /usr/local/bin/mc https://dl.min.io/client/mc/release/linux-amd64/mc
+          chmod +x /usr/local/bin/mc
+          mc --version
+
+      - name: Connect to MinIO
+        env:
+          ACCESS_KEY: ${{ secrets.MINIO_ACCESS_KEY }}
+          SECRET_KEY: ${{ secrets.MINIO_SECRET_KEY }}
+        run: mc alias set cdn "${{ vars.MINIO_ENDPOINT }}" "$ACCESS_KEY" "$SECRET_KEY"
+
+      - name: Reject a duplicate version
+        run: |
+          if mc ls "cdn/$BUCKET/$VERSION/" >/dev/null 2>&1; then
+            echo "Version $VERSION is already published. Publish a new version." >&2
+            exit 1
+          fi
+
+      - name: Publish the exact version
+        run: |
+          mc cp --attr "${CTYPE};${IMMUTABLE}" dist/dcr-widgets.js \
+            dist/dcr-search-box.js dist/dcr-catalog-list.js "cdn/$BUCKET/$VERSION/"
+
+      - name: Move the latest pointer
+        run: |
+          mc cp --attr "${CTYPE};${ROLLING}" dist/dcr-widgets.js \
+            dist/dcr-search-box.js dist/dcr-catalog-list.js "cdn/$BUCKET/latest/"
+
+      - name: Verify the published files
+        run: |
+          base="${{ vars.MINIO_ENDPOINT }}/$BUCKET"
+          for w in dcr-widgets dcr-search-box dcr-catalog-list; do
+            curl -fsS -o /dev/null "$base/$VERSION/$w.js"
+            curl -fsS -o /dev/null "$base/latest/$w.js"
+          done
