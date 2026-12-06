@@ -1,12 +1,14 @@
-import { type Either, left as Eleft, right as Eright } from "fp-ts/Either"
-import * as E from "fp-ts/Either"
-import { constant, flow, pipe } from "fp-ts/function"
 import {
-  chain as Ochain,
+  flatMap as EflatMap,
+  fromOption as EfromOption,
+  type Either,
+} from "fp-ts/Either"
+import { flow, pipe } from "fp-ts/function"
+import {
+  bind as Obind,
+  bindTo as ObindTo,
   filter as Ofilter,
-  fromNullable as OfromNullable,
-  fromPredicate as OfromPredicate,
-  getOrElse as OgetOrElse,
+  let as Olet,
   map as Omap,
   type Option,
 } from "fp-ts/Option"
@@ -16,34 +18,40 @@ import {
   filterMap as RAfilterMap,
   isNonEmpty as RAisNonEmpty,
   mapWithIndex as RAmapWithIndex,
+  match as RAmatch,
   takeLeft as RAtakeLeft,
 } from "fp-ts/ReadonlyArray"
-import * as TE from "fp-ts/TaskEither"
-import { match as Bmatch } from "fp-ts/boolean"
 import {
-  replace as Sreplace,
-  slice as Sslice,
-  toLowerCase as StoLowerCase,
-  toUpperCase as StoUpperCase,
-} from "fp-ts/string"
+  flatMapEither as TEflatMapEither,
+  type TaskEither,
+} from "fp-ts/TaskEither"
 
 import {
-  constError,
-  joinMiddleDot,
-  type LoomError,
-} from "../../shared/fp"
+  readPath,
+  readRecord,
+  readStockEntityKind,
+  readString,
+  readStringOr,
+  type StockEntityKind,
+  type UnknownRecord,
+} from "../../shared/decode"
+import { formatScreamingSnakeCase, joinMiddleDot } from "../../shared/fp"
+import {
+  decodeGraphqlDataRoot,
+  makeDecodeError,
+  postGraphql,
+  type GraphqlError,
+} from "../../shared/graphql"
 import {
   type DcrUrlConfig,
   resolveCatalogHref,
-  resolvePlasmidHref,
-  resolveStrainHref,
+  resolveEntityHref,
 } from "../../shared/url"
 import {
   type CatalogFooterNavItem,
   DISPLAY_LIMIT,
   type EntityNavItem,
   type NavItem,
-  type StockEntityKind,
   type StockSuggestion,
 } from "./types"
 
@@ -61,160 +69,86 @@ const LIST_STOCK_SUGGESTIONS_QUERY = `query ListStockSuggestions($query: String!
   }
 }`
 
-type UnknownRecord = Readonly<Record<string, unknown>>
+type SuggestionRecordStage = Readonly<{ record: UnknownRecord }>
+type SuggestionIdStage = SuggestionRecordStage & Readonly<{ id: string }>
+type SuggestionEntityStage = SuggestionIdStage &
+  Readonly<{ entity: StockEntityKind }>
+type SuggestionTextStage = SuggestionEntityStage &
+  Readonly<{ displayText: string }>
+type SuggestionFieldStage = SuggestionTextStage & Readonly<{ field: string }>
 
-const isPlainRecord = (value: unknown): value is UnknownRecord =>
-  typeof value === "object" && value !== null && !Array.isArray(value)
-
-const readRecord = (value: unknown): Option<UnknownRecord> =>
-  OfromPredicate(isPlainRecord)(value)
-
-const readProperty = (
-  key: string,
-): ((record: UnknownRecord) => Option<unknown>) => {
-  const extract = (record: UnknownRecord): Option<unknown> =>
-    OfromNullable(record[key])
-  return extract
-}
-
-const readString = (key: string): ((record: UnknownRecord) => Option<string>) =>
-  flow(
-    readProperty(key),
-    Ofilter((value): value is string => typeof value === "string"),
-  )
-
-const readEntityKind = (
-  key: string,
-): ((record: UnknownRecord) => Option<StockEntityKind>) =>
-  flow(
-    readString(key),
-    Ofilter(
-      (value): value is StockEntityKind =>
-        value === "STRAIN" || value === "PLASMID",
-    ),
-  )
-
-const readStringWithFallback = (
-  key: string,
-  fallback: string,
-): ((record: UnknownRecord) => string) => {
-  const extract = (record: UnknownRecord): string =>
-    pipe(record, readString(key), OgetOrElse(constant(fallback)))
-  return extract
+const toStockSuggestion = ({
+  id,
+  entity,
+  field,
+  displayText,
+}: SuggestionFieldStage): StockSuggestion => {
+  const suggestion: StockSuggestion = { id, entity, field, displayText }
+  return suggestion
 }
 
 const decodeSuggestionItem = (raw: unknown): Option<StockSuggestion> =>
   pipe(
     raw,
     readRecord,
-    Ochain((record) =>
-      pipe(
-        readString("id")(record),
-        Ochain((id) =>
-          pipe(
-            readEntityKind("entity")(record),
-            Ochain((entity) =>
-              pipe(
-                readString("display_text")(record),
-                Omap((displayText) => {
-                  const suggestion: StockSuggestion = {
-                    id,
-                    entity,
-                    field: readStringWithFallback("field", "")(record),
-                    displayText,
-                  }
-                  return suggestion
-                }),
-              ),
-            ),
-          ),
-        ),
+    ObindTo("record"),
+    Obind(
+      "id",
+      flow((stage: SuggestionRecordStage) => stage.record, readString("id")),
+    ),
+    Obind(
+      "entity",
+      flow(
+        (stage: SuggestionIdStage) => stage.record,
+        readStockEntityKind("entity"),
       ),
     ),
+    Obind(
+      "displayText",
+      flow(
+        (stage: SuggestionEntityStage) => stage.record,
+        readString("display_text"),
+      ),
+    ),
+    Olet(
+      "field",
+      flow(
+        (stage: SuggestionTextStage) => stage.record,
+        readStringOr("field", ""),
+      ),
+    ),
+    Omap(toStockSuggestion),
   )
 
-const decodeGraphqlErrorMessage = (record: UnknownRecord): Option<string> =>
+const decodeSuggestionsFromData = (
+  dataRoot: UnknownRecord,
+): Either<GraphqlError, ReadonlyArray<StockSuggestion>> =>
   pipe(
-    record,
-    readProperty("errors"),
-    Ofilter(Array.isArray),
-    Ochain((errors) => OfromNullable(errors.at(0))),
-    Ochain(readRecord),
-    Ochain(readString("message")),
-  )
-
-const decodeSuggestionsArray = (
-  record: UnknownRecord,
-): Either<LoomError<"DecodeError">, ReadonlyArray<StockSuggestion>> =>
-  pipe(
-    record,
-    readProperty("data"),
-    Ochain(readRecord),
-    Ochain(readProperty("listStockSuggestions")),
-    Ochain(readRecord),
-    Ochain(readProperty("suggestions")),
+    dataRoot,
+    readPath(["listStockSuggestions", "suggestions"]),
     Ofilter(Array.isArray),
     Omap(RAfilterMap(decodeSuggestionItem)),
-    E.fromOption(() =>
-      constError(
-        "DecodeError",
+    EfromOption(
+      makeDecodeError(
         "GraphQL response is missing listStockSuggestions.suggestions.",
-      )(record),
+      ),
     ),
   )
 
 /**
  * Decodes a raw GraphQL JSON response into validated `StockSuggestion` items.
  */
-const decodeSuggestionsPayload = (
+const decodeSuggestionsPayload: (
   raw: unknown,
-): Either<
-  LoomError<"GraphqlError" | "DecodeError">,
-  ReadonlyArray<StockSuggestion>
-> =>
-  pipe(
-    raw,
-    readRecord,
-    E.fromOption(() =>
-      constError(
-        "DecodeError",
-        "Expected a JSON object from GraphQL API.",
-      )(raw),
-    ),
-    E.flatMap((record) =>
-      pipe(
-        record,
-        decodeGraphqlErrorMessage,
-        Omap((message) =>
-          Eleft<
-            LoomError<"GraphqlError" | "DecodeError">,
-            ReadonlyArray<StockSuggestion>
-          >({
-            type: "GraphqlError",
-            message,
-          }),
-        ),
-        OgetOrElse(
-          (): Either<
-            LoomError<"GraphqlError" | "DecodeError">,
-            ReadonlyArray<StockSuggestion>
-          > => decodeSuggestionsArray(record),
-        ),
-      ),
-    ),
-  )
+) => Either<GraphqlError, ReadonlyArray<StockSuggestion>> = flow(
+  decodeGraphqlDataRoot,
+  EflatMap(decodeSuggestionsFromData),
+)
 
 /**
  * Formats an uppercase GraphQL `StockSearchFieldEnum` value for display.
  */
-const formatFieldLabel = (rawField: string): string =>
-  pipe(
-    rawField,
-    StoLowerCase,
-    Sreplace(/_/g, " "),
-    (lower) =>
-      `${pipe(lower, Sslice(0, 1), StoUpperCase)}${pipe(lower, Sslice(1, lower.length))}`,
-  )
+const formatFieldLabel = formatScreamingSnakeCase
 
 type FetchSuggestionsParams = Readonly<{
   graphqlUrl: string
@@ -222,29 +156,6 @@ type FetchSuggestionsParams = Readonly<{
   limit: number
   signal: AbortSignal
 }>
-
-const toFetchError = (reason: unknown): LoomError<"NetworkError"> => {
-  const isAbort = reason instanceof DOMException && reason.name === "AbortError"
-  return pipe(
-    isAbort,
-    Bmatch(
-      (): LoomError<"NetworkError"> => {
-        const errorValue: LoomError<"NetworkError"> = {
-          type: "NetworkError",
-          message: "Live suggestions unavailable.",
-        }
-        return errorValue
-      },
-      (): LoomError<"NetworkError"> => {
-        const errorValue: LoomError<"NetworkError"> = {
-          type: "NetworkError",
-          message: "Request aborted.",
-        }
-        return errorValue
-      },
-    ),
-  )
-}
 
 /**
  * Fetches and decodes stock autocomplete suggestions via `POST` GraphQL.
@@ -254,50 +165,18 @@ const fetchStockSuggestions = ({
   query,
   limit,
   signal,
-}: FetchSuggestionsParams): TE.TaskEither<
-  LoomError<"NetworkError" | "HttpError" | "GraphqlError" | "DecodeError">,
+}: FetchSuggestionsParams): TaskEither<
+  GraphqlError,
   ReadonlyArray<StockSuggestion>
 > =>
   pipe(
-    TE.tryCatch(
-      () =>
-        fetch(graphqlUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            query: LIST_STOCK_SUGGESTIONS_QUERY,
-            variables: { query, limit },
-          }),
-          signal,
-        }),
-      toFetchError,
-    ),
-    TE.flatMap((response) =>
-      pipe(
-        response.ok,
-        Bmatch(
-          () =>
-            TE.left<
-              LoomError<
-                "NetworkError" | "HttpError" | "GraphqlError" | "DecodeError"
-              >,
-              Response
-            >({
-              type: "HttpError",
-              message: `GraphQL HTTP ${response.status}`,
-            }),
-          () => TE.right(response),
-        ),
-      ),
-    ),
-    TE.flatMap((response) =>
-      TE.tryCatch(
-        () => response.json(),
-        constError("DecodeError", "Invalid JSON returned by GraphQL server."),
-      ),
-    ),
-    TE.flatMapEither((json) => Eright<never, unknown>(json)),
-    TE.flatMapEither(decodeSuggestionsPayload),
+    postGraphql({
+      graphqlUrl,
+      query: LIST_STOCK_SUGGESTIONS_QUERY,
+      variables: { query, limit },
+      signal,
+    }),
+    TEflatMapEither(decodeSuggestionsFromData),
   )
 
 const toEntityNavItem = (
@@ -308,20 +187,16 @@ const toEntityNavItem = (
     index: number,
     suggestion: StockSuggestion,
   ): EntityNavItem => {
-    const href = pipe(
-      suggestion.entity === "STRAIN",
-      Bmatch(
-        () => resolvePlasmidHref(urlConfig, suggestion.id),
-        () => resolveStrainHref(urlConfig, suggestion.id),
-      ),
-    )
     const item: EntityNavItem = {
       kind: "entity",
       entity: suggestion.entity,
       id: suggestion.id,
       descriptor: suggestion.displayText,
-      subtitle: joinMiddleDot([suggestion.id, formatFieldLabel(suggestion.field)]),
-      href,
+      subtitle: joinMiddleDot([
+        suggestion.id,
+        formatFieldLabel(suggestion.field),
+      ]),
+      href: resolveEntityHref(urlConfig, suggestion.entity, suggestion.id),
       showTopDivider: showFirstDivider && index === 0,
     }
     return item
@@ -336,6 +211,12 @@ type BuildNavItemsParams = Readonly<{
   displayLimit?: number
 }>
 
+const isStrainSuggestion = (item: StockSuggestion): boolean =>
+  item.entity === "STRAIN"
+
+const isPlasmidSuggestion = (item: StockSuggestion): boolean =>
+  item.entity === "PLASMID"
+
 /**
  * Builds the ordered selectable navigation options (`STRAIN` group, optional divider
  * before `PLASMID` group, and `"See all search results"` footer) for the dropdown.
@@ -346,39 +227,31 @@ const buildNavItems = ({
   urlConfig,
   displayLimit = DISPLAY_LIMIT,
 }: BuildNavItemsParams): ReadonlyArray<NavItem> => {
-  const strainSlice = pipe(
-    suggestions,
-    RAfilter((item) => item.entity === "STRAIN"),
-    RAtakeLeft(displayLimit),
-  )
-  const plasmidSlice = pipe(
-    suggestions,
-    RAfilter((item) => item.entity === "PLASMID"),
-    RAtakeLeft(displayLimit),
-  )
   const strainNavItems: ReadonlyArray<NavItem> = pipe(
-    strainSlice,
+    suggestions,
+    RAfilter(isStrainSuggestion),
+    RAtakeLeft(displayLimit),
     RAmapWithIndex(toEntityNavItem(urlConfig, false)),
   )
   const plasmidNavItems: ReadonlyArray<NavItem> = pipe(
-    plasmidSlice,
+    suggestions,
+    RAfilter(isPlasmidSuggestion),
+    RAtakeLeft(displayLimit),
     RAmapWithIndex(toEntityNavItem(urlConfig, RAisNonEmpty(strainNavItems))),
-  )
-  const entityItems: ReadonlyArray<NavItem> = pipe(
-    strainNavItems,
-    RAconcat(plasmidNavItems),
   )
   const catalogFooter: CatalogFooterNavItem = {
     kind: "catalogFooter",
     label: `See all search results for "${searchTerm}" →`,
     href: resolveCatalogHref(urlConfig, searchTerm),
   }
+
   return pipe(
-    RAisNonEmpty(entityItems),
-    Bmatch(
-      (): ReadonlyArray<NavItem> => [],
-      (): ReadonlyArray<NavItem> =>
-        pipe(entityItems, RAconcat<NavItem>([catalogFooter])),
+    strainNavItems,
+    RAconcat(plasmidNavItems),
+    RAmatch<ReadonlyArray<NavItem>, NavItem>(
+      () => [],
+      (nonEmptyItems) =>
+        pipe(nonEmptyItems, RAconcat<NavItem>([catalogFooter])),
     ),
   )
 }

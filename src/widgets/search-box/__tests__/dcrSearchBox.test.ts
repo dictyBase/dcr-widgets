@@ -336,4 +336,178 @@ describe("<dcr-search-box> web component", () => {
         })
       })
   })
+
+  test("resets debounce timer on rapid typing and aborts stale in-flight responses", () => {
+    vi.useFakeTimers()
+    const resolvers: Array<(response: Response) => void> = []
+    const signals: Array<AbortSignal | undefined> = []
+
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementationOnce((_input, init) => {
+        signals.push(init?.signal ?? undefined)
+        return new Promise<Response>((resolve) => {
+          resolvers.push(resolve)
+        })
+      })
+      .mockImplementationOnce((_input, init) => {
+        signals.push(init?.signal ?? undefined)
+        return Promise.resolve(
+          new Response(JSON.stringify(MOCK_SUGGESTIONS), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          }),
+        )
+      })
+
+    return mountWidget().then((widget) => {
+      const input = queryShadow<HTMLInputElement>(widget, "#dcr-combobox-input")
+      fireEvent.input(input, { target: { value: "sad" } })
+      vi.advanceTimersByTime(200)
+      fireEvent.input(input, { target: { value: "sad1" } })
+      return vi.advanceTimersByTimeAsync(400).then(() => {
+        expect(fetchSpy).toHaveBeenCalledTimes(1)
+        expect(signals.at(0)?.aborted).toBe(false)
+
+        // Typing a newer query aborts the in-flight request immediately
+        fireEvent.input(input, { target: { value: "sadA" } })
+        expect(signals.at(0)?.aborted).toBe(true)
+
+        return vi
+          .advanceTimersByTimeAsync(400)
+          .then(() => flushMicrotasks())
+          .then(() => widget.updateComplete)
+          .then(() => {
+            expect(fetchSpy).toHaveBeenCalledTimes(2)
+            // Late resolution of the aborted first request must be ignored
+            resolvers.at(0)?.(
+              new Response(
+                JSON.stringify({
+                  data: { listStockSuggestions: { suggestions: [] } },
+                }),
+                {
+                  status: 200,
+                  headers: { "Content-Type": "application/json" },
+                },
+              ),
+            )
+            return flushMicrotasks()
+              .then(() => widget.updateComplete)
+              .then(() => {
+                const options =
+                  widget.shadowRoot?.querySelectorAll('[role="option"]')
+                expect(options).toHaveLength(4)
+              })
+          })
+      })
+    })
+  })
+
+  test("cancels pending work on disconnect and re-attaches outside-click listener on reconnect", () => {
+    vi.useFakeTimers()
+    const fetchSpy = mockJsonFetch(MOCK_SUGGESTIONS)
+
+    return mountWidget().then((widget) => {
+      const input = queryShadow<HTMLInputElement>(widget, "#dcr-combobox-input")
+      fireEvent.input(input, { target: { value: "sadA" } })
+      widget.remove()
+      vi.advanceTimersByTime(500)
+      expect(fetchSpy).not.toHaveBeenCalled()
+
+      document.body.appendChild(widget)
+      return widget.updateComplete
+        .then(() => triggerQuery(widget, "sadA"))
+        .then(() => {
+          expect(
+            queryShadow(widget, "#dcr-results-listbox"),
+          ).toBeInTheDocument()
+          document.dispatchEvent(new Event("pointerdown", { bubbles: true }))
+          return widget.updateComplete.then(() => {
+            expect(
+              widget.shadowRoot?.querySelector("#dcr-results-listbox"),
+            ).toBeNull()
+          })
+        })
+    })
+  })
+
+  test("falls back to lg size tokens when given an invalid size attribute", () =>
+    mountWidget((el) => {
+      el.setAttribute("size", "invalid")
+    }).then((widget) => {
+      const bar = queryShadow(widget, '[part="bar"]')
+      expect(bar.className).toContain("h-[70px]")
+    }))
+
+  test("preserves native anchor clicks with default navigateHandler and intercepts with custom handler or canceled dcr-select", () => {
+    vi.useFakeTimers()
+    vi.spyOn(globalThis, "fetch").mockImplementation(() =>
+      Promise.resolve(
+        new Response(JSON.stringify(MOCK_SUGGESTIONS), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
+      ),
+    )
+
+    return mountWidget()
+      .then((widget) => triggerQuery(widget, "sadA"))
+      .then((widget) => {
+        const firstOption = queryShadow<HTMLAnchorElement>(
+          widget,
+          "#dcr-option-0",
+        )
+        const preventedStates: Array<boolean> = []
+        const stopJsdomNavigation = (event: Event): void => {
+          preventedStates.push(event.defaultPrevented)
+          event.preventDefault()
+        }
+        document.addEventListener("click", stopJsdomNavigation, { once: true })
+
+        const nativeClick = new MouseEvent("click", {
+          bubbles: true,
+          cancelable: true,
+          composed: true,
+        })
+        firstOption.dispatchEvent(nativeClick)
+        expect(preventedStates).toEqual([false])
+
+        const customNavigate = vi.fn()
+        widget.navigateHandler = customNavigate
+        return triggerQuery(widget, "sadA").then(() => {
+          const secondOption = queryShadow<HTMLAnchorElement>(
+            widget,
+            "#dcr-option-0",
+          )
+          const customClick = new MouseEvent("click", {
+            bubbles: true,
+            cancelable: true,
+          })
+          secondOption.dispatchEvent(customClick)
+          expect(customClick.defaultPrevented).toBe(true)
+          expect(customNavigate).toHaveBeenCalledWith(
+            "https://dictybase.dev/stockcenter/strains/DBS0236922",
+            "_self",
+          )
+
+          customNavigate.mockClear()
+          widget.addEventListener("dcr-select", (event) => {
+            event.preventDefault()
+          })
+          return triggerQuery(widget, "sadA").then(() => {
+            const thirdOption = queryShadow<HTMLAnchorElement>(
+              widget,
+              "#dcr-option-0",
+            )
+            const canceledClick = new MouseEvent("click", {
+              bubbles: true,
+              cancelable: true,
+            })
+            thirdOption.dispatchEvent(canceledClick)
+            expect(canceledClick.defaultPrevented).toBe(true)
+            expect(customNavigate).not.toHaveBeenCalled()
+          })
+        })
+      })
+  })
 })
