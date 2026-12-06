@@ -7,7 +7,7 @@ delete_branch_on_merge = true
 
 [merge.automerge_dependencies]
 # Merge Dependabot PRs without a label once all required checks pass.
-versions = ["minor", "patch"]
+versions = ["major", "minor", "patch"]
 usernames = ["dependabot"]
 
 [update]
