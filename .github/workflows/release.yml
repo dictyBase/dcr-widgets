@@ -131,12 +131,39 @@ jobs:
             done
           done
 
+      - name: Check the other CDNs
+        continue-on-error: true
+        run: |
+          ref="${GITHUB_REPOSITORY}@${DIST_BRANCH}/${VERSION}"
+          for b in $BUNDLES; do
+            curl -fsS --compressed -o /dev/null \
+              "https://cdn.statically.io/gh/${ref}/${b}.min.js" \
+              && echo "ok statically $b" || echo "warn statically $b"
+            curl -fsS --compressed -o /dev/null \
+              "https://esm.sh/gh/${ref}/${b}.min.js?raw" \
+              && echo "ok esm.sh $b" || echo "warn esm.sh $b"
+          done
+
       - name: Report the published URLs
         run: |
+          ref="${GITHUB_REPOSITORY}@${DIST_BRANCH}"
           {
             echo "## Published $VERSION"
             echo
+            echo "### jsDelivr (primary)"
             for b in $BUNDLES; do
-              echo "- \`https://cdn.jsdelivr.net/gh/${GITHUB_REPOSITORY}@${DIST_BRANCH}/${VERSION}/${b}.min.js\`"
+              echo "- \`https://cdn.jsdelivr.net/gh/${ref}/${VERSION}/${b}.min.js\`"
             done
+            echo
+            echo "### Statically (secondary)"
+            for b in $BUNDLES; do
+              echo "- \`https://cdn.statically.io/gh/${ref}/${VERSION}/${b}.min.js\`"
+            done
+            echo
+            echo "### esm.sh (raw mode)"
+            for b in $BUNDLES; do
+              echo "- \`https://esm.sh/gh/${ref}/${VERSION}/${b}.min.js?raw\`"
+            done
+            echo
+            echo "The \`latest\` directory holds the same files at \`${ref}/latest/\`."
           } >> "$GITHUB_STEP_SUMMARY"
