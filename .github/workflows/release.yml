@@ -22,9 +22,13 @@ jobs:
     env:
       TAG: ${{ github.ref_name }}
       BUCKET: ${{ vars.MINIO_BUCKET }}
-      IMMUTABLE: Cache-Control=public,max-age=31536000,immutable
-      ROLLING: Cache-Control=public,max-age=300,must-revalidate
-      CTYPE: Content-Type=application/javascript
+      IMMUTABLE: "public, max-age=31536000, immutable"
+      ROLLING: "public, max-age=300, must-revalidate"
+      CTYPE: application/javascript
+      AWS_ACCESS_KEY_ID: ${{ secrets.MINIO_ACCESS_KEY }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.MINIO_SECRET_KEY }}
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ENDPOINT_URL: ${{ vars.MINIO_ENDPOINT }}
     steps:
       - name: Check out code
         uses: actions/checkout@v7
@@ -60,34 +64,24 @@ jobs:
       - name: Build bundles
         run: yarn build
 
-      - name: Install the MinIO client
-        run: |
-          curl -fsSL -o /usr/local/bin/mc https://dl.min.io/client/mc/release/linux-amd64/mc
-          chmod +x /usr/local/bin/mc
-          mc --version
-
-      - name: Connect to MinIO
-        env:
-          ACCESS_KEY: ${{ secrets.MINIO_ACCESS_KEY }}
-          SECRET_KEY: ${{ secrets.MINIO_SECRET_KEY }}
-        run: mc alias set cdn "${{ vars.MINIO_ENDPOINT }}" "$ACCESS_KEY" "$SECRET_KEY"
-
       - name: Reject a duplicate version
         run: |
-          if mc ls "cdn/$BUCKET/$VERSION/" >/dev/null 2>&1; then
+          found=$(aws s3api list-objects-v2 --bucket "$BUCKET" \
+            --prefix "$VERSION/" --max-keys 1 --query 'KeyCount' --output text)
+          if [ "$found" != "0" ]; then
             echo "Version $VERSION is already published. Publish a new version." >&2
             exit 1
           fi
 
       - name: Publish the exact version
         run: |
-          mc cp --attr "${CTYPE};${IMMUTABLE}" dist/dcr-widgets.js \
-            dist/dcr-search-box.js dist/dcr-catalog-list.js "cdn/$BUCKET/$VERSION/"
+          aws s3 sync dist "s3://$BUCKET/$VERSION/" --exclude '*' --include '*.js' \
+            --content-type "$CTYPE" --cache-control "$IMMUTABLE" --no-progress
 
       - name: Move the latest pointer
         run: |
-          mc cp --attr "${CTYPE};${ROLLING}" dist/dcr-widgets.js \
-            dist/dcr-search-box.js dist/dcr-catalog-list.js "cdn/$BUCKET/latest/"
+          aws s3 sync dist "s3://$BUCKET/latest/" --exclude '*' --include '*.js' \
+            --content-type "$CTYPE" --cache-control "$ROLLING" --no-progress --delete
 
       - name: Verify the published files
         run: |
