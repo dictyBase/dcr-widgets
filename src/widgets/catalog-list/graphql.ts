@@ -1,17 +1,11 @@
+import { match as Bmatch } from "fp-ts/boolean"
+import { fromOption as EfromOption, type Either } from "fp-ts/Either"
+import { flow, identity, pipe } from "fp-ts/function"
 import {
-  type Either,
-  fromOption as EfromOption,
-  flatMap as EflatMap,
-  left as Eleft,
-  right as Eright,
-} from "fp-ts/Either"
-import { constant, flow, pipe } from "fp-ts/function"
-import {
-  chain as Ochain,
+  bind as Obind,
+  bindTo as ObindTo,
   filter as Ofilter,
-  fromNullable as OfromNullable,
-  fromPredicate as OfromPredicate,
-  getOrElse as OgetOrElse,
+  let as Olet,
   map as Omap,
   none as Onone,
   some as Osome,
@@ -25,42 +19,39 @@ import {
 import {
   apS as TEapS,
   Do as TEDo,
-  flatMap as TEflatMap,
   flatMapEither as TEflatMapEither,
-  left as TEleft,
   map as TEmap,
   right as TEright,
-  tryCatch as TEtryCatch,
   type TaskEither,
 } from "fp-ts/TaskEither"
-import { match as Bmatch } from "fp-ts/boolean"
-import {
-  replace as Sreplace,
-  slice as Sslice,
-  toLowerCase as StoLowerCase,
-  toUpperCase as StoUpperCase,
-} from "fp-ts/string"
 
 import {
-  constError,
-  match,
-  matchConst,
-  stringEq,
-  type LoomError,
-} from "../../shared/fp"
+  isPlainRecord,
+  readArray,
+  readBooleanOr,
+  readNumberOr,
+  readPath,
+  readRecord,
+  readStockEntityKind,
+  readString,
+  readStringOr,
+  type StockEntityKind,
+  type UnknownRecord,
+} from "../../shared/decode"
+import { formatScreamingSnakeCase } from "../../shared/fp"
 import {
-  type DcrUrlConfig,
-  resolvePlasmidHref,
-  resolveStrainHref,
-} from "../../shared/url"
+  makeDecodeError,
+  postGraphql,
+  type GraphqlError,
+} from "../../shared/graphql"
+import { type DcrUrlConfig, resolveEntityHref } from "../../shared/url"
 import { INITIAL_CURSORS, isSearchMode } from "./state"
 import {
+  SEARCH_FETCH_LIMIT,
   type BrowseCursors,
   type CatalogEntityFilter,
   type CatalogEntry,
   type CatalogGroupFilter,
-  SEARCH_FETCH_LIMIT,
-  type StockEntityKind,
 } from "./types"
 
 const SEARCH_STOCKS_QUERY = `query SearchStocks($query: String!, $limit: Int, $entity: StockEntityType) {
@@ -107,10 +98,7 @@ const PLASMID_LIST_QUERY = `query PlasmidListFilter($cursor: Int!, $limit: Int!,
   }
 }`
 
-type UnknownRecord = Readonly<Record<string, unknown>>
-type CatalogFetchError = LoomError<
-  "NetworkError" | "HttpError" | "GraphqlError" | "DecodeError"
->
+type CatalogFetchError = GraphqlError
 type CatalogPagePayload = Readonly<{
   entries: ReadonlyArray<CatalogEntry>
   totalCount: number
@@ -128,155 +116,18 @@ const EMPTY_STREAM_RESULT: BrowseStreamResult = {
   totalCount: 0,
 }
 
-const isPlainRecord = (value: unknown): value is UnknownRecord =>
-  typeof value === "object" && value !== null && !Array.isArray(value)
-
-const readRecord = (value: unknown): Option<UnknownRecord> =>
-  OfromPredicate(isPlainRecord)(value)
-
-const readProperty = (
-  key: string,
-): ((record: UnknownRecord) => Option<unknown>) => {
-  const extract = (record: UnknownRecord): Option<unknown> =>
-    OfromNullable(record[key])
-  return extract
-}
-
-const readString = (key: string): ((record: UnknownRecord) => Option<string>) =>
-  flow(
-    readProperty(key),
-    Ofilter((value): value is string => typeof value === "string"),
-  )
-
-const readNumber = (key: string): ((record: UnknownRecord) => Option<number>) =>
-  flow(
-    readProperty(key),
-    Ofilter(
-      (value): value is number =>
-        typeof value === "number" && Number.isFinite(value),
-    ),
-  )
-
-const readBoolean = (
-  key: string,
-): ((record: UnknownRecord) => Option<boolean>) =>
-  flow(
-    readProperty(key),
-    Ofilter((value): value is boolean => typeof value === "boolean"),
-  )
-
-const readEntityKind = (
-  key: string,
-): ((record: UnknownRecord) => Option<StockEntityKind>) =>
-  flow(
-    readString(key),
-    Ofilter(
-      (value): value is StockEntityKind =>
-        value === "STRAIN" || value === "PLASMID",
-    ),
-  )
-
-const readStringWithFallback = (
-  key: string,
-  fallback: string,
-): ((record: UnknownRecord) => string) => {
-  const extract = (record: UnknownRecord): string =>
-    pipe(record, readString(key), OgetOrElse(constant(fallback)))
-  return extract
-}
-
-const readNumberWithFallback = (
-  key: string,
-  fallback: number,
-): ((record: UnknownRecord) => number) => {
-  const extract = (record: UnknownRecord): number =>
-    pipe(record, readNumber(key), OgetOrElse(constant(fallback)))
-  return extract
-}
-
-const readBooleanWithFallback = (
-  key: string,
-  fallback: boolean,
-): ((record: UnknownRecord) => boolean) => {
-  const extract = (record: UnknownRecord): boolean =>
-    pipe(record, readBoolean(key), OgetOrElse(constant(fallback)))
-  return extract
-}
-
-const formatCatalogFieldLabel = (rawField: string): string =>
-  pipe(
-    rawField,
-    StoLowerCase,
-    Sreplace(/_/g, " "),
-    (lower) =>
-      `${pipe(lower, Sslice(0, 1), StoUpperCase)}${pipe(lower, Sslice(1, lower.length))}`,
-  )
+const formatCatalogFieldLabel = formatScreamingSnakeCase
 
 const shouldShowMatchValue = (rawField: string): boolean =>
   rawField !== "SUMMARY" && rawField !== "PUBLIC_NOTE"
 
-const resolveEntryHref = (
-  urlConfig: DcrUrlConfig,
-  entity: StockEntityKind,
-  id: string,
-): string =>
-  pipe(
-    entity === "STRAIN",
-    Bmatch(
-      () => resolvePlasmidHref(urlConfig, id),
-      () => resolveStrainHref(urlConfig, id),
-    ),
-  )
+type RecordStage = Readonly<{ record: UnknownRecord }>
+type IdStage = RecordStage & Readonly<{ id: string }>
+type EntityStage = IdStage & Readonly<{ entity: StockEntityKind }>
 
-const decodeGraphqlErrorMessage = (record: UnknownRecord): Option<string> =>
-  pipe(
-    record,
-    readProperty("errors"),
-    Ofilter(Array.isArray),
-    Ochain((errors) => OfromNullable(errors.at(0))),
-    Ochain(readRecord),
-    Ochain(readString("message")),
-  )
-
-const decodeGraphqlDataRoot = (
-  raw: unknown,
-): Either<LoomError<"GraphqlError" | "DecodeError">, UnknownRecord> =>
-  pipe(
-    raw,
-    readRecord,
-    EfromOption(() =>
-      constError(
-        "DecodeError",
-        "Expected a JSON object from GraphQL API.",
-      )(raw),
-    ),
-    EflatMap((record) =>
-      pipe(
-        record,
-        decodeGraphqlErrorMessage,
-        Omap((message) =>
-          Eleft<LoomError<"GraphqlError" | "DecodeError">, UnknownRecord>({
-            type: "GraphqlError",
-            message,
-          }),
-        ),
-        OgetOrElse(
-          (): Either<LoomError<"GraphqlError" | "DecodeError">, UnknownRecord> =>
-            pipe(
-              record,
-              readProperty("data"),
-              Ochain(readRecord),
-              EfromOption(() =>
-                constError(
-                  "DecodeError",
-                  "GraphQL response is missing a data object.",
-                )(record),
-              ),
-            ),
-        ),
-      ),
-    ),
-  )
+const listRecordOf = ({
+  listRecord,
+}: Readonly<{ listRecord: UnknownRecord }>): UnknownRecord => listRecord
 
 const decodeSearchEntry = (
   urlConfig: DcrUrlConfig,
@@ -285,44 +136,38 @@ const decodeSearchEntry = (
     pipe(
       raw,
       readRecord,
-      Ochain((record) =>
-        pipe(
-          readString("id")(record),
-          Ochain((id) =>
-            pipe(
-              readEntityKind("entity")(record),
-              Omap((entity) => {
-                const field = readStringWithFallback("field", "")(record)
-                const title = readStringWithFallback("stock_label", id)(record)
-                const displayText = readStringWithFallback(
-                  "display_text",
-                  "",
-                )(record)
-                const entry: CatalogEntry = {
-                  id,
-                  entity,
-                  title,
-                  summary: readStringWithFallback("summary", "")(record),
-                  inStock: readBooleanWithFallback("in_stock", false)(record),
-                  stockType: readStringWithFallback(
-                    "stock_type",
-                    "regular",
-                  )(record),
-                  href: resolveEntryHref(urlConfig, entity, id),
-                  match: Osome({
-                    field,
-                    fieldLabel: formatCatalogFieldLabel(field),
-                    displayText,
-                    showValue: shouldShowMatchValue(field),
-                    score: readNumberWithFallback("score", 0)(record),
-                  }),
-                }
-                return entry
-              }),
-            ),
-          ),
-        ),
+      ObindTo("record"),
+      Obind(
+        "id",
+        flow((stage: RecordStage) => stage.record, readString("id")),
       ),
+      Obind(
+        "entity",
+        flow((stage: IdStage) => stage.record, readStockEntityKind("entity")),
+      ),
+      Olet(
+        "field",
+        flow((stage: EntityStage) => stage.record, readStringOr("field", "")),
+      ),
+      Omap(({ record, id, entity, field }): CatalogEntry => {
+        const entry: CatalogEntry = {
+          id,
+          entity,
+          title: pipe(record, readStringOr("stock_label", id)),
+          summary: pipe(record, readStringOr("summary", "")),
+          inStock: pipe(record, readBooleanOr("in_stock", false)),
+          stockType: pipe(record, readStringOr("stock_type", "regular")),
+          href: resolveEntityHref(urlConfig, entity, id),
+          match: Osome({
+            field,
+            fieldLabel: formatCatalogFieldLabel(field),
+            displayText: pipe(record, readStringOr("display_text", "")),
+            showValue: shouldShowMatchValue(field),
+            score: pipe(record, readNumberOr("score", 0)),
+          }),
+        }
+        return entry
+      }),
     )
   return decode
 }
@@ -336,24 +181,24 @@ const decodeBrowseEntry = (
     pipe(
       raw,
       readRecord,
-      Ochain((record) =>
-        pipe(
-          readString("id")(record),
-          Omap((id) => {
-            const entry: CatalogEntry = {
-              id,
-              entity,
-              title: readStringWithFallback(titleKey, id)(record),
-              summary: readStringWithFallback("summary", "")(record),
-              inStock: readBooleanWithFallback("in_stock", false)(record),
-              stockType: "regular",
-              href: resolveEntryHref(urlConfig, entity, id),
-              match: Onone,
-            }
-            return entry
-          }),
-        ),
+      ObindTo("record"),
+      Obind(
+        "id",
+        flow((stage: RecordStage) => stage.record, readString("id")),
       ),
+      Omap(({ record, id }): CatalogEntry => {
+        const entry: CatalogEntry = {
+          id,
+          entity,
+          title: pipe(record, readStringOr(titleKey, id)),
+          summary: pipe(record, readStringOr("summary", "")),
+          inStock: pipe(record, readBooleanOr("in_stock", false)),
+          stockType: "regular",
+          href: resolveEntityHref(urlConfig, entity, id),
+          match: Onone,
+        }
+        return entry
+      }),
     )
   return decode
 }
@@ -362,22 +207,17 @@ const decodeSearchStocksPayload = (
   urlConfig: DcrUrlConfig,
 ): ((
   dataRoot: UnknownRecord,
-) => Either<LoomError<"DecodeError">, ReadonlyArray<CatalogEntry>>) => {
+) => Either<CatalogFetchError, ReadonlyArray<CatalogEntry>>) => {
   const decode = (
     dataRoot: UnknownRecord,
-  ): Either<LoomError<"DecodeError">, ReadonlyArray<CatalogEntry>> =>
+  ): Either<CatalogFetchError, ReadonlyArray<CatalogEntry>> =>
     pipe(
       dataRoot,
-      readProperty("searchStocks"),
-      Ochain(readRecord),
-      Ochain(readProperty("results")),
+      readPath(["searchStocks", "results"]),
       Ofilter(Array.isArray),
       Omap(RAfilterMap(decodeSearchEntry(urlConfig))),
-      EfromOption(() =>
-        constError(
-          "DecodeError",
-          "GraphQL response is missing searchStocks.results.",
-        )(dataRoot),
+      EfromOption(
+        makeDecodeError("GraphQL response is missing searchStocks.results."),
       ),
     )
   return decode
@@ -391,133 +231,64 @@ const decodeBrowseListPayload = (
   urlConfig: DcrUrlConfig,
 ): ((
   dataRoot: UnknownRecord,
-) => Either<LoomError<"DecodeError">, BrowseStreamResult>) => {
+) => Either<CatalogFetchError, BrowseStreamResult>) => {
   const decode = (
     dataRoot: UnknownRecord,
-  ): Either<LoomError<"DecodeError">, BrowseStreamResult> =>
+  ): Either<CatalogFetchError, BrowseStreamResult> =>
     pipe(
       dataRoot,
-      readProperty(rootKey),
-      Ochain(readRecord),
-      Ochain((listRecord) =>
-        pipe(
-          listRecord,
-          readProperty(itemsKey),
-          Ofilter(Array.isArray),
-          Omap(
-            (items): BrowseStreamResult => ({
-              entries: pipe(
-                items,
-                RAfilterMap(decodeBrowseEntry(entity, titleKey, urlConfig)),
-              ),
-              nextCursor: readNumberWithFallback("nextCursor", 0)(listRecord),
-              totalCount: readNumberWithFallback("totalCount", 0)(listRecord),
-            }),
+      readPath([rootKey]),
+      Ofilter(isPlainRecord),
+      ObindTo("listRecord"),
+      Obind("items", flow(listRecordOf, readArray(itemsKey))),
+      Omap(({ listRecord, items }): BrowseStreamResult => {
+        const result: BrowseStreamResult = {
+          entries: pipe(
+            items,
+            RAfilterMap(decodeBrowseEntry(entity, titleKey, urlConfig)),
           ),
-        ),
-      ),
-      EfromOption(() =>
-        constError(
-          "DecodeError",
-          `GraphQL response is missing ${rootKey}.${itemsKey}.`,
-        )(dataRoot),
+          nextCursor: pipe(listRecord, readNumberOr("nextCursor", 0)),
+          totalCount: pipe(listRecord, readNumberOr("totalCount", 0)),
+        }
+        return result
+      }),
+      EfromOption(
+        makeDecodeError(`GraphQL response is missing ${rootKey}.${itemsKey}.`),
       ),
     )
   return decode
 }
 
-const toFetchError = (reason: unknown): LoomError<"NetworkError"> => {
-  const isAbort = reason instanceof DOMException && reason.name === "AbortError"
-  return pipe(
-    isAbort,
-    Bmatch(
-      (): LoomError<"NetworkError"> => {
-        const errorValue: LoomError<"NetworkError"> = {
-          type: "NetworkError",
-          message: "Unable to load catalog entries right now.",
-        }
-        return errorValue
-      },
-      (): LoomError<"NetworkError"> => {
-        const errorValue: LoomError<"NetworkError"> = {
-          type: "NetworkError",
-          message: "Request aborted.",
-        }
-        return errorValue
-      },
-    ),
-  )
+const STRAIN_TYPE_BY_GROUP: Readonly<Record<CatalogGroupFilter, string>> = {
+  all: "ALL",
+  regular: "REGULAR",
+  gwdi: "GWDI",
+  bacterial: "BACTERIAL",
+  goldenbraid: "ALL",
 }
 
-const postGraphql = (
-  graphqlUrl: string,
-  query: string,
-  variables: UnknownRecord,
-  signal: AbortSignal,
-): TaskEither<CatalogFetchError, UnknownRecord> =>
-  pipe(
-    TEtryCatch(
-      () =>
-        fetch(graphqlUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query, variables }),
-          signal,
-        }),
-      toFetchError,
-    ),
-    TEflatMap((response) =>
-      pipe(
-        response.ok,
-        Bmatch(
-          () =>
-            TEleft<CatalogFetchError, Response>({
-              type: "HttpError",
-              message: `GraphQL HTTP ${response.status}`,
-            }),
-          () => TEright(response),
-        ),
-      ),
-    ),
-    TEflatMap((response) =>
-      TEtryCatch(
-        () => response.json(),
-        constError("DecodeError", "Invalid JSON returned by GraphQL server."),
-      ),
-    ),
-    TEflatMapEither((json) => Eright<never, unknown>(json)),
-    TEflatMapEither(decodeGraphqlDataRoot),
-  )
-
-const toGraphqlStrainType = (group: CatalogGroupFilter): string =>
-  pipe(
-    group,
-    match<CatalogGroupFilter, string>("ALL", [
-      matchConst(stringEq("regular"), "REGULAR"),
-      matchConst(stringEq("gwdi"), "GWDI"),
-      matchConst(stringEq("bacterial"), "BACTERIAL"),
-    ]),
-  )
-
-const toGraphqlPlasmidType = (group: CatalogGroupFilter): string =>
-  pipe(
-    group,
-    match<CatalogGroupFilter, string>("ALL", [
-      matchConst(stringEq("regular"), "REGULAR"),
-      matchConst(stringEq("goldenbraid"), "GOLDEN_BRAID"),
-    ]),
-  )
+const PLASMID_TYPE_BY_GROUP: Readonly<Record<CatalogGroupFilter, string>> = {
+  all: "ALL",
+  regular: "REGULAR",
+  goldenbraid: "GOLDEN_BRAID",
+  gwdi: "ALL",
+  bacterial: "ALL",
+}
 
 const buildStrainFilter = (
   group: CatalogGroupFilter,
   onlyInStock: boolean,
 ): UnknownRecord => {
-  const strainType = toGraphqlStrainType(group)
+  const strainType = STRAIN_TYPE_BY_GROUP[group]
   return pipe(
     onlyInStock,
     Bmatch<UnknownRecord>(
-      () => ({ strain_type: strainType }),
-      () => ({ strain_type: strainType, in_stock: true }),
+      () => {
+        return { strain_type: strainType }
+      },
+      () => {
+        return { strain_type: strainType, in_stock: true }
+      },
     ),
   )
 }
@@ -526,46 +297,43 @@ const buildPlasmidFilter = (
   group: CatalogGroupFilter,
   onlyInStock: boolean,
 ): UnknownRecord => {
-  const plasmidType = toGraphqlPlasmidType(group)
+  const plasmidType = PLASMID_TYPE_BY_GROUP[group]
   return pipe(
     onlyInStock,
     Bmatch<UnknownRecord>(
-      () => ({ plasmid_type: plasmidType }),
-      () => ({ plasmid_type: plasmidType, in_stock: true }),
+      () => {
+        return { plasmid_type: plasmidType }
+      },
+      () => {
+        return { plasmid_type: plasmidType, in_stock: true }
+      },
     ),
   )
 }
 
-const buildSearchVariables = (
-  query: string,
-  entity: CatalogEntityFilter,
-): UnknownRecord =>
-  pipe(
-    entity,
-    match<CatalogEntityFilter, UnknownRecord>(
-      { query, limit: SEARCH_FETCH_LIMIT },
-      [
-        matchConst(stringEq("strain"), {
-          query,
-          limit: SEARCH_FETCH_LIMIT,
-          entity: "STRAIN",
-        }),
-        matchConst(stringEq("plasmid"), {
-          query,
-          limit: SEARCH_FETCH_LIMIT,
-          entity: "PLASMID",
-        }),
-      ],
-    ),
-  )
+const SEARCH_VARIABLES_BY_ENTITY: Readonly<
+  Record<CatalogEntityFilter, (query: string) => UnknownRecord>
+> = {
+  all: (query) => {
+    return { query, limit: SEARCH_FETCH_LIMIT }
+  },
+  strain: (query) => {
+    return { query, limit: SEARCH_FETCH_LIMIT, entity: "STRAIN" }
+  },
+  plasmid: (query) => {
+    return { query, limit: SEARCH_FETCH_LIMIT, entity: "PLASMID" }
+  },
+}
 
 const filterInStockEntries = (
   onlyInStock: boolean,
 ): ((entries: ReadonlyArray<CatalogEntry>) => ReadonlyArray<CatalogEntry>) =>
   pipe(
     onlyInStock,
-    Bmatch(
-      () => (entries: ReadonlyArray<CatalogEntry>) => entries,
+    Bmatch<
+      (entries: ReadonlyArray<CatalogEntry>) => ReadonlyArray<CatalogEntry>
+    >(
+      () => identity,
       () => RAfilter((entry: CatalogEntry) => entry.inStock),
     ),
   )
@@ -577,9 +345,11 @@ const filterSearchEntries = (
   flow(
     pipe(
       group === "all",
-      Bmatch(
+      Bmatch<
+        (entries: ReadonlyArray<CatalogEntry>) => ReadonlyArray<CatalogEntry>
+      >(
         () => RAfilter((entry: CatalogEntry) => entry.stockType === group),
-        () => (entries: ReadonlyArray<CatalogEntry>) => entries,
+        () => identity,
       ),
     ),
     filterInStockEntries(onlyInStock),
@@ -605,16 +375,16 @@ const fetchStrainStream = (
   limit: number,
 ): TaskEither<CatalogFetchError, BrowseStreamResult> =>
   pipe(
-    postGraphql(
-      params.graphqlUrl,
-      STRAIN_LIST_QUERY,
-      {
+    postGraphql({
+      graphqlUrl: params.graphqlUrl,
+      query: STRAIN_LIST_QUERY,
+      variables: {
         cursor,
         limit,
         filter: buildStrainFilter(params.group, params.onlyInStock),
       },
-      params.signal,
-    ),
+      signal: params.signal,
+    }),
     TEflatMapEither(
       decodeBrowseListPayload(
         "listStrains",
@@ -626,7 +396,7 @@ const fetchStrainStream = (
     ),
     TEmap((stream): BrowseStreamResult => {
       const filtered: BrowseStreamResult = {
-        entries: filterInStockEntries(params.onlyInStock)(stream.entries),
+        entries: pipe(stream.entries, filterInStockEntries(params.onlyInStock)),
         nextCursor: stream.nextCursor,
         totalCount: stream.totalCount,
       }
@@ -640,16 +410,16 @@ const fetchPlasmidStream = (
   limit: number,
 ): TaskEither<CatalogFetchError, BrowseStreamResult> =>
   pipe(
-    postGraphql(
-      params.graphqlUrl,
-      PLASMID_LIST_QUERY,
-      {
+    postGraphql({
+      graphqlUrl: params.graphqlUrl,
+      query: PLASMID_LIST_QUERY,
+      variables: {
         cursor,
         limit,
         filter: buildPlasmidFilter(params.group, params.onlyInStock),
       },
-      params.signal,
-    ),
+      signal: params.signal,
+    }),
     TEflatMapEither(
       decodeBrowseListPayload(
         "listPlasmids",
@@ -661,13 +431,100 @@ const fetchPlasmidStream = (
     ),
     TEmap((stream): BrowseStreamResult => {
       const filtered: BrowseStreamResult = {
-        entries: filterInStockEntries(params.onlyInStock)(stream.entries),
+        entries: pipe(stream.entries, filterInStockEntries(params.onlyInStock)),
         nextCursor: stream.nextCursor,
         totalCount: stream.totalCount,
       }
       return filtered
     }),
   )
+
+type BrowsePageContext = Readonly<{
+  params: FetchCatalogPageParams
+  strainCursor: number
+  plasmidCursor: number
+}>
+
+const fetchAllStreams = ({
+  params,
+  strainCursor,
+  plasmidCursor,
+}: BrowsePageContext): TaskEither<CatalogFetchError, CatalogPagePayload> => {
+  const halfLimit = Math.max(1, Math.ceil(params.pageSize / 2))
+  const strainTask = pipe(
+    !params.isLoadMore || strainCursor > 0,
+    Bmatch(
+      () => TEright<CatalogFetchError, BrowseStreamResult>(EMPTY_STREAM_RESULT),
+      () => fetchStrainStream(params, strainCursor, halfLimit),
+    ),
+  )
+  const plasmidTask = pipe(
+    !params.isLoadMore || plasmidCursor > 0,
+    Bmatch(
+      () => TEright<CatalogFetchError, BrowseStreamResult>(EMPTY_STREAM_RESULT),
+      () => fetchPlasmidStream(params, plasmidCursor, halfLimit),
+    ),
+  )
+  return pipe(
+    TEDo,
+    TEapS("strains", strainTask),
+    TEapS("plasmids", plasmidTask),
+    TEmap(({ strains, plasmids }): CatalogPagePayload => {
+      const payload: CatalogPagePayload = {
+        entries: pipe(strains.entries, RAconcat(plasmids.entries)),
+        totalCount: strains.totalCount + plasmids.totalCount,
+        cursors: {
+          strainNextCursor: strains.nextCursor,
+          plasmidNextCursor: plasmids.nextCursor,
+        },
+      }
+      return payload
+    }),
+  )
+}
+
+const fetchStrainOnlyPage = ({
+  params,
+  strainCursor,
+}: BrowsePageContext): TaskEither<CatalogFetchError, CatalogPagePayload> =>
+  pipe(
+    fetchStrainStream(params, strainCursor, params.pageSize),
+    TEmap((stream): CatalogPagePayload => {
+      const payload: CatalogPagePayload = {
+        entries: stream.entries,
+        totalCount: stream.totalCount,
+        cursors: { strainNextCursor: stream.nextCursor, plasmidNextCursor: 0 },
+      }
+      return payload
+    }),
+  )
+
+const fetchPlasmidOnlyPage = ({
+  params,
+  plasmidCursor,
+}: BrowsePageContext): TaskEither<CatalogFetchError, CatalogPagePayload> =>
+  pipe(
+    fetchPlasmidStream(params, plasmidCursor, params.pageSize),
+    TEmap((stream): CatalogPagePayload => {
+      const payload: CatalogPagePayload = {
+        entries: stream.entries,
+        totalCount: stream.totalCount,
+        cursors: { strainNextCursor: 0, plasmidNextCursor: stream.nextCursor },
+      }
+      return payload
+    }),
+  )
+
+const BROWSE_PAGE_FETCHERS: Readonly<
+  Record<
+    CatalogEntityFilter,
+    (ctx: BrowsePageContext) => TaskEither<CatalogFetchError, CatalogPagePayload>
+  >
+> = {
+  all: fetchAllStreams,
+  strain: fetchStrainOnlyPage,
+  plasmid: fetchPlasmidOnlyPage,
+}
 
 const fetchBrowsePage = (
   params: FetchCatalogPageParams,
@@ -686,96 +543,37 @@ const fetchBrowsePage = (
       () => params.cursors.plasmidNextCursor,
     ),
   )
-
-  return pipe(
-    params.entity,
-    match<
-      CatalogEntityFilter,
-      TaskEither<CatalogFetchError, CatalogPagePayload>
-    >(
-      pipe(
-        TEDo,
-        TEapS(
-          "strains",
-          pipe(
-            !params.isLoadMore || strainCursor > 0,
-            Bmatch(
-              () => TEright<CatalogFetchError, BrowseStreamResult>(EMPTY_STREAM_RESULT),
-              () =>
-                fetchStrainStream(
-                  params,
-                  strainCursor,
-                  Math.max(1, Math.ceil(params.pageSize / 2)),
-                ),
-            ),
-          ),
-        ),
-        TEapS(
-          "plasmids",
-          pipe(
-            !params.isLoadMore || plasmidCursor > 0,
-            Bmatch(
-              () => TEright<CatalogFetchError, BrowseStreamResult>(EMPTY_STREAM_RESULT),
-              () =>
-                fetchPlasmidStream(
-                  params,
-                  plasmidCursor,
-                  Math.max(1, Math.ceil(params.pageSize / 2)),
-                ),
-            ),
-          ),
-        ),
-        TEmap(({ strains, plasmids }): CatalogPagePayload => {
-          const payload: CatalogPagePayload = {
-            entries: pipe(strains.entries, RAconcat(plasmids.entries)),
-            totalCount: strains.totalCount + plasmids.totalCount,
-            cursors: {
-              strainNextCursor: strains.nextCursor,
-              plasmidNextCursor: plasmids.nextCursor,
-            },
-          }
-          return payload
-        }),
-      ),
-      [
-        matchConst(
-          stringEq("strain"),
-          pipe(
-            fetchStrainStream(params, strainCursor, params.pageSize),
-            TEmap((stream): CatalogPagePayload => {
-              const payload: CatalogPagePayload = {
-                entries: stream.entries,
-                totalCount: stream.totalCount,
-                cursors: {
-                  strainNextCursor: stream.nextCursor,
-                  plasmidNextCursor: 0,
-                },
-              }
-              return payload
-            }),
-          ),
-        ),
-        matchConst(
-          stringEq("plasmid"),
-          pipe(
-            fetchPlasmidStream(params, plasmidCursor, params.pageSize),
-            TEmap((stream): CatalogPagePayload => {
-              const payload: CatalogPagePayload = {
-                entries: stream.entries,
-                totalCount: stream.totalCount,
-                cursors: {
-                  strainNextCursor: 0,
-                  plasmidNextCursor: stream.nextCursor,
-                },
-              }
-              return payload
-            }),
-          ),
-        ),
-      ],
-    ),
-  )
+  return BROWSE_PAGE_FETCHERS[params.entity]({
+    params,
+    strainCursor,
+    plasmidCursor,
+  })
 }
+
+const fetchSearchPage = (
+  params: FetchCatalogPageParams,
+): TaskEither<CatalogFetchError, CatalogPagePayload> =>
+  pipe(
+    postGraphql({
+      graphqlUrl: params.graphqlUrl,
+      query: SEARCH_STOCKS_QUERY,
+      variables: SEARCH_VARIABLES_BY_ENTITY[params.entity](params.query),
+      signal: params.signal,
+    }),
+    TEflatMapEither(decodeSearchStocksPayload(params.urlConfig)),
+    TEmap((entries): CatalogPagePayload => {
+      const filtered = pipe(
+        entries,
+        filterSearchEntries(params.group, params.onlyInStock),
+      )
+      const payload: CatalogPagePayload = {
+        entries: filtered,
+        totalCount: filtered.length,
+        cursors: INITIAL_CURSORS,
+      }
+      return payload
+    }),
+  )
 
 /**
  * Fetches either a full-text `searchStocks` result set (when `query` meets `minChars`)
@@ -788,28 +586,7 @@ const fetchCatalogPage = (
     isSearchMode(params.query, params.minChars),
     Bmatch(
       () => fetchBrowsePage(params),
-      () =>
-        pipe(
-          postGraphql(
-            params.graphqlUrl,
-            SEARCH_STOCKS_QUERY,
-            buildSearchVariables(params.query, params.entity),
-            params.signal,
-          ),
-          TEflatMapEither(decodeSearchStocksPayload(params.urlConfig)),
-          TEmap((entries): CatalogPagePayload => {
-            const filtered = filterSearchEntries(
-              params.group,
-              params.onlyInStock,
-            )(entries)
-            const payload: CatalogPagePayload = {
-              entries: filtered,
-              totalCount: filtered.length,
-              cursors: INITIAL_CURSORS,
-            }
-            return payload
-          }),
-        ),
+      () => fetchSearchPage(params),
     ),
   )
 
@@ -817,6 +594,8 @@ export {
   PLASMID_LIST_QUERY,
   SEARCH_STOCKS_QUERY,
   STRAIN_LIST_QUERY,
+  decodeBrowseListPayload,
+  decodeSearchStocksPayload,
   fetchCatalogPage,
   formatCatalogFieldLabel,
 }

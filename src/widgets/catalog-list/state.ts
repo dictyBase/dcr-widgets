@@ -1,12 +1,21 @@
+import type { Endomorphism } from "fp-ts/Endomorphism"
 import { pipe } from "fp-ts/function"
-import { none as Onone, some as Osome } from "fp-ts/Option"
-import { concat as RAconcat, elem as RAelem } from "fp-ts/ReadonlyArray"
-import { match as Bmatch } from "fp-ts/boolean"
-import { Eq as SEq, trim as Strim } from "fp-ts/string"
+import {
+  fromNullable as OfromNullable,
+  getOrElse as OgetOrElse,
+  none as Onone,
+  some as Osome,
+} from "fp-ts/Option"
+import {
+  concat as RAconcat,
+  findFirst as RAfindFirst,
+} from "fp-ts/ReadonlyArray"
+import { trim as Strim } from "fp-ts/string"
+import { modify as Lmodify } from "monocle-ts/Lens"
 
 import {
-  match,
-  matchConst,
+  foldEndomorphisms,
+  fromOptionEndomorphism,
   minStringLength,
   stringEq,
 } from "../../shared/fp"
@@ -65,36 +74,42 @@ const PLASMID_GROUP_OPTIONS: ReadonlyArray<CatalogGroupOption> = [
   { value: "goldenbraid", label: "Golden Braid Plasmids" },
 ]
 
-const STRAIN_GROUP_VALUES: ReadonlyArray<string> = [
+const ENTITY_VALUES: ReadonlyArray<CatalogEntityFilter> = [
   "all",
-  "regular",
-  "gwdi",
-  "bacterial",
+  "strain",
+  "plasmid",
 ]
 
-const PLASMID_GROUP_VALUES: ReadonlyArray<string> = [
-  "all",
-  "regular",
-  "goldenbraid",
-]
+const VIEW_MODE_VALUES: ReadonlyArray<CatalogViewMode> = ["list", "table"]
+
+const GROUP_VALUES_BY_ENTITY: Readonly<
+  Record<CatalogEntityFilter, ReadonlyArray<CatalogGroupFilter>>
+> = {
+  all: ["all"],
+  strain: ["all", "regular", "gwdi", "bacterial"],
+  plasmid: ["all", "regular", "goldenbraid"],
+}
+
+const GROUP_OPTIONS_BY_ENTITY: Readonly<
+  Record<CatalogEntityFilter, ReadonlyArray<CatalogGroupOption>>
+> = {
+  all: [],
+  strain: STRAIN_GROUP_OPTIONS,
+  plasmid: PLASMID_GROUP_OPTIONS,
+}
 
 const normalizeEntityFilter = (raw: string): CatalogEntityFilter =>
   pipe(
-    raw,
-    match<string, CatalogEntityFilter>("all", [
-      matchConst(stringEq("strain"), "strain"),
-      matchConst(stringEq("plasmid"), "plasmid"),
-      matchConst(stringEq("all"), "all"),
-    ]),
+    ENTITY_VALUES,
+    RAfindFirst(stringEq(raw)),
+    OgetOrElse((): CatalogEntityFilter => "all"),
   )
 
 const normalizeViewMode = (raw: string): CatalogViewMode =>
   pipe(
-    raw,
-    match<string, CatalogViewMode>("list", [
-      matchConst(stringEq("table"), "table"),
-      matchConst(stringEq("list"), "list"),
-    ]),
+    VIEW_MODE_VALUES,
+    RAfindFirst(stringEq(raw)),
+    OgetOrElse((): CatalogViewMode => "list"),
   )
 
 const normalizeGroupForEntity = (
@@ -102,63 +117,35 @@ const normalizeGroupForEntity = (
   rawGroup: string,
 ): CatalogGroupFilter =>
   pipe(
-    entity,
-    match<CatalogEntityFilter, CatalogGroupFilter>("all", [
-      matchConst(
-        stringEq("strain"),
-        pipe(
-          RAelem(SEq)(rawGroup)(STRAIN_GROUP_VALUES),
-          Bmatch(
-            () => "all" as CatalogGroupFilter,
-            () => rawGroup as CatalogGroupFilter,
-          ),
-        ),
-      ),
-      matchConst(
-        stringEq("plasmid"),
-        pipe(
-          RAelem(SEq)(rawGroup)(PLASMID_GROUP_VALUES),
-          Bmatch(
-            () => "all" as CatalogGroupFilter,
-            () => rawGroup as CatalogGroupFilter,
-          ),
-        ),
-      ),
-    ]),
+    GROUP_VALUES_BY_ENTITY[entity],
+    RAfindFirst(stringEq(rawGroup)),
+    OgetOrElse((): CatalogGroupFilter => "all"),
   )
 
 const getGroupOptionsForEntity = (
   entity: CatalogEntityFilter,
-): ReadonlyArray<CatalogGroupOption> =>
-  pipe(
-    entity,
-    match<CatalogEntityFilter, ReadonlyArray<CatalogGroupOption>>([], [
-      matchConst(stringEq("strain"), STRAIN_GROUP_OPTIONS),
-      matchConst(stringEq("plasmid"), PLASMID_GROUP_OPTIONS),
-    ]),
-  )
+): ReadonlyArray<CatalogGroupOption> => GROUP_OPTIONS_BY_ENTITY[entity]
 
-const applySearchInput = (
-  nextValue: string,
-): ((state: CatalogListState) => CatalogListState) => {
-  const update = (state: CatalogListState): CatalogListState =>
-    pipe(state, searchInputValueLens.set(nextValue))
-  return update
-}
+const applySearchInput = (nextValue: string): Endomorphism<CatalogListState> =>
+  searchInputValueLens.set(nextValue)
 
 const applyCommitQuery = (
   nextQuery: string,
-): ((state: CatalogListState) => CatalogListState) => {
-  const update = (state: CatalogListState): CatalogListState =>
-    pipe(state, queryLens.set(Strim(nextQuery)), cursorsLens.set(INITIAL_CURSORS))
+): Endomorphism<CatalogListState> => {
+  const update: Endomorphism<CatalogListState> = (state) =>
+    pipe(
+      state,
+      queryLens.set(Strim(nextQuery)),
+      cursorsLens.set(INITIAL_CURSORS),
+    )
   return update
 }
 
 const applyExternalQuery = (
   nextQuery: string,
-): ((state: CatalogListState) => CatalogListState) => {
+): Endomorphism<CatalogListState> => {
   const clean = Strim(nextQuery)
-  const update = (state: CatalogListState): CatalogListState =>
+  const update: Endomorphism<CatalogListState> = (state) =>
     pipe(
       state,
       searchInputValueLens.set(clean),
@@ -168,7 +155,7 @@ const applyExternalQuery = (
   return update
 }
 
-const applyClearSearchInput = (state: CatalogListState): CatalogListState =>
+const applyClearSearchInput: Endomorphism<CatalogListState> = (state) =>
   pipe(
     state,
     searchInputValueLens.set(""),
@@ -178,8 +165,8 @@ const applyClearSearchInput = (state: CatalogListState): CatalogListState =>
 
 const applyEntityChange = (
   nextEntity: CatalogEntityFilter,
-): ((state: CatalogListState) => CatalogListState) => {
-  const update = (state: CatalogListState): CatalogListState =>
+): Endomorphism<CatalogListState> => {
+  const update: Endomorphism<CatalogListState> = (state) =>
     pipe(
       state,
       entityLens.set(nextEntity),
@@ -189,22 +176,26 @@ const applyEntityChange = (
   return update
 }
 
-const applyGroupChange = (
-  nextGroup: CatalogGroupFilter,
-): ((state: CatalogListState) => CatalogListState) => {
-  const update = (state: CatalogListState): CatalogListState =>
+const applyRawGroupChange = (
+  rawGroup: string,
+): Endomorphism<CatalogListState> => {
+  const update: Endomorphism<CatalogListState> = (state) =>
     pipe(
       state,
-      groupLens.set(normalizeGroupForEntity(state.entity, nextGroup)),
+      groupLens.set(normalizeGroupForEntity(state.entity, rawGroup)),
       cursorsLens.set(INITIAL_CURSORS),
     )
   return update
 }
 
+const applyGroupChange = (
+  nextGroup: CatalogGroupFilter,
+): Endomorphism<CatalogListState> => applyRawGroupChange(nextGroup)
+
 const applyOnlyInStockChange = (
   nextOnlyInStock: boolean,
-): ((state: CatalogListState) => CatalogListState) => {
-  const update = (state: CatalogListState): CatalogListState =>
+): Endomorphism<CatalogListState> => {
+  const update: Endomorphism<CatalogListState> = (state) =>
     pipe(
       state,
       onlyInStockLens.set(nextOnlyInStock),
@@ -215,24 +206,20 @@ const applyOnlyInStockChange = (
 
 const applyViewModeChange = (
   nextView: CatalogViewMode,
-): ((state: CatalogListState) => CatalogListState) => {
-  const update = (state: CatalogListState): CatalogListState =>
-    pipe(state, viewLens.set(nextView))
-  return update
-}
+): Endomorphism<CatalogListState> => viewLens.set(nextView)
 
-const applyLoadStart = (state: CatalogListState): CatalogListState =>
+const applyLoadStart: Endomorphism<CatalogListState> = (state) =>
   pipe(state, statusLens.set("loading"), errorMessageLens.set(Onone))
 
-const applyLoadMoreStart = (state: CatalogListState): CatalogListState =>
+const applyLoadMoreStart: Endomorphism<CatalogListState> = (state) =>
   pipe(state, statusLens.set("loadingMore"), errorMessageLens.set(Onone))
 
 const applyPageLoaded = (
   entries: ReadonlyArray<CatalogEntry>,
   totalCount: number,
   cursors: BrowseCursors,
-): ((state: CatalogListState) => CatalogListState) => {
-  const update = (state: CatalogListState): CatalogListState =>
+): Endomorphism<CatalogListState> => {
+  const update: Endomorphism<CatalogListState> = (state) =>
     pipe(
       state,
       statusLens.set("ready"),
@@ -247,22 +234,20 @@ const applyPageLoaded = (
 const applyMoreLoaded = (
   moreEntries: ReadonlyArray<CatalogEntry>,
   cursors: BrowseCursors,
-): ((state: CatalogListState) => CatalogListState) => {
-  const update = (state: CatalogListState): CatalogListState =>
+): Endomorphism<CatalogListState> => {
+  const update: Endomorphism<CatalogListState> = (state) =>
     pipe(
       state,
       statusLens.set("ready"),
-      entriesLens.set(pipe(state.entries, RAconcat(moreEntries))),
+      pipe(entriesLens, Lmodify(RAconcat(moreEntries))),
       cursorsLens.set(cursors),
       errorMessageLens.set(Onone),
     )
   return update
 }
 
-const applyLoadError = (
-  message: string,
-): ((state: CatalogListState) => CatalogListState) => {
-  const update = (state: CatalogListState): CatalogListState =>
+const applyLoadError = (message: string): Endomorphism<CatalogListState> => {
+  const update: Endomorphism<CatalogListState> = (state) =>
     pipe(
       state,
       statusLens.set("error"),
@@ -270,6 +255,27 @@ const applyLoadError = (
     )
   return update
 }
+
+/**
+ * Hydrates catalog filter state from URL query parameters (`entity`, `group`, `in_stock`, `q`)
+ * as a single composed endomorphism.
+ */
+const hydrateStateFromUrlParams = (
+  params: URLSearchParams,
+): Endomorphism<CatalogListState> =>
+  foldEndomorphisms<CatalogListState>([
+    fromOptionEndomorphism(OfromNullable(params.get("entity")), (raw) =>
+      applyEntityChange(normalizeEntityFilter(raw)),
+    ),
+    fromOptionEndomorphism(
+      OfromNullable(params.get("group")),
+      applyRawGroupChange,
+    ),
+    fromOptionEndomorphism(OfromNullable(params.get("in_stock")), (raw) =>
+      applyOnlyInStockChange(raw === "true"),
+    ),
+    fromOptionEndomorphism(OfromNullable(params.get("q")), applyExternalQuery),
+  ])
 
 const isSearchMode = (query: string, minChars: number): boolean =>
   pipe(query, Strim, minStringLength(minChars))
@@ -298,6 +304,7 @@ export {
   applyViewModeChange,
   getGroupOptionsForEntity,
   hasMorePages,
+  hydrateStateFromUrlParams,
   isSearchMode,
   normalizeEntityFilter,
   normalizeGroupForEntity,
