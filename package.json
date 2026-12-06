@@ -22,7 +22,7 @@
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/dom": "^10.4.0",
-    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/jest-dom": "^8.0.0",
     "jsdom": "^26.0.0",
     "oxlint": "^1.6.0",
     "tailwindcss": "^4.3.5",
