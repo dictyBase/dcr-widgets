@@ -71,6 +71,19 @@
         <h2>Dark Theme (sm)</h2>
         <dcr-search-box theme="dark" size="sm" target="_blank"></dcr-search-box>
       </section>
+
+      <section>
+        <h2>Search Box + Catalog List Paired Zero-JS</h2>
+        <div style="display: grid; gap: 20px;">
+          <dcr-search-box id="playground-search" size="md"></dcr-search-box>
+          <dcr-catalog-list
+            search-box="#playground-search"
+            heading="Dicty Stock Catalog"
+            show-filters
+            show-view-switcher
+          ></dcr-catalog-list>
+        </div>
+      </section>
     </main>
     <script type="module" src="/src/index.ts"></script>
   </body>
