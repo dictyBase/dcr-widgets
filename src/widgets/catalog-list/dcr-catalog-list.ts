@@ -1,7 +1,12 @@
 import { match as Bmatch } from "fp-ts/boolean"
 import type { Endomorphism } from "fp-ts/Endomorphism"
-import { pipe } from "fp-ts/function"
-import type { IO } from "fp-ts/IO"
+import { flow, pipe } from "fp-ts/function"
+import {
+  bindTo as IdbindTo,
+  let as Idlet,
+  map as Idmap,
+} from "fp-ts/Identity"
+import { flatMap as IOflatMap, type IO } from "fp-ts/IO"
 import {
   flatMap as OflatMap,
   fromNullable as OfromNullable,
@@ -33,6 +38,7 @@ import {
   dispatchCancelableEvent,
   dispatchComposedEvent,
   handleAnchorNavigationIO,
+  preventDefaultIO,
   registerElement,
   type DcrTarget,
   type NavigateHandler,
@@ -84,6 +90,57 @@ import {
 import { type CatalogViewCallbacks, renderCatalogListView } from "./view"
 
 const CATALOG_NETWORK_FALLBACK = "Unable to load catalog entries right now."
+
+type InitPropsInput = Readonly<{
+  entity: CatalogEntityFilter
+  group: CatalogGroupFilter
+  onlyInStock: boolean
+  view: CatalogViewMode
+  query: string
+  syncUrl: boolean
+  search: string
+}>
+type InitPropsSeed = Readonly<{ input: InitPropsInput }>
+type InitWithEntity = InitPropsSeed & Readonly<{ baseEntity: CatalogEntityFilter }>
+type InitWithGroup = InitWithEntity & Readonly<{ baseGroup: CatalogGroupFilter }>
+type InitWithView = InitWithGroup & Readonly<{ baseView: CatalogViewMode }>
+type InitReady = InitWithView & Readonly<{ baseQuery: string }>
+
+const toInitStateUpdate = ({
+  input,
+  baseEntity,
+  baseGroup,
+  baseView,
+  baseQuery,
+}: InitReady): Endomorphism<CatalogListState> =>
+  foldEndomorphisms<CatalogListState>([
+    applyEntityChange(baseEntity),
+    applyGroupChange(baseGroup),
+    applyOnlyInStockChange(input.onlyInStock),
+    applyViewModeChange(baseView),
+    applyExternalQuery(baseQuery),
+    pipe(
+      hydrateStateFromUrlParams(new URLSearchParams(input.search)),
+      whenFlagEndomorphism(input.syncUrl),
+    ),
+  ])
+
+const buildInitialStateUpdate: (
+  input: InitPropsInput,
+) => Endomorphism<CatalogListState> = flow(
+  IdbindTo("input"),
+  Idlet("baseEntity", ({ input }: InitPropsSeed) =>
+    normalizeEntityFilter(input.entity),
+  ),
+  Idlet("baseGroup", ({ input, baseEntity }: InitWithEntity) =>
+    normalizeGroupForEntity(baseEntity, input.group),
+  ),
+  Idlet("baseView", ({ input }: InitWithGroup) =>
+    normalizeViewMode(input.view),
+  ),
+  Idlet("baseQuery", ({ input }: InitWithView) => Strim(input.query)),
+  Idmap(toInitStateUpdate),
+)
 
 const CONFIG_PROP_KEYS: ReadonlyArray<string> = [
   "pageSize",
@@ -226,6 +283,30 @@ class DcrCatalogListElement extends LitElement {
     }
   }
 
+  private readonly reloadCatalogIO: IO<void> = () => {
+    this.loadCatalogPage(false)
+  }
+
+  private readonly syncLinkedSearchBoxIO: IO<void> = () => {
+    this.syncLinkedSearchBox()
+  }
+
+  private readonly syncPopStateIO: IO<void> = () => {
+    this.syncPopStateListener()
+  }
+
+  private readonly dispatchAndReloadIO: IO<void> = () => {
+    this.dispatchFilterChange()
+    this.loadCatalogPage(false)
+  }
+
+  private commitFilterUpdateIO(update: Endomorphism<CatalogListState>): IO<void> {
+    const commit: IO<void> = () => {
+      this.commitFilterUpdate(update)
+    }
+    return commit
+  }
+
   override connectedCallback(): void {
     super.connectedCallback()
     this.initializeStateFromPropsAndUrl()
@@ -235,13 +316,10 @@ class DcrCatalogListElement extends LitElement {
   }
 
   override willUpdate(changedProperties: PropertyValues): void {
-    pipe(
-      () => {
-        this.applyChangedProperties(changedProperties)
-      },
-      whenIO(this.hasUpdated),
-      runIO,
-    )
+    const applyPropsIO: IO<void> = () => {
+      this.applyChangedProperties(changedProperties)
+    }
+    pipe(applyPropsIO, whenIO(this.hasUpdated), runIO)
   }
 
   override render(): TemplateResult {
@@ -274,19 +352,11 @@ class DcrCatalogListElement extends LitElement {
 
   private applyChangedProperties(changedProperties: PropertyValues): void {
     pipe(
-      () => {
-        this.syncLinkedSearchBox()
-      },
+      this.syncLinkedSearchBoxIO,
       whenIO(changedProperties.has("searchBox")),
       runIO,
     )
-    pipe(
-      () => {
-        this.syncPopStateListener()
-      },
-      whenIO(changedProperties.has("syncUrl")),
-      runIO,
-    )
+    pipe(this.syncPopStateIO, whenIO(changedProperties.has("syncUrl")), runIO)
 
     const normalizedEntity = normalizeEntityFilter(this.entity)
     const normalizedGroup = normalizeGroupForEntity(
@@ -316,9 +386,18 @@ class DcrCatalogListElement extends LitElement {
     )
 
     const stateUpdate = foldEndomorphisms<CatalogListState>([
-      pipe(applyEntityChange(normalizedEntity), whenFlagEndomorphism(entityChanged)),
-      pipe(applyGroupChange(normalizedGroup), whenFlagEndomorphism(groupChanged)),
-      pipe(applyOnlyInStockChange(this.onlyInStock), whenFlagEndomorphism(stockChanged)),
+      pipe(
+        applyEntityChange(normalizedEntity),
+        whenFlagEndomorphism(entityChanged),
+      ),
+      pipe(
+        applyGroupChange(normalizedGroup),
+        whenFlagEndomorphism(groupChanged),
+      ),
+      pipe(
+        applyOnlyInStockChange(this.onlyInStock),
+        whenFlagEndomorphism(stockChanged),
+      ),
       pipe(applyViewModeChange(normalizedView), whenFlagEndomorphism(viewChanged)),
       pipe(applyExternalQuery(trimmedQuery), whenFlagEndomorphism(queryChanged)),
     ])
@@ -330,34 +409,19 @@ class DcrCatalogListElement extends LitElement {
       groupChanged ||
       stockChanged ||
       configChanged
-    pipe(
-      () => {
-        this.loadCatalogPage(false)
-      },
-      whenIO(needsReload),
-      runIO,
-    )
+    pipe(this.reloadCatalogIO, whenIO(needsReload), runIO)
   }
 
   private initializeStateFromPropsAndUrl(): void {
-    const baseEntity = normalizeEntityFilter(this.entity)
-    const baseGroup = normalizeGroupForEntity(baseEntity, this.group)
-    const baseView = normalizeViewMode(this.view)
-    const baseQuery = Strim(this.query)
-
-    const initUpdate = foldEndomorphisms<CatalogListState>([
-      applyEntityChange(baseEntity),
-      applyGroupChange(baseGroup),
-      applyOnlyInStockChange(this.onlyInStock),
-      applyViewModeChange(baseView),
-      applyExternalQuery(baseQuery),
-      pipe(
-        hydrateStateFromUrlParams(new URLSearchParams(window.location.search)),
-        whenFlagEndomorphism(this.syncUrl),
-      ),
-    ])
-
-    this.catalogState = initUpdate(INITIAL_CATALOG_STATE)
+    this.catalogState = buildInitialStateUpdate({
+      entity: this.entity,
+      group: this.group,
+      onlyInStock: this.onlyInStock,
+      view: this.view,
+      query: this.query,
+      syncUrl: this.syncUrl,
+      search: window.location.search,
+    })(INITIAL_CATALOG_STATE)
   }
 
   private syncUrlSearchParams(): void {
@@ -428,11 +492,12 @@ class DcrCatalogListElement extends LitElement {
 
   private readonly handleLinkedSelect = (event: Event): void => {
     const customEvent = event as CustomEvent<DcrSelectDetail>
+    const applyLinkedQuery: IO<void> = () => {
+      this.applyQueryFromExternalSource(customEvent.detail.query)
+    }
     pipe(
-      () => {
-        event.preventDefault()
-        this.applyQueryFromExternalSource(customEvent.detail.query)
-      },
+      preventDefaultIO(event),
+      IOflatMap(() => applyLinkedQuery),
       whenIO(customEvent.detail.item.kind === "catalogFooter"),
       runIO,
     )
@@ -563,9 +628,7 @@ class DcrCatalogListElement extends LitElement {
           ),
         )
         pipe(
-          () => {
-            this.commitFilterUpdate(applyCommitQuery(committed))
-          },
+          this.commitFilterUpdateIO(applyCommitQuery(committed)),
           whenIO(committed !== this.catalogState.query),
           runIO,
         )
@@ -579,14 +642,7 @@ class DcrCatalogListElement extends LitElement {
     const hadQuery = isNonEmptyString(Strim(this.catalogState.query))
     this.updateState(applyClearSearchInput)
     this.syncUrlSearchParams()
-    pipe(
-      () => {
-        this.dispatchFilterChange()
-        this.loadCatalogPage(false)
-      },
-      whenIO(hadQuery),
-      runIO,
-    )
+    pipe(this.dispatchAndReloadIO, whenIO(hadQuery), runIO)
   }
 
   private createEntityChangeHandler(
@@ -594,9 +650,7 @@ class DcrCatalogListElement extends LitElement {
   ): () => void {
     const handleEntity = (): void => {
       pipe(
-        () => {
-          this.commitFilterUpdate(applyEntityChange(entity))
-        },
+        this.commitFilterUpdateIO(applyEntityChange(entity)),
         whenIO(entity !== this.catalogState.entity),
         runIO,
       )
@@ -607,9 +661,7 @@ class DcrCatalogListElement extends LitElement {
   private createGroupChangeHandler(group: CatalogGroupFilter): () => void {
     const handleGroup = (): void => {
       pipe(
-        () => {
-          this.commitFilterUpdate(applyGroupChange(group))
-        },
+        this.commitFilterUpdateIO(applyGroupChange(group)),
         whenIO(group !== this.catalogState.group),
         runIO,
       )
@@ -624,15 +676,12 @@ class DcrCatalogListElement extends LitElement {
   }
 
   private createViewModeHandler(view: CatalogViewMode): () => void {
+    const applyViewIO: IO<void> = () => {
+      this.updateState(applyViewModeChange(view))
+      this.dispatchFilterChange()
+    }
     const handleView = (): void => {
-      pipe(
-        () => {
-          this.updateState(applyViewModeChange(view))
-          this.dispatchFilterChange()
-        },
-        whenIO(view !== this.catalogState.view),
-        runIO,
-      )
+      pipe(applyViewIO, whenIO(view !== this.catalogState.view), runIO)
     }
     return handleView
   }
@@ -641,26 +690,25 @@ class DcrCatalogListElement extends LitElement {
     entry: CatalogEntry,
   ): (event: MouseEvent) => void {
     const handleClick = (event: MouseEvent): void => {
-      const detail: DcrItemSelectDetail = {
-        item: entry,
-        id: entry.id,
-        entity: entry.entity,
-        title: entry.title,
-        inStock: entry.inStock,
-        href: entry.href,
-        query: this.catalogState.query,
-      }
-      const allowed = runIO(
-        dispatchCancelableEvent(this, "dcr-item-select", detail),
-      )
       pipe(
-        handleAnchorNavigationIO({
-          allowed,
-          event,
+        dispatchCancelableEvent<DcrItemSelectDetail>(this, "dcr-item-select", {
+          item: entry,
+          id: entry.id,
+          entity: entry.entity,
+          title: entry.title,
+          inStock: entry.inStock,
           href: entry.href,
-          target: this.target,
-          navigateHandler: this.navigateHandler,
+          query: this.catalogState.query,
         }),
+        IOflatMap((allowed) =>
+          handleAnchorNavigationIO({
+            allowed,
+            event,
+            href: entry.href,
+            target: this.target,
+            navigateHandler: this.navigateHandler,
+          }),
+        ),
         runIO,
       )
     }

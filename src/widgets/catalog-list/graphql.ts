@@ -2,6 +2,11 @@ import { match as Bmatch } from "fp-ts/boolean"
 import { fromOption as EfromOption, type Either } from "fp-ts/Either"
 import { flow, identity, pipe } from "fp-ts/function"
 import {
+  bindTo as IdbindTo,
+  let as Idlet,
+  map as Idmap,
+} from "fp-ts/Identity"
+import {
   bind as Obind,
   bindTo as ObindTo,
   filter as Ofilter,
@@ -526,29 +531,38 @@ const BROWSE_PAGE_FETCHERS: Readonly<
   plasmid: fetchPlasmidOnlyPage,
 }
 
-const fetchBrowsePage = (
+type BrowseSeed = Readonly<{ params: FetchCatalogPageParams }>
+type BrowseWithStrainCursor = BrowseSeed & Readonly<{ strainCursor: number }>
+
+const dispatchBrowsePage = (
+  ctx: BrowsePageContext,
+): TaskEither<CatalogFetchError, CatalogPagePayload> =>
+  BROWSE_PAGE_FETCHERS[ctx.params.entity](ctx)
+
+const fetchBrowsePage: (
   params: FetchCatalogPageParams,
-): TaskEither<CatalogFetchError, CatalogPagePayload> => {
-  const strainCursor = pipe(
-    params.isLoadMore,
-    Bmatch(
-      () => 0,
-      () => params.cursors.strainNextCursor,
+) => TaskEither<CatalogFetchError, CatalogPagePayload> = flow(
+  IdbindTo("params"),
+  Idlet("strainCursor", ({ params }: BrowseSeed) =>
+    pipe(
+      params.isLoadMore,
+      Bmatch(
+        () => 0,
+        () => params.cursors.strainNextCursor,
+      ),
     ),
-  )
-  const plasmidCursor = pipe(
-    params.isLoadMore,
-    Bmatch(
-      () => 0,
-      () => params.cursors.plasmidNextCursor,
+  ),
+  Idlet("plasmidCursor", ({ params }: BrowseWithStrainCursor) =>
+    pipe(
+      params.isLoadMore,
+      Bmatch(
+        () => 0,
+        () => params.cursors.plasmidNextCursor,
+      ),
     ),
-  )
-  return BROWSE_PAGE_FETCHERS[params.entity]({
-    params,
-    strainCursor,
-    plasmidCursor,
-  })
-}
+  ),
+  Idmap(dispatchBrowsePage),
+)
 
 const fetchSearchPage = (
   params: FetchCatalogPageParams,
