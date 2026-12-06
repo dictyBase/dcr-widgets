@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1000 390" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cuoa-title cuoa-desc" id="cuoa-root">
+  <title id="cuoa-title">Catalog list Option A: swap stockcenter-url and open in a new tab</title>
+  <desc id="cuoa-desc">Before and after comparison showing default dcr-catalog-list card links opening dictybase.dev/stockcenter in the same tab versus stockcenter-url=&quot;https://dictybase.org/stockcenter&quot; target=&quot;_blank&quot; opening dictybase.org/stockcenter in a new tab with rel=&quot;noopener noreferrer&quot;.</desc>
+  <defs>
+    <style>
+      #cuoa-root { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #16302b; }
+      .mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; }
+    </style>
+    <marker id="cuoa-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#0b746a"/>
+    </marker>
+    <marker id="cuoa-arrow-muted" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#5a6a66"/>
+    </marker>
+  </defs>
+
+  <rect width="1000" height="390" fill="#f5f5f5"/>
+
+  <!-- LEFT: DEFAULT -->
+  <rect x="24" y="22" width="456" height="346" rx="12" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.2"/>
+  <rect x="42" y="38" width="84" height="22" rx="4" fill="#f1f6f4" stroke="#d7e5e0" stroke-width="1"/>
+  <text x="84" y="53" fill="#5a6a66" font-size="10" font-weight="700" class="mono" text-anchor="middle">DEFAULT</text>
+  <text x="138" y="53" fill="#16302b" font-size="13.5" font-weight="700">Default base URL + same tab (_self)</text>
+
+  <!-- Card 1 default -->
+  <rect x="42" y="82" width="166" height="62" rx="8" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.1"/>
+  <rect x="52" y="92" width="46" height="16" rx="3" fill="#dcefea" stroke="#b7ddd4" stroke-width="1"/>
+  <text x="75" y="103" fill="#0a4f47" font-size="8" font-weight="700" class="mono" text-anchor="middle">STRAIN</text>
+  <text x="52" y="128" fill="#0b746a" font-size="12" font-weight="700">axeA1, sadA-</text>
+
+  <line x1="208" y1="113" x2="236" y2="113" stroke="#5a6a66" stroke-width="1.5" marker-end="url(#cuoa-arrow-muted)"/>
+
+  <rect x="242" y="82" width="220" height="62" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="254" y="102" fill="#5a6a66" font-size="10" class="mono">target=&quot;_self&quot; (same tab)</text>
+  <text x="254" y="122" fill="#16302b" font-size="10.5" font-weight="700" class="mono">https://dictybase.dev/</text>
+  <text x="254" y="135" fill="#16302b" font-size="10.5" font-weight="700" class="mono">stockcenter/strains/DBS0236922</text>
+
+  <!-- Card 2 default -->
+  <rect x="42" y="166" width="166" height="62" rx="8" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.1"/>
+  <rect x="52" y="176" width="52" height="16" rx="3" fill="#fef3c7" stroke="#fde68a" stroke-width="1"/>
+  <text x="78" y="187" fill="#8a5b16" font-size="8" font-weight="700" class="mono" text-anchor="middle">PLASMID</text>
+  <text x="52" y="212" fill="#0b746a" font-size="12" font-weight="700">pSadA-GFP</text>
+
+  <line x1="208" y1="197" x2="236" y2="197" stroke="#5a6a66" stroke-width="1.5" marker-end="url(#cuoa-arrow-muted)"/>
+
+  <rect x="242" y="166" width="220" height="62" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="254" y="186" fill="#5a6a66" font-size="10" class="mono">target=&quot;_self&quot; (same tab)</text>
+  <text x="254" y="206" fill="#16302b" font-size="10.5" font-weight="700" class="mono">https://dictybase.dev/</text>
+  <text x="254" y="219" fill="#16302b" font-size="10.5" font-weight="700" class="mono">stockcenter/plasmids/DBP0000123</text>
+
+  <rect x="42" y="256" width="420" height="90" rx="8" fill="#f1f6f4" stroke="#d7e5e0" stroke-width="1"/>
+  <text x="56" y="280" fill="#16302b" font-size="11.5" font-weight="700">Default destinations</text>
+  <text x="56" y="300" fill="#5a6a66" font-size="11">Both card titles and table links navigate in the</text>
+  <text x="56" y="316" fill="#5a6a66" font-size="11">current browser tab to dictybase.dev/stockcenter.</text>
+
+  <!-- RIGHT: OPTION A -->
+  <rect x="504" y="22" width="472" height="346" rx="12" fill="#ffffff" stroke="#0b746a" stroke-width="1.4"/>
+  <rect x="522" y="38" width="84" height="22" rx="4" fill="#0b746a"/>
+  <text x="564" y="53" fill="#ffffff" font-size="10" font-weight="700" class="mono" text-anchor="middle">OPTION A</text>
+  <text x="618" y="53" fill="#16302b" font-size="13.5" font-weight="700">Production domain + target=&quot;_blank&quot;</text>
+
+  <!-- Card 1 Option A -->
+  <rect x="522" y="82" width="166" height="62" rx="8" fill="#ffffff" stroke="#b7ddd4" stroke-width="1.2"/>
+  <rect x="532" y="92" width="46" height="16" rx="3" fill="#dcefea" stroke="#b7ddd4" stroke-width="1"/>
+  <text x="555" y="103" fill="#0a4f47" font-size="8" font-weight="700" class="mono" text-anchor="middle">STRAIN</text>
+  <text x="532" y="128" fill="#0b746a" font-size="12" font-weight="700">axeA1, sadA-</text>
+
+  <line x1="688" y1="113" x2="716" y2="113" stroke="#0b746a" stroke-width="1.6" marker-end="url(#cuoa-arrow)"/>
+
+  <rect x="722" y="82" width="236" height="62" rx="8" fill="#f1f6f4" stroke="#b7ddd4" stroke-width="1.1"/>
+  <text x="734" y="102" fill="#0a4f47" font-size="10" font-weight="700" class="mono">↗ new tab (noopener noreferrer)</text>
+  <text x="734" y="122" fill="#0b746a" font-size="10.5" font-weight="700" class="mono">https://dictybase.org/</text>
+  <text x="734" y="135" fill="#0b746a" font-size="10.5" font-weight="700" class="mono">stockcenter/strains/DBS0236922</text>
+
+  <!-- Card 2 Option A -->
+  <rect x="522" y="166" width="166" height="62" rx="8" fill="#ffffff" stroke="#fde68a" stroke-width="1.2"/>
+  <rect x="532" y="176" width="52" height="16" rx="3" fill="#fef3c7" stroke="#fde68a" stroke-width="1"/>
+  <text x="558" y="187" fill="#8a5b16" font-size="8" font-weight="700" class="mono" text-anchor="middle">PLASMID</text>
+  <text x="532" y="212" fill="#0b746a" font-size="12" font-weight="700">pSadA-GFP</text>
+
+  <line x1="688" y1="197" x2="716" y2="197" stroke="#0b746a" stroke-width="1.6" marker-end="url(#cuoa-arrow)"/>
+
+  <rect x="722" y="166" width="236" height="62" rx="8" fill="#f1f6f4" stroke="#b7ddd4" stroke-width="1.1"/>
+  <text x="734" y="186" fill="#0a4f47" font-size="10" font-weight="700" class="mono">↗ new tab (noopener noreferrer)</text>
+  <text x="734" y="206" fill="#0b746a" font-size="10.5" font-weight="700" class="mono">https://dictybase.org/</text>
+  <text x="734" y="219" fill="#0b746a" font-size="10.5" font-weight="700" class="mono">stockcenter/plasmids/DBP0000123</text>
+
+  <rect x="522" y="256" width="436" height="90" rx="8" fill="#dcefea" stroke="#b7ddd4" stroke-width="1"/>
+  <text x="536" y="280" fill="#0a4f47" font-size="11.5" font-weight="700">Rewrites all catalog links in one attribute</text>
+  <text x="536" y="300" fill="#0a4f47" font-size="11">stockcenter-url updates both List card titles</text>
+  <text x="536" y="316" fill="#0a4f47" font-size="11">and Table links; target=&quot;_blank&quot; keeps visitors</text>
+  <text x="536" y="332" fill="#0a4f47" font-size="11">on your lab portal while viewing records.</text>
+</svg>

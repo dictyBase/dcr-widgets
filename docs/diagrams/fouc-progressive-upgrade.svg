@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1000 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fpu-title fpu-desc" id="fpu-root">
+  <title id="fpu-title">Preventing FOUC with :not(:defined) and a 2-second fallback</title>
+  <desc id="fpu-desc">Timeline diagram comparing unguarded widget mounting (causing a layout jump) against :not(:defined) CSS hiding until customElements.define() upgrades the element, plus the 2-second @keyframes fallback for slow networks.</desc>
+  <defs>
+    <style>
+      #fpu-root { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #16302b; }
+      .mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; }
+    </style>
+    <marker id="fpu-arrow-red" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#b45309"/>
+    </marker>
+    <marker id="fpu-arrow-teal" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#0b746a"/>
+    </marker>
+  </defs>
+
+  <rect width="1000" height="380" fill="#f5f5f5"/>
+
+  <!-- TOP ROW: WITHOUT GUARD -->
+  <rect x="24" y="20" width="952" height="148" rx="12" fill="#ffffff" stroke="#fde68a" stroke-width="1.3"/>
+  <rect x="42" y="36" width="184" height="22" rx="4" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="134" y="51" fill="#8a5b16" font-size="10" font-weight="700" class="mono" text-anchor="middle">WITHOUT :not(:defined)</text>
+  <text x="240" y="51" fill="#16302b" font-size="13" font-weight="700">Sudden height snap while module JS downloads</text>
+
+  <!-- Step 1: 0ms -->
+  <rect x="42" y="72" width="248" height="78" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="56" y="92" fill="#8a5b16" font-size="10" font-weight="700" class="mono">0ms · HTML Parsed</text>
+  <text x="56" y="112" fill="#16302b" font-size="11.5" font-weight="700">0px inline custom tag</text>
+  <text x="56" y="130" fill="#5a6a66" font-size="11">Content below shifts up/down abruptly.</text>
+
+  <line x1="290" y1="111" x2="344" y2="111" stroke="#b45309" stroke-width="1.8" marker-end="url(#fpu-arrow-red)"/>
+
+  <!-- Step 2: 120ms -->
+  <rect x="352" y="72" width="286" height="78" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="366" y="92" fill="#8a5b16" font-size="10" font-weight="700" class="mono">120ms · Module Upgraded</text>
+  <text x="366" y="112" fill="#16302b" font-size="11.5" font-weight="700">Layout jumps 70px downward (CLS)</text>
+  <text x="366" y="130" fill="#5a6a66" font-size="11">Surfaces pop in mid-paint as Shadow DOM attaches.</text>
+
+  <!-- BOTTOM ROW: WITH :not(:defined) GUARD -->
+  <rect x="24" y="184" width="952" height="176" rx="12" fill="#ffffff" stroke="#0b746a" stroke-width="1.4"/>
+  <rect x="42" y="200" width="256" height="22" rx="4" fill="#0b746a"/>
+  <text x="170" y="215" fill="#ffffff" font-size="10" font-weight="700" class="mono" text-anchor="middle">WITH :not(:defined) + 2s FALLBACK</text>
+  <text x="312" y="215" fill="#16302b" font-size="13" font-weight="700">Hidden until upgraded, never permanently stuck invisible</text>
+
+  <!-- Step 1: 0ms hidden -->
+  <rect x="42" y="236" width="248" height="106" rx="8" fill="#f1f6f4" stroke="#b7ddd4" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="56" y="256" fill="#0a4f47" font-size="10" font-weight="700" class="mono">0ms · :not(:defined) active</text>
+  <text x="56" y="276" fill="#16302b" font-size="11.5" font-weight="700">visibility: hidden; opacity: 0;</text>
+  <text x="56" y="295" fill="#5a6a66" font-size="11">Hides raw fallback content cleanly</text>
+  <text x="56" y="310" fill="#5a6a66" font-size="11">while layout slot stays reserved.</text>
+  <text x="56" y="328" fill="#0b746a" font-size="10" font-weight="700" class="mono">animation: 0.2s 2s forwards</text>
+
+  <line x1="290" y1="289" x2="344" y2="289" stroke="#0b746a" stroke-width="1.8" marker-end="url(#fpu-arrow-teal)"/>
+
+  <!-- Step 2: Normal upgrade -->
+  <rect x="352" y="236" width="286" height="106" rx="8" fill="#dcefea" stroke="#0b746a" stroke-width="1.2"/>
+  <text x="366" y="256" fill="#0a4f47" font-size="10" font-weight="700" class="mono">120ms · :defined matches</text>
+  <text x="366" y="278" fill="#0a4f47" font-size="12" font-weight="700">Widget paints cleanly in place</text>
+  <text x="366" y="298" fill="#16302b" font-size="11">Selector no longer applies as soon as</text>
+  <text x="366" y="314" fill="#16302b" font-size="11">customElements.define() runs.</text>
+
+  <line x1="638" y1="289" x2="682" y2="289" stroke="#0b746a" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#fpu-arrow-teal)"/>
+
+  <!-- Step 3: 2s Fallback -->
+  <rect x="690" y="236" width="268" height="106" rx="8" fill="#ebf8ff" stroke="#bee3f8" stroke-width="1.2"/>
+  <text x="704" y="256" fill="#1e40af" font-size="10" font-weight="700" class="mono">2.0s · Slow / Blocked CDN</text>
+  <text x="704" y="278" fill="#1e40af" font-size="12" font-weight="700">dcr-defined-fallback fires</text>
+  <text x="704" y="298" fill="#1e3a8a" font-size="11">Reveals fallback slot after 2 seconds</text>
+  <text x="704" y="314" fill="#1e3a8a" font-size="11">so offline users never see an empty box.</text>
+</svg>

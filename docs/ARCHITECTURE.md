@@ -2,7 +2,7 @@
 
 [![License](https://img.shields.io/badge/License-BSD%202--Clause-blue.svg)](#license)
 
-Internal architecture, pure `fp-ts` / `monocle-ts` pipelines, Shadow DOM styling bridge, bundle setup, and local development guide for `dcr-widgets`. Looking to embed `<dcr-search-box>` on an external site or portal? See the **[Integrators Guide](../README.md)** or **[Advanced Integration](ADVANCED_INTEGRATION.md)**.
+Internal architecture, pure `fp-ts` / `monocle-ts` pipelines, Shadow DOM styling bridge, bundle setup, and local development guide for `dcr-widgets`. Looking to embed widgets on an external site or portal? See **[README.md](../README.md)**, **[Search Box Guide](SEARCH_BOX.md)**, **[Catalog List Guide](CATALOG_LIST.md)**, or **[Advanced Integration](ADVANCED_INTEGRATION.md)**.
 
 ## Table of Contents
 
@@ -124,9 +124,9 @@ const subtitle = joinMiddleDot(["DBS0236922", ""]) // "DBS0236922"
 
 ### Pure Lit view and effect boundary
 
-- **Pure view (`src/widgets/search-box/view.ts`):** `renderSearchBoxView(model: ViewModel): TemplateResult` computes size tokens (`getSizeTokens`), ARIA attributes (`role="combobox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`), loading/error/ready/empty dropdown content, clear button, hero section, and backdrop overlay via `match` and `boolean.match`.
-- **Tailwind CSS v4 Shadow DOM styling (`src/shared/theme.css`, `src/widgets/search-box/styles.css`):** `styles.css` imports Tailwind v4 `theme.css` + `utilities.css`, bridges `--dcr-*` CSS custom properties to `--color-dcr-*` / `--radius-dcr-*` via `@theme inline`, and injects explicit `--tw-border-style: solid` fallback on `:host` because Shadow DOM ignores `@property` rules. Imported via `?inline` and attached to `DcrSearchBoxElement.styles` with `unsafeCSS`.
-- **Element edge (`src/widgets/search-box/dcr-search-box.ts`):** `DcrSearchBoxElement` (`delegatesFocus: true`) manages `#debounceTimer: Option<ReturnType<typeof setTimeout>>` and `#abortController: Option<AbortController>`, executes `fetchStockSuggestions` via `runTask`, ignores aborted completions, handles outside `pointerdown` via `event.composedPath().includes(this)`, and dispatches cancelable `dcr-select` / `dcr-submit` events (`bubbles: true, composed: true`) before invoking `navigateHandler`.
+- **Pure view (`src/widgets/search-box/view.ts` & `src/widgets/catalog-list/view.ts`):** `renderSearchBoxView` and `renderCatalogListView` map read-only view-model records to Lit `TemplateResult` values. `src/shared/format-bio.ts` recursively parses whitelisted `<i>`, `<b>`, `<sup>`, and `<sub>` biological markup into safe Lit templates without raw HTML injection.
+- **Tailwind CSS v4 Shadow DOM styling (`src/shared/theme.css`, `src/widgets/*/styles.css`):** Each widget stylesheet imports Tailwind v4 `theme.css` + `utilities.css`, bridges `--dcr-*` CSS custom properties (including `--dcr-available-*` / `--dcr-unavailable-*`) via `@theme inline`, and attaches via `?inline` + `unsafeCSS`.
+- **Element edges (`DcrSearchBoxElement` & `DcrCatalogListElement`):** Manage `#debounceTimer` and `#abortController` via `Option`, run `TaskEither` queries through `runTask`, handle zero-JS `search-box` event binding and `sync-url` query synchronization (`DcrCatalogListElement`), and dispatch cancelable `CustomEvent`s before invoking `navigateHandler`.
 
 ### Shadow DOM style and event boundary
 
@@ -140,12 +140,13 @@ const subtitle = joinMiddleDot(["DBS0236922", ""]) // "DBS0236922"
 
 ## Build outputs
 
-Two Vite library configs emit standalone ES module bundles into `dist/`:
+Three Vite library configs emit standalone ES module bundles into `dist/`:
 
 | Config | Entrypoint | Output | `emptyOutDir` | Purpose |
 | :--- | :--- | :--- | :--- | :--- |
 | `vite.config.ts` | `src/index.ts` | `dist/dcr-widgets.js` | `true` | Full widget suite bundle |
 | `vite.search-box.config.ts` | `src/widgets/search-box/index.ts` | `dist/dcr-search-box.js` | `false` | Standalone `<dcr-search-box>` bundle |
+| `vite.catalog-list.config.ts` | `src/widgets/catalog-list/index.ts` | `dist/dcr-catalog-list.js` | `false` | Standalone `<dcr-catalog-list>` bundle |
 
 Both dev and preview servers enable `cors: true` in `vite.config.ts` for cross-origin embed testing.
 
@@ -156,14 +157,34 @@ dcr-widgets/
 ├── docs/
 │   ├── ADVANCED_INTEGRATION.md                       # Shadow Parts, search tuning, FOUC guard, and framework/SPA integration
 │   ├── ARCHITECTURE.md                               # Maintainer architecture, functional modules & dev CLI guide
-│   └── diagrams/                                     # Annotated SVG diagrams for README.md, ADVANCED_INTEGRATION.md, and ARCHITECTURE.md
+│   ├── CATALOG_LIST.md                               # <dcr-catalog-list> integrator guide & zero-JS search pairing
+│   ├── SEARCH_BOX.md                                 # <dcr-search-box> integrator guide
+│   └── diagrams/                                     # Annotated SVG diagrams for guides
 │       ├── architecture-pipeline.svg
 │       ├── bundle-choice.svg
+│       ├── catalog-brand-skinning.svg
+│       ├── catalog-events-flow.svg
+│       ├── catalog-list-overview.svg
+│       ├── catalog-option-linked-search.svg
+│       ├── catalog-option-show-search.svg
+│       ├── catalog-option-sync-url.svg
+│       ├── catalog-shadow-parts.svg
+│       ├── catalog-slice-goldenbraid-table.svg
+│       ├── catalog-slice-gwdi-cards.svg
+│       ├── catalog-themes-comparison.svg
+│       ├── catalog-url-option-a.svg
+│       ├── catalog-url-option-c.svg
 │       ├── css-tokens-skinning.svg
+│       ├── custom-tag-registration.svg
 │       ├── events-spa-routing.svg
+│       ├── fouc-progressive-upgrade.svg
 │       ├── hero-and-backdrop.svg
 │       ├── quick-start-live.svg
 │       ├── runtime-states-and-tuning.svg
+│       ├── search-skin-auto-dark.svg
+│       ├── search-skin-editorial.svg
+│       ├── search-url-option-a.svg
+│       ├── search-url-option-c.svg
 │       ├── shadow-dom-boundary.svg
 │       ├── shadow-parts-map.svg
 │       ├── sizes-comparison.svg
@@ -171,10 +192,24 @@ dcr-widgets/
 │       └── url-routing-options.svg
 ├── src/
 │   ├── shared/
+│   │   ├── __tests__/
+│   │   │   └── formatBio.test.ts                     # Unit tests for biological entity & markup formatting
+│   │   ├── format-bio.ts                             # XSS-safe <i>, <b>, <sup>, <sub> & entity Lit formatter
 │   │   ├── fp.ts                                     # LoomError, constError, predicates, matchCase/match, separatorMonoid, runTask
 │   │   ├── theme.css                                 # Shadow DOM :host reset and --dcr-* tokens for dicty, nord, and dark themes
 │   │   └── url.ts                                    # Option A base URL and Option C {id}/{query} template resolvers
 │   ├── widgets/
+│   │   ├── catalog-list/
+│   │   │   ├── __tests__/
+│   │   │   │   └── dcrCatalogList.test.ts            # Vitest + Testing Library browse/search, filter, view, and search-box tests
+│   │   │   ├── dcr-catalog-list.ts                   # DcrCatalogListElement boundary, search-box binding & sync-url
+│   │   │   ├── graphql.ts                            # SearchStocks, StrainList & PlasmidListFilter TaskEither clients
+│   │   │   ├── index.ts                              # Standalone <dcr-catalog-list> entrypoint & exports
+│   │   │   ├── optics.ts                             # monocle-ts lenses for CatalogListState
+│   │   │   ├── state.ts                              # Pure CatalogListState transitions, normalizers & selectors
+│   │   │   ├── styles.css                            # Tailwind CSS v4 @theme inline bridge & card/table rules
+│   │   │   ├── types.ts                              # Public/internal catalog types & default constants
+│   │   │   └── view.ts                               # Pure CatalogViewModel -> Lit card/table/filter/pager renderer
 │   │   └── search-box/
 │   │       ├── __tests__/
 │   │       │   └── dcrSearchBox.test.ts              # Vitest + Testing Library Shadow DOM, URL, keyboard/IME, and error fallback tests
@@ -188,11 +223,12 @@ dcr-widgets/
 │   │       └── view.ts                               # Pure ViewModel -> Lit TemplateResult renderer with Shadow Parts & ARIA combobox
 │   ├── index.ts                                      # Full widget bundle barrel entrypoint
 │   └── vite-env.d.ts                                 # TypeScript ambient module declaration for *.css?inline
-├── index.html                                        # Local Vite playground (dicty, nord, and dark demos)
+├── index.html                                        # Local Vite playground (search-box & catalog-list demos)
 ├── package.json                                      # Scripts and dependencies (Lit 3, Tailwind v4, fp-ts, monocle-ts)
-├── README.md                                         # Third-party integrator & visual embedding guide
+├── README.md                                         # Suite overview & entry portal
 ├── setup.ts                                          # Vitest @testing-library/jest-dom setup
 ├── tsconfig.json                                     # Strict bundler TypeScript configuration
+├── vite.catalog-list.config.ts                       # Vite ES library build -> dist/dcr-catalog-list.js
 ├── vite.config.ts                                    # Vite ES library build -> dist/dcr-widgets.js
 ├── vite.search-box.config.ts                         # Vite ES library build -> dist/dcr-search-box.js
 └── vitest.config.ts                                  # Vitest + jsdom test runner configuration
@@ -209,7 +245,7 @@ corepack yarn install
 # Start the local playground at http://localhost:5174
 corepack yarn dev
 
-# Build both ES module bundles (dist/dcr-widgets.js and dist/dcr-search-box.js)
+# Build all three ES module bundles (dist/dcr-widgets.js, dist/dcr-search-box.js, and dist/dcr-catalog-list.js)
 corepack yarn build
 
 # Preview built bundles locally at http://127.0.0.1:4174

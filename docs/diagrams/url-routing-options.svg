@@ -1,15 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg viewBox="0 0 1000 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="url-title url-desc" id="url-root">
-  <title id="url-title">Option A base URL versus Option C custom URL templates</title>
-  <desc id="url-desc">Visual routing comparison showing Option A (stockcenter-url plus target=&quot;_blank&quot;) rewriting all strain, plasmid, and catalog routes under one base URL, and Option C overriding specific strain and catalog templates while omitted plasmid-url-template falls back automatically to stockcenter-url.</desc>
+<svg viewBox="0 0 1000 410" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="url-title url-desc" id="url-root">
+  <title id="url-title">Mix Option C URL template overrides with Option A stockcenter-url fallback</title>
+  <desc id="url-desc">Diagram showing dcr-search-box configured with stockcenter-url=&quot;https://mirror.dictybase.org/stock&quot;, strain-url-template, and catalog-url-template while omitting plasmid-url-template: strains and search submissions route to mylab.edu while plasmids fall back automatically to mirror.dictybase.org.</desc>
   <defs>
     <style>
       #url-root { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #16302b; }
       .mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; }
     </style>
-    <marker id="url-arrow-teal" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-      <polygon points="0 0, 8 3, 0 6" fill="#0b746a"/>
-    </marker>
     <marker id="url-arrow-blue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
       <polygon points="0 0, 8 3, 0 6" fill="#2b6cb0"/>
     </marker>
@@ -18,104 +15,63 @@
     </marker>
   </defs>
 
-  <rect width="1000" height="480" fill="#f5f5f5"/>
+  <rect width="1000" height="410" fill="#f5f5f5"/>
 
-  <!-- LEFT PANEL: OPTION A -->
-  <rect x="24" y="24" width="464" height="432" rx="12" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.2"/>
-  <rect x="42" y="40" width="84" height="22" rx="4" fill="#0b746a"/>
-  <text x="84" y="55" fill="#ffffff" font-size="10" font-weight="700" class="mono" text-anchor="middle">OPTION A</text>
-  <text x="138" y="55" fill="#16302b" font-size="14" font-weight="700">Swap base Stock Center URL</text>
+  <rect x="28" y="20" width="384" height="22" rx="4" fill="#16302b"/>
+  <text x="220" y="35" fill="#ffffff" font-size="10" font-weight="700" class="mono" text-anchor="middle">MIX OPTION C OVERRIDES + OPTION A FALLBACK</text>
 
   <!-- Config box -->
-  <rect x="42" y="76" width="428" height="58" rx="8" fill="#f1f6f4" stroke="#b7ddd4" stroke-width="1"/>
-  <text x="56" y="98" fill="#0a4f47" font-size="11.5" font-weight="700" class="mono">stockcenter-url=&quot;https://dictybase.org/stockcenter&quot;</text>
-  <text x="56" y="119" fill="#5a6a66" font-size="11.5" class="mono">target=&quot;_blank&quot;  (adds rel=&quot;noopener noreferrer&quot;)</text>
+  <rect x="28" y="52" width="944" height="62" rx="10" fill="#ebf8ff" stroke="#bee3f8" stroke-width="1.2"/>
+  <text x="44" y="74" fill="#1e40af" font-size="11" font-weight="700" class="mono">strain-url-template=&quot;https://mylab.edu/stocks?strain={id}&quot;   catalog-url-template=&quot;https://mylab.edu/stocks?search={query}&quot;</text>
+  <text x="44" y="96" fill="#8a5b16" font-size="11" font-weight="700" class="mono">stockcenter-url=&quot;https://mirror.dictybase.org/stock&quot;   (plasmid-url-template omitted → Option A fallback)</text>
 
-  <!-- Row 1: STRAIN -->
-  <rect x="42" y="156" width="126" height="62" rx="8" fill="#dcefea" stroke="#b7ddd4" stroke-width="1"/>
-  <text x="54" y="178" fill="#0a4f47" font-size="10" font-weight="700" class="mono">CLICK STRAIN</text>
-  <text x="54" y="198" fill="#16302b" font-size="12" font-weight="700">DBS0236922</text>
+  <!-- Left Dropdown -->
+  <rect x="28" y="132" width="334" height="254" rx="12" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.3"/>
+  <text x="44" y="156" fill="#5a6a66" font-size="10.5" font-weight="700" class="mono">OPEN DROPDOWN (&quot;sadA&quot;)</text>
 
-  <line x1="168" y1="187" x2="202" y2="187" stroke="#0b746a" stroke-width="1.8" marker-end="url(#url-arrow-teal)"/>
+  <!-- Strain row -->
+  <rect x="44" y="168" width="302" height="56" rx="8" fill="#ebf8ff" stroke="#bee3f8" stroke-width="1"/>
+  <rect x="56" y="178" width="48" height="16" rx="3" fill="#dcefea" stroke="#b7ddd4" stroke-width="1"/>
+  <text x="80" y="189" fill="#0a4f47" font-size="8.5" font-weight="700" class="mono" text-anchor="middle">STRAIN</text>
+  <text x="114" y="191" fill="#1e40af" font-size="12.5" font-weight="700">axeA1, sadA-</text>
+  <text x="114" y="210" fill="#5a6a66" font-size="10.5">DBS0236922 · Genotype</text>
 
-  <rect x="206" y="156" width="264" height="62" rx="8" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.2"/>
-  <text x="218" y="176" fill="#5a6a66" font-size="10" class="mono">/strains/{id}  ↗ new tab</text>
-  <text x="218" y="198" fill="#0b746a" font-size="11" font-weight="700" class="mono">https://dictybase.org/</text>
-  <text x="218" y="211" fill="#0b746a" font-size="11" font-weight="700" class="mono">stockcenter/strains/DBS0236922</text>
+  <!-- Plasmid row -->
+  <rect x="44" y="236" width="302" height="56" rx="8" fill="#fffbeb" stroke="#fde68a" stroke-width="1.2"/>
+  <rect x="56" y="246" width="54" height="16" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="83" y="257" fill="#8a5b16" font-size="8.5" font-weight="700" class="mono" text-anchor="middle">PLASMID</text>
+  <text x="118" y="259" fill="#8a5b16" font-size="12.5" font-weight="700">pSadA-GFP</text>
+  <text x="118" y="278" fill="#786b59" font-size="10.5">DBP0000123 · Plasmid name</text>
 
-  <!-- Row 2: PLASMID -->
-  <rect x="42" y="242" width="126" height="62" rx="8" fill="#fef3c7" stroke="#fde68a" stroke-width="1"/>
-  <text x="54" y="264" fill="#8a5b16" font-size="10" font-weight="700" class="mono">CLICK PLASMID</text>
-  <text x="54" y="284" fill="#16302b" font-size="12" font-weight="700">DBP0000123</text>
+  <!-- Footer row -->
+  <rect x="44" y="304" width="302" height="60" rx="8" fill="#ebf8ff" stroke="#bee3f8" stroke-width="1"/>
+  <text x="58" y="329" fill="#1e40af" font-size="12" font-weight="700">See all search results for &quot;sadA&quot; →</text>
+  <text x="58" y="348" fill="#5a6a66" font-size="10.5">or press Enter / offline fallback link</text>
 
-  <line x1="168" y1="273" x2="202" y2="273" stroke="#0b746a" stroke-width="1.8" marker-end="url(#url-arrow-teal)"/>
+  <!-- Arrows -->
+  <line x1="346" y1="196" x2="432" y2="178" stroke="#2b6cb0" stroke-width="1.9" marker-end="url(#url-arrow-blue)"/>
+  <line x1="346" y1="264" x2="432" y2="264" stroke="#b45309" stroke-width="1.9" marker-end="url(#url-arrow-amber)"/>
+  <line x1="346" y1="334" x2="432" y2="346" stroke="#2b6cb0" stroke-width="1.9" marker-end="url(#url-arrow-blue)"/>
 
-  <rect x="206" y="242" width="264" height="62" rx="8" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.2"/>
-  <text x="218" y="262" fill="#5a6a66" font-size="10" class="mono">/plasmids/{id}  ↗ new tab</text>
-  <text x="218" y="284" fill="#0b746a" font-size="11" font-weight="700" class="mono">https://dictybase.org/</text>
-  <text x="218" y="297" fill="#0b746a" font-size="11" font-weight="700" class="mono">stockcenter/plasmids/DBP0000123</text>
+  <!-- Right Destination 1: Strain Override -->
+  <rect x="440" y="132" width="532" height="74" rx="10" fill="#ffffff" stroke="#bee3f8" stroke-width="1.3"/>
+  <rect x="456" y="144" width="142" height="18" rx="4" fill="#2b6cb0"/>
+  <text x="527" y="156" fill="#ffffff" font-size="9" font-weight="700" class="mono" text-anchor="middle">OPTION C OVERRIDE</text>
+  <text x="610" y="157" fill="#5a6a66" font-size="10.5" class="mono">strain-url-template</text>
+  <text x="456" y="187" fill="#1e40af" font-size="12.5" font-weight="700" class="mono">https://mylab.edu/stocks?strain=DBS0236922</text>
 
-  <!-- Row 3: SUBMIT / FOOTER -->
-  <rect x="42" y="328" width="126" height="62" rx="8" fill="#f1f6f4" stroke="#d7e5e0" stroke-width="1"/>
-  <text x="54" y="350" fill="#16302b" font-size="10" font-weight="700" class="mono">FOOTER / ENTER</text>
-  <text x="54" y="370" fill="#16302b" font-size="12" font-weight="700">&quot;sadA&quot;</text>
+  <!-- Right Destination 2: Plasmid Fallback -->
+  <rect x="440" y="220" width="532" height="84" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+  <rect x="456" y="232" width="164" height="18" rx="4" fill="#b45309"/>
+  <text x="538" y="244" fill="#ffffff" font-size="9" font-weight="700" class="mono" text-anchor="middle">OPTION A FALLBACK</text>
+  <text x="632" y="245" fill="#8a5b16" font-size="10.5" class="mono">plasmid-url-template omitted</text>
+  <text x="456" y="274" fill="#8a5b16" font-size="12.5" font-weight="700" class="mono">https://mirror.dictybase.org/stock/plasmids/DBP0000123</text>
+  <text x="456" y="293" fill="#786b59" font-size="10.5">Routes cleanly to your custom mirror domain instead of dictybase.dev.</text>
 
-  <line x1="168" y1="359" x2="202" y2="359" stroke="#0b746a" stroke-width="1.8" marker-end="url(#url-arrow-teal)"/>
-
-  <rect x="206" y="328" width="264" height="62" rx="8" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.2"/>
-  <text x="218" y="348" fill="#5a6a66" font-size="10" class="mono">/catalog?q={query}  ↗ new tab</text>
-  <text x="218" y="370" fill="#0b746a" font-size="11" font-weight="700" class="mono">https://dictybase.org/</text>
-  <text x="218" y="383" fill="#0b746a" font-size="11" font-weight="700" class="mono">stockcenter/catalog?q=sadA</text>
-
-  <text x="42" y="428" fill="#5a6a66" font-size="11.5">Trailing slashes on stockcenter-url are stripped cleanly.</text>
-
-  <!-- RIGHT PANEL: OPTION C + FALLBACK -->
-  <rect x="512" y="24" width="464" height="432" rx="12" fill="#ffffff" stroke="#bee3f8" stroke-width="1.4"/>
-  <rect x="530" y="40" width="84" height="22" rx="4" fill="#2b6cb0"/>
-  <text x="572" y="55" fill="#ffffff" font-size="10" font-weight="700" class="mono" text-anchor="middle">OPTION C</text>
-  <text x="626" y="55" fill="#16302b" font-size="14" font-weight="700">Custom URL templates + fallback</text>
-
-  <!-- Config box -->
-  <rect x="530" y="76" width="428" height="72" rx="8" fill="#ebf8ff" stroke="#bee3f8" stroke-width="1"/>
-  <text x="542" y="95" fill="#1e40af" font-size="10.5" font-weight="700" class="mono">strain-url-template=&quot;https://mylab.edu/stocks?strain={id}&quot;</text>
-  <text x="542" y="113" fill="#1e40af" font-size="10.5" font-weight="700" class="mono">catalog-url-template=&quot;https://mylab.edu/stocks?search={query}&quot;</text>
-  <text x="542" y="133" fill="#8a5b16" font-size="10.5" font-weight="700" class="mono">plasmid-url-template omitted → uses stockcenter-url</text>
-
-  <!-- Row 1: STRAIN override -->
-  <rect x="530" y="168" width="126" height="58" rx="8" fill="#ebf8ff" stroke="#bee3f8" stroke-width="1"/>
-  <text x="542" y="190" fill="#2b6cb0" font-size="10" font-weight="700" class="mono">STRAIN OVERRIDE</text>
-  <text x="542" y="210" fill="#16302b" font-size="12" font-weight="700">DBS0236922</text>
-
-  <line x1="656" y1="197" x2="690" y2="197" stroke="#2b6cb0" stroke-width="1.8" marker-end="url(#url-arrow-blue)"/>
-
-  <rect x="694" y="168" width="264" height="58" rx="8" fill="#ffffff" stroke="#bee3f8" stroke-width="1.2"/>
-  <text x="706" y="188" fill="#2b6cb0" font-size="10" class="mono">Replaces {id} with URI encoding</text>
-  <text x="706" y="209" fill="#1e40af" font-size="11" font-weight="700" class="mono">https://mylab.edu/stocks</text>
-  <text x="706" y="221" fill="#1e40af" font-size="11" font-weight="700" class="mono">?strain=DBS0236922</text>
-
-  <!-- Row 2: PLASMID fallback -->
-  <rect x="530" y="248" width="126" height="62" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4"/>
-  <text x="542" y="270" fill="#8a5b16" font-size="10" font-weight="700" class="mono">OMITTED TEMPLATE</text>
-  <text x="542" y="290" fill="#16302b" font-size="12" font-weight="700">DBP0000123</text>
-
-  <line x1="656" y1="279" x2="690" y2="279" stroke="#b45309" stroke-width="1.8" marker-end="url(#url-arrow-amber)"/>
-
-  <rect x="694" y="248" width="264" height="62" rx="8" fill="#fffbeb" stroke="#fde68a" stroke-width="1.2"/>
-  <text x="706" y="268" fill="#b45309" font-size="10" font-weight="700" class="mono">Falls back to Option A base URL</text>
-  <text x="706" y="289" fill="#8a5b16" font-size="10.8" font-weight="700" class="mono">https://mirror.dictybase.org/</text>
-  <text x="706" y="302" fill="#8a5b16" font-size="10.8" font-weight="700" class="mono">stock/plasmids/DBP0000123</text>
-
-  <!-- Row 3: CATALOG override -->
-  <rect x="530" y="332" width="126" height="58" rx="8" fill="#ebf8ff" stroke="#bee3f8" stroke-width="1"/>
-  <text x="542" y="354" fill="#2b6cb0" font-size="10" font-weight="700" class="mono">CATALOG OVERRIDE</text>
-  <text x="542" y="374" fill="#16302b" font-size="12" font-weight="700">&quot;sad A&quot;</text>
-
-  <line x1="656" y1="361" x2="690" y2="361" stroke="#2b6cb0" stroke-width="1.8" marker-end="url(#url-arrow-blue)"/>
-
-  <rect x="694" y="332" width="264" height="58" rx="8" fill="#ffffff" stroke="#bee3f8" stroke-width="1.2"/>
-  <text x="706" y="352" fill="#2b6cb0" font-size="10" class="mono">Replaces {query} + URL-encodes</text>
-  <text x="706" y="373" fill="#1e40af" font-size="11" font-weight="700" class="mono">https://mylab.edu/stocks</text>
-  <text x="706" y="385" fill="#1e40af" font-size="11" font-weight="700" class="mono">?search=sad%20A</text>
-
-  <text x="530" y="428" fill="#5a6a66" font-size="11.5">Offline error fallback link also honors catalog-url-template.</text>
+  <!-- Right Destination 3: Catalog Override -->
+  <rect x="440" y="318" width="532" height="68" rx="10" fill="#ffffff" stroke="#bee3f8" stroke-width="1.3"/>
+  <rect x="456" y="330" width="142" height="18" rx="4" fill="#2b6cb0"/>
+  <text x="527" y="342" fill="#ffffff" font-size="9" font-weight="700" class="mono" text-anchor="middle">OPTION C OVERRIDE</text>
+  <text x="610" y="343" fill="#5a6a66" font-size="10.5" class="mono">catalog-url-template</text>
+  <text x="456" y="370" fill="#1e40af" font-size="12.5" font-weight="700" class="mono">https://mylab.edu/stocks?search=sadA</text>
 </svg>

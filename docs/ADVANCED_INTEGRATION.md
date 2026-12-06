@@ -2,7 +2,7 @@
 
 [![License](https://img.shields.io/badge/License-BSD%202--Clause-blue.svg)](#license)
 
-Advanced customization and application-integration recipes for `<dcr-search-box>`: fine-grained `::part(...)` styling, query threshold and loading tuning, bundler imports, and Single-Page Application router wiring. Looking for everyday `<script type="module">` embedding, themes, sizes, URL options, and `--dcr-*` CSS variables? Start with the **[Integrators Guide](../README.md)**.
+Advanced customization and application-integration recipes for `<dcr-search-box>` and `<dcr-catalog-list>`: fine-grained `::part(...)` styling, query threshold and loading tuning, bundler imports, and Single-Page Application router wiring. Looking for everyday `<script type="module">` embedding? See **[Search Box Guide](SEARCH_BOX.md)**, **[Catalog List Guide](CATALOG_LIST.md)**, or the **[Suite Overview](../README.md)**.
 
 ## Table of Contents
 
@@ -14,62 +14,84 @@ Advanced customization and application-integration recipes for `<dcr-search-box>
 
 ## Shadow Parts
 
-`<dcr-search-box>` exposes 12 named `::part(...)` targets so host CSS can style individual inner elements directly without colliding with the rest of your page.
+Both widgets expose named `::part(...)` targets so host CSS can style individual inner elements directly without colliding with the rest of your page (`12` parts on `<dcr-search-box>`, `27` parts on `<dcr-catalog-list>`).
 
 > [!TIP]
 > **Use when**
-> - You want structural or typographic CSS on a single internal element (for example pill badges, extra input padding, hero spacing, or a custom dropdown margin).
+> - You want structural or typographic CSS on a single internal element (for example pill badges, extra input padding, hero spacing, card borders, or a pill-shaped `"Load more stocks"` button).
 >
 > **Use something else when**
-> - You want to recolor the widget, adjust widths, or change border radii consistently across hover and focus states: see [Match your brand with CSS custom properties](../README.md#match-your-brand-with-css-custom-properties).
+> - You want to recolor either widget, adjust widths, or change border radii consistently across hover and focus states: see [Match your brand with CSS custom properties](SEARCH_BOX.md#match-your-brand-with-css-custom-properties) and [Catalog List CSS custom properties](CATALOG_LIST.md#match-your-brand-with-css-custom-properties).
+
+### Style `<dcr-search-box>` parts
+
+```html
+<style>
+  dcr-search-box::part(input) {
+    padding-left: 0.75rem;
+    font-weight: 500;
+  }
+
+  dcr-search-box::part(badge-strain),
+  dcr-search-box::part(badge-plasmid) {
+    border-radius: 9999px;
+  }
+
+  dcr-search-box::part(hero) {
+    margin-bottom: 2.25rem;
+  }
+
+  dcr-search-box::part(dropdown) {
+    margin-top: 0.5rem;
+  }
+
+  dcr-search-box::part(footer-link) {
+    letter-spacing: 0.01em;
+  }
+</style>
+
+<dcr-search-box show-hero backdrop></dcr-search-box>
+```
 
 ![Annotated map of all 12 Shadow Parts on dcr-search-box](diagrams/shadow-parts-map.svg)
 
-**Examples — targeted `::part(...)` overrides:**
+### Style `<dcr-catalog-list>` parts
 
-```css
-/* Round the strain and plasmid badges and add left padding to the input */
-dcr-search-box::part(input) {
-  padding-left: 0.75rem;
-  font-weight: 500;
-}
+```html
+<style>
+  dcr-catalog-list::part(card) {
+    border-width: 1.5px;
+  }
 
-dcr-search-box::part(badge-strain),
-dcr-search-box::part(badge-plasmid) {
-  border-radius: 9999px;
-}
+  dcr-catalog-list::part(load-more) {
+    border-radius: 9999px;
+  }
+</style>
 
-/* Give the landing hero block extra bottom spacing */
-dcr-search-box::part(hero) {
-  margin-bottom: 2.25rem;
-}
-
-/* Offset the suggestions listbox and style the catalog footer link */
-dcr-search-box::part(dropdown) {
-  margin-top: 0.5rem;
-}
-
-dcr-search-box::part(footer-link) {
-  letter-spacing: 0.01em;
-}
+<dcr-catalog-list
+  heading="Dicty Stock Catalog"
+  show-search
+  show-filters
+  show-view-switcher
+></dcr-catalog-list>
 ```
+
+![Annotated Shadow Parts map on dcr-catalog-list](diagrams/catalog-shadow-parts.svg)
 
 ## Search tuning and loading
 
 `<dcr-search-box>` handles loading spinners, empty results, rapid-typing request cancellation, CJK/IME composition safety, and offline GraphQL errors automatically—and lets you tune thresholds, endpoints, and upgrade behavior.
 
-![Runtime search states, tuning attributes, and offline fallback](diagrams/runtime-states-and-tuning.svg)
-
 > [!TIP]
 > **Use when**
 > - You want faster or slower query triggering (`min-chars`, `debounce-ms`), or a staging GraphQL backend (`graphql-url`).
-> - You want to hide the unstyled `<dcr-search-box>` tag briefly until the script finishes loading, or register a custom element tag name in a micro-frontend shell.
+> - You want to hide the unstyled `<dcr-search-box>` or `<dcr-catalog-list>` tag briefly until the script finishes loading, or register a custom element tag name in a micro-frontend shell.
 
 ### Tune query threshold, debounce, and GraphQL endpoint
 
 - **`min-chars`** *(default `3`)*: lower to `2` for short gene prefixes (for example `myo`), or raise to `4` to reduce API traffic.
 - **`debounce-ms`** *(default `400`)*: lower to `200` on fast internal networks, or raise to `600` on high-latency links. Stale in-flight requests are aborted automatically as soon as the user types again or clicks clear.
-- **`graphql-url`** *(default `https://graphql.dictybase.dev/graphql`)*: point at a staging or private GraphQL mirror. If the GraphQL endpoint ever fails or times out, the widget gracefully renders `"Live suggestions unavailable."` together with a clickable `"Search “…” in Dicty Stock Center →"` fallback link so visitors can still search.
+- **`graphql-url`** *(default `https://graphql.dictybase.dev/graphql`)*: point at a staging or private GraphQL mirror. If the GraphQL endpoint ever fails or times out, `<dcr-search-box>` renders `"Live suggestions unavailable."` together with a clickable `"Search “…” in Dicty Stock Center →"` fallback link so visitors can still search.
 
 ```html
 <dcr-search-box
@@ -79,58 +101,67 @@ dcr-search-box::part(footer-link) {
 ></dcr-search-box>
 ```
 
+![Runtime search states, tuning attributes, and offline fallback](diagrams/runtime-states-and-tuning.svg)
+
 ### Prevent flash of un-upgraded content (FOUC)
 
-Add this rule in your page `<head>` to keep the search slot hidden until `<dcr-search-box>` finishes upgrading, with a 2-second keyframe fallback so slow networks never leave the slot permanently invisible:
+Add this rule in your page `<head>` to keep custom widget slots hidden until they finish upgrading, with a 2-second keyframe fallback so slow networks never leave the slot permanently invisible:
 
-```css
-dcr-search-box:not(:defined) {
-  visibility: hidden;
-  opacity: 0;
-  animation: dcr-defined-fallback 0.2s 2s forwards;
-}
-
-@keyframes dcr-defined-fallback {
-  to {
-    visibility: visible;
-    opacity: 1;
+```html
+<style>
+  dcr-search-box:not(:defined),
+  dcr-catalog-list:not(:defined) {
+    visibility: hidden;
+    opacity: 0;
+    animation: dcr-defined-fallback 0.2s 2s forwards;
   }
-}
+
+  @keyframes dcr-defined-fallback {
+    to {
+      visibility: visible;
+      opacity: 1;
+    }
+  }
+</style>
+
+<dcr-search-box></dcr-search-box>
 ```
+
+![Timeline comparing unguarded mount versus :not(:defined) and 2-second fallback](diagrams/fouc-progressive-upgrade.svg)
 
 ### Register under a custom tag name (micro-frontends)
 
-If your host shell prefers a scoped custom element name, import `registerDcrSearchBox`:
+If your host shell prefers scoped custom element names, import `registerDcrSearchBox` and `registerDcrCatalogList` and mount your custom tags:
 
-```ts
-import { registerDcrSearchBox } from "dcr-widgets"
+```html
+<lab-dcr-search id="nav-search" size="sm"></lab-dcr-search>
+<lab-dcr-catalog search-box="#nav-search"></lab-dcr-catalog>
 
-registerDcrSearchBox("lab-dcr-search")
+<script type="module">
+  import { registerDcrCatalogList, registerDcrSearchBox } from "dcr-widgets"
+
+  registerDcrSearchBox("lab-dcr-search")
+  registerDcrCatalogList("lab-dcr-catalog")
+</script>
 ```
+
+![Scoped lab-dcr-search and lab-dcr-catalog micro-frontend custom tags](diagrams/custom-tag-registration.svg)
 
 ## Frameworks and SPA routers
 
-Without JavaScript listeners, clicking a suggestion or submitting the form follows the resolved URL directly (preserving native browser middle-click, right-click, and `Cmd`/`Ctrl`-click behavior). Inside a Single-Page Application, listen for `dcr-select` and `dcr-submit` and call `event.preventDefault()` to pass navigation to your router.
-
-![Default browser navigation versus SPA router event interception](diagrams/events-spa-routing.svg)
+Without JavaScript listeners, clicking a suggestion, catalog link, or form submission follows the resolved URL directly (preserving native browser middle-click, right-click, and `Cmd`/`Ctrl`-click behavior). Inside a Single-Page Application, import `"dcr-widgets"` in your client entry, listen for custom widget events with `event.preventDefault()`, or assign `navigateHandler`.
 
 > [!TIP]
 > **Use when**
 > - Your host app is built with React, Next.js, Astro, or another SPA framework and should transition routes without a full browser reload.
-> - You want analytics tracking on selected strains, plasmids, or catalog searches.
+> - You want analytics tracking on selected strains, plasmids, filter toggles, or catalog searches.
 >
 > **Use something else when**
-> - Standard browser link navigation is what you want: omit event listeners and configure [Point results at your own URLs](../README.md#point-results-at-your-own-urls) instead.
+> - Standard browser link navigation is what you want: omit event listeners and configure [Search Box URLs](SEARCH_BOX.md#point-results-at-your-own-urls) or [Catalog List URLs](CATALOG_LIST.md#point-item-links-at-your-own-urls) instead.
 
-### Bundler registration
+### Intercept `<dcr-search-box>` events or assign `navigateHandler`
 
-When using Vite, Webpack, or another bundler, import the package once in your client entry so `<dcr-search-box>` registers automatically (registration is idempotent if imported more than once):
-
-```ts
-import "dcr-widgets"
-```
-
-### Vanilla JavaScript / plain HTML
+In vanilla JavaScript or TypeScript, cancel `dcr-select` and `dcr-submit`—or assign one `navigateHandler` callback to handle both:
 
 ```html
 <dcr-search-box id="stock-search"></dcr-search-box>
@@ -143,74 +174,25 @@ import "dcr-widgets"
   widget.addEventListener("dcr-select", (event) => {
     event.preventDefault()
     const { item, href, query } = event.detail
+    window.history.pushState({}, "", href)
     console.log("Selected:", item.kind, href, "from query:", query)
-    // Example: window.history.pushState({}, "", href)
   })
 
   widget.addEventListener("dcr-submit", (event) => {
     event.preventDefault()
-    const { query, href } = event.detail
-    console.log("Submitted query:", query, "→", href)
+    window.history.pushState({}, "", event.detail.href)
   })
+
+  // Or handle all allowed navigations in one callback (when events are not cancelled):
+  // widget.navigateHandler = (href, target) => router.navigate(href, { target })
 </script>
 ```
 
-### React (SPA router integration)
+![Default browser navigation versus SPA router event interception](diagrams/events-spa-routing.svg)
 
-```tsx
-import { useEffect, useRef } from "react"
-import "dcr-widgets"
-import type {
-  DcrSearchBoxElement,
-  DcrSelectDetail,
-  DcrSubmitDetail,
-} from "dcr-widgets"
+### Intercept `<dcr-catalog-list>` item clicks and filter changes
 
-type StockSearchProps = Readonly<{
-  onNavigate: (href: string) => void
-}>
-
-export function StockSearch({ onNavigate }: StockSearchProps) {
-  const ref = useRef<DcrSearchBoxElement | null>(null)
-
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-
-    const handleSelect = (event: Event) => {
-      const customEvent = event as CustomEvent<DcrSelectDetail>
-      customEvent.preventDefault()
-      onNavigate(customEvent.detail.href)
-    }
-
-    const handleSubmit = (event: Event) => {
-      const customEvent = event as CustomEvent<DcrSubmitDetail>
-      customEvent.preventDefault()
-      onNavigate(customEvent.detail.href)
-    }
-
-    el.addEventListener("dcr-select", handleSelect)
-    el.addEventListener("dcr-submit", handleSubmit)
-    return () => {
-      el.removeEventListener("dcr-select", handleSelect)
-      el.removeEventListener("dcr-submit", handleSubmit)
-    }
-  }, [onNavigate])
-
-  return (
-    <dcr-search-box
-      ref={ref}
-      theme="nord"
-      size="md"
-      stockcenter-url="/stockcenter"
-    />
-  )
-}
-```
-
-### Next.js / SSR frameworks (client-only loading)
-
-Custom Elements rely on browser globals (`customElements`, `HTMLElement`), so load the bundle dynamically inside `useEffect` in Next.js App Router (`"use client"`):
+In React or Next.js (`"use client"`), import `"dcr-widgets"` dynamically inside `useEffect` (since Custom Elements rely on browser globals), intercept `dcr-item-select` for in-app navigation, and subscribe to `dcr-filter-change` for analytics or host state sync:
 
 ```tsx
 "use client"
@@ -218,13 +200,13 @@ Custom Elements rely on browser globals (`customElements`, `HTMLElement`), so lo
 import { useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
 import type {
-  DcrSearchBoxElement,
-  DcrSelectDetail,
-  DcrSubmitDetail,
+  DcrCatalogListElement,
+  DcrFilterChangeDetail,
+  DcrItemSelectDetail,
 } from "dcr-widgets"
 
-export function ClientStockSearch() {
-  const ref = useRef<DcrSearchBoxElement | null>(null)
+export function ClientCatalogBrowser() {
+  const ref = useRef<DcrCatalogListElement | null>(null)
   const router = useRouter()
 
   useEffect(() => {
@@ -233,57 +215,57 @@ export function ClientStockSearch() {
     const el = ref.current
     if (!el) return
 
-    const onSelect = (event: Event) => {
-      const e = event as CustomEvent<DcrSelectDetail>
+    const onItemSelect = (event: Event) => {
+      const e = event as CustomEvent<DcrItemSelectDetail>
       e.preventDefault()
       router.push(e.detail.href)
     }
 
-    const onSubmit = (event: Event) => {
-      const e = event as CustomEvent<DcrSubmitDetail>
-      e.preventDefault()
-      router.push(e.detail.href)
+    const onFilterChange = (event: Event) => {
+      const e = event as CustomEvent<DcrFilterChangeDetail>
+      console.log("Catalog filter updated:", e.detail)
     }
 
-    el.addEventListener("dcr-select", onSelect)
-    el.addEventListener("dcr-submit", onSubmit)
+    el.addEventListener("dcr-item-select", onItemSelect)
+    el.addEventListener("dcr-filter-change", onFilterChange)
     return () => {
-      el.removeEventListener("dcr-select", onSelect)
-      el.removeEventListener("dcr-submit", onSubmit)
+      el.removeEventListener("dcr-item-select", onItemSelect)
+      el.removeEventListener("dcr-filter-change", onFilterChange)
     }
   }, [router])
 
-  return <dcr-search-box ref={ref} size="md" />
+  return (
+    <dcr-catalog-list
+      ref={ref}
+      show-search
+      show-filters
+      show-view-switcher
+      theme="nord"
+    />
+  )
 }
 ```
 
-In **Astro** (`.astro` page or layout), drop the tag directly into the markup and load the module inside a client `<script>`:
+![Intercepting dcr-item-select and dcr-filter-change in SPA routers](diagrams/catalog-events-flow.svg)
+
+### Astro and static islands
+
+In **Astro** (`.astro` page or layout), drop the tag directly into markup and load the module inside a client `<script>`:
 
 ```astro
-<dcr-search-box show-hero backdrop theme="dicty"></dcr-search-box>
+<dcr-search-box
+  show-hero
+  backdrop
+  theme="dicty"
+  placeholder="Search gene, strain ID, or plasmid…"
+></dcr-search-box>
 
 <script>
   import "dcr-widgets";
 </script>
 ```
 
-### Programmatic `navigateHandler` property
-
-To route every allowed navigation (`dcr-select` and `dcr-submit`) through one callback without cancelling DOM events individually, assign `navigateHandler` directly on the element:
-
-```ts
-const searchBox = document.querySelector("dcr-search-box")
-
-if (searchBox) {
-  searchBox.navigateHandler = (href, target) => {
-    if (target === "_blank") {
-      window.open(href, "_blank", "noopener,noreferrer")
-      return
-    }
-    myRouter.navigate(href)
-  }
-}
-```
+![Rendered Astro island with hero banner and backdrop](diagrams/hero-and-backdrop.svg)
 
 ## Quick reference
 
@@ -297,14 +279,16 @@ if (searchBox) {
 | `min-chars` | `minChars` | `number` | `3` |
 | *(JS property only)* | `navigateHandler` | `(href: string, target: "_self" \| "_blank") => void` | `window.location.assign` / `window.open` |
 
-Module exports from `dcr-widgets` (`src/index.ts` and `src/widgets/search-box/index.ts`):
-- `DcrSearchBoxElement`, `registerDcrSearchBox(tagName?: string)`
-- `DCR_SEARCH_BOX_TAG` (`"dcr-search-box"`), `DEFAULT_GRAPHQL_URL`, `DEFAULT_STOCKCENTER_URL`, `DEFAULT_PLACEHOLDER`, `DEFAULT_DEBOUNCE_MS`, `DEFAULT_MIN_CHARS`, `QUERY_LIMIT` (`12`), `DISPLAY_LIMIT` (`4`)
+Module exports from `dcr-widgets` (`src/index.ts`, `src/widgets/search-box/index.ts`, and `src/widgets/catalog-list/index.ts`):
+- `<dcr-search-box>`: `DcrSearchBoxElement`, `registerDcrSearchBox(tagName?: string)`, `DCR_SEARCH_BOX_TAG`, `DEFAULT_GRAPHQL_URL`, `DEFAULT_STOCKCENTER_URL`, `DEFAULT_PLACEHOLDER`, `DEFAULT_DEBOUNCE_MS`, `DEFAULT_MIN_CHARS`, `QUERY_LIMIT`, `DISPLAY_LIMIT`
+- `<dcr-catalog-list>`: `DcrCatalogListElement`, `registerDcrCatalogList(tagName?: string)`, `DCR_CATALOG_LIST_TAG`, `DEFAULT_CATALOG_PLACEHOLDER`, `DEFAULT_PAGE_SIZE`, `SEARCH_FETCH_LIMIT`, `SUMMARY_MAX_CHARS`
 
 </details>
 
 <details>
-<summary><strong>Shadow Parts (all 12 <code>::part(...)</code> selectors)</strong></summary>
+<summary><strong>Shadow Parts (12 on <code>&lt;dcr-search-box&gt;</code> + 27 on <code>&lt;dcr-catalog-list&gt;</code>)</strong></summary>
+
+#### `<dcr-search-box>`
 
 | Part name | Element | Description |
 | :--- | :--- | :--- |
@@ -321,14 +305,40 @@ Module exports from `dcr-widgets` (`src/index.ts` and `src/widgets/search-box/in
 | `badge-plasmid` | `<span>` | `"plasmid"` badge inside a plasmid suggestion row |
 | `footer-link` | `<a role="option">` | `"See all search results…"` footer link and offline search fallback link |
 
+#### `<dcr-catalog-list>`
+
+| Part name | Element | Description |
+| :--- | :--- | :--- |
+| `header` | `<div>` | Top row holding `heading` and `view-switcher` |
+| `heading` | `<h2>` | Optional catalog title (`heading` attribute) |
+| `view-switcher` | `<div>` | `List` / `Table` toggle group (`show-view-switcher`) |
+| `view-button` | `<button>` | Individual `List` or `Table` button |
+| `search-bar` | `<div>` | Built-in filter search container (`show-search`) |
+| `search-input` | `<input type="search">` | Built-in filter search input |
+| `search-clear` | `<button>` | Clear button inside `search-bar` |
+| `filters` | `<div>` | Entity, sub-group, and availability filter ribbon (`show-filters`) |
+| `filter-pill` | `<button>` | Entity and sub-group filter pill |
+| `stock-toggle` | `<button>` | `"Available items only"` toggle pill |
+| `summary-bar` | `<p>` | Result count / active search summary line |
+| `list` | `<div>` | Card stack container (`view="list"`) |
+| `card` | `<article>` | Individual stock card |
+| `table-container` | `<div>` | Scrollable wrapper around `<table>` (`view="table"`) |
+| `table` / `table-head` / `row` | `<table>` / `<thead>` / `<tr>` | Table structure parts (`view="table"`) |
+| `item-link` | `<a>` | Clickable strain or plasmid title link |
+| `badge-strain` / `badge-plasmid` | `<span>` | `"strain"` / `"plasmid"` entity pill |
+| `availability` | `<span>` | `"Available"` / `"Out of stock"` indicator |
+| `match-footer` | `<div>` | Matched search field footer inside cards |
+| `load-more` | `<button>` | `"Load more stocks"` cursor pagination button |
+| `loading` / `empty` / `error` / `retry-button` | `<div>` / `<button>` | Loading skeleton, empty state, and error retry UI |
+
 </details>
 
 <details>
 <summary><strong>Custom events &amp; TypeScript detail payloads</strong></summary>
 
-Both events are dispatched with `bubbles: true`, `composed: true`, and `cancelable: true`:
+All selection and submission events are dispatched with `bubbles: true`, `composed: true`, and `cancelable: true` (`dcr-filter-change` bubbles and crosses Shadow DOM without cancellation):
 
-- **`dcr-select`** (`CustomEvent<DcrSelectDetail>`)
+- **`dcr-select`** (`<dcr-search-box>`, `CustomEvent<DcrSelectDetail>`)
   ```ts
   type DcrSelectDetail = {
     readonly item:
@@ -351,11 +361,35 @@ Both events are dispatched with `bubbles: true`, `composed: true`, and `cancelab
   }
   ```
 
-- **`dcr-submit`** (`CustomEvent<DcrSubmitDetail>`)
+- **`dcr-submit`** (`<dcr-search-box>`, `CustomEvent<DcrSubmitDetail>`)
   ```ts
   type DcrSubmitDetail = {
     readonly query: string
     readonly href: string
+  }
+  ```
+
+- **`dcr-item-select`** (`<dcr-catalog-list>`, `CustomEvent<DcrItemSelectDetail>`)
+  ```ts
+  type DcrItemSelectDetail = {
+    readonly item: CatalogEntry
+    readonly id: string
+    readonly entity: "STRAIN" | "PLASMID"
+    readonly title: string
+    readonly inStock: boolean
+    readonly href: string
+    readonly query: string
+  }
+  ```
+
+- **`dcr-filter-change`** (`<dcr-catalog-list>`, `CustomEvent<DcrFilterChangeDetail>`)
+  ```ts
+  type DcrFilterChangeDetail = {
+    readonly query: string
+    readonly entity: "all" | "strain" | "plasmid"
+    readonly group: "all" | "regular" | "gwdi" | "bacterial" | "goldenbraid"
+    readonly onlyInStock: boolean
+    readonly view: "list" | "table"
   }
   ```
 

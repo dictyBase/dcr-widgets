@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1000 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ssa-title ssa-desc" id="ssa-root">
+  <title id="ssa-title">Recipe 3: Automatic light and dark switching with prefers-color-scheme</title>
+  <desc id="ssa-desc">Side-by-side comparison of dcr-search-box.auto-scheme in OS light mode versus OS dark mode (@media (prefers-color-scheme: dark)) switching automatically between light white/teal surface tokens and dark #132d28 / #149688 tokens without JavaScript.</desc>
+  <defs>
+    <style>
+      #ssa-root { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #16302b; }
+      .mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; }
+    </style>
+    <marker id="ssa-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#0b746a"/>
+    </marker>
+  </defs>
+
+  <rect width="1000" height="440" fill="#f5f5f5"/>
+
+  <!-- LEFT: OS LIGHT MODE -->
+  <rect x="24" y="22" width="444" height="396" rx="12" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.3"/>
+  <rect x="42" y="40" width="166" height="22" rx="4" fill="#dcefea" stroke="#b7ddd4" stroke-width="1"/>
+  <text x="125" y="55" fill="#0a4f47" font-size="10" font-weight="700" class="mono" text-anchor="middle">prefers-color-scheme: light</text>
+  <text x="42" y="84" fill="#16302b" font-size="13.5" font-weight="700">Default dicty tokens stay active</text>
+
+  <rect x="42" y="104" width="408" height="46" rx="10" fill="#ffffff" stroke="#0b746a" stroke-width="1.5"/>
+  <text x="58" y="132" fill="#16302b" font-size="14.5">sadA</text>
+  <rect x="408" y="111" width="32" height="32" rx="7" fill="#0b746a"/>
+  <circle cx="422.5" cy="125.5" r="4.5" fill="none" stroke="#ffffff" stroke-width="1.8"/>
+  <line x1="426" y1="129" x2="430" y2="133" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+
+  <rect x="42" y="160" width="408" height="176" rx="10" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.2"/>
+  <path d="M43 169 Q43 161 51 161 H441 Q449 161 449 169 V216 H43 Z" fill="#dcefea"/>
+  <rect x="43" y="161" width="3.5" height="55" fill="#0b746a"/>
+  <rect x="58" y="174" width="48" height="17" rx="3" fill="#dcefea" stroke="#b7ddd4" stroke-width="1"/>
+  <text x="82" y="186" fill="#0a4f47" font-size="8.5" font-weight="700" class="mono" text-anchor="middle">STRAIN</text>
+  <text x="116" y="187" fill="#0b746a" font-size="13" font-weight="700">axeA1, sadA-</text>
+  <text x="116" y="205" fill="#5a6a66" font-size="11">DBS0236922 · Genotype</text>
+
+  <line x1="43" y1="216" x2="449" y2="216" stroke="#d7e5e0" stroke-width="1.5"/>
+  <rect x="58" y="232" width="54" height="17" rx="3" fill="#fef3c7" stroke="#fde68a" stroke-width="1"/>
+  <text x="85" y="244" fill="#8a5b16" font-size="8.5" font-weight="700" class="mono" text-anchor="middle">PLASMID</text>
+  <text x="122" y="245" fill="#0b746a" font-size="13" font-weight="700">pSadA-GFP</text>
+  <text x="122" y="263" fill="#5a6a66" font-size="11">DBP0000123 · Plasmid name</text>
+
+  <line x1="43" y1="286" x2="449" y2="286" stroke="#d7e5e0" stroke-width="1"/>
+  <path d="M43 287 H449 V327 Q449 335 441 335 H51 Q43 335 43 327 Z" fill="#f1f6f4"/>
+  <text x="58" y="316" fill="#0b746a" font-size="12" font-weight="700">See all search results for &quot;sadA&quot; →</text>
+
+  <text x="42" y="370" fill="#5a6a66" font-size="10.5" class="mono">--dcr-surface: #ffffff · --dcr-strip: #f1f6f4</text>
+  <text x="42" y="388" fill="#5a6a66" font-size="10.5" class="mono">--dcr-accent: #0b746a · --dcr-active-bg: #dcefea</text>
+
+  <!-- CENTER MEDIA QUERY BADGE -->
+  <line x1="472" y1="205" x2="520" y2="205" stroke="#0b746a" stroke-width="2" marker-end="url(#ssa-arrow)"/>
+  <rect x="464" y="160" width="66" height="34" rx="6" fill="#16302b"/>
+  <text x="497" y="175" fill="#6ee7b7" font-size="8.5" font-weight="700" class="mono" text-anchor="middle">@media</text>
+  <text x="497" y="187" fill="#ffffff" font-size="8.5" font-weight="700" class="mono" text-anchor="middle">dark OS</text>
+
+  <!-- RIGHT: OS DARK MODE -->
+  <rect x="526" y="22" width="450" height="396" rx="12" fill="#0d211d" stroke="#264a43" stroke-width="1.4"/>
+  <rect x="544" y="40" width="174" height="22" rx="4" fill="#183c36" stroke="#265950" stroke-width="1"/>
+  <text x="631" y="55" fill="#6ee7b7" font-size="10" font-weight="700" class="mono" text-anchor="middle">prefers-color-scheme: dark</text>
+  <text x="544" y="84" fill="#eef6f4" font-size="13.5" font-weight="700">Media query overrides apply automatically</text>
+
+  <rect x="544" y="104" width="414" height="46" rx="10" fill="#132d28" stroke="#149688" stroke-width="1.5"/>
+  <text x="560" y="132" fill="#eef6f4" font-size="14.5">sadA</text>
+  <rect x="916" y="111" width="32" height="32" rx="7" fill="#149688"/>
+  <circle cx="930.5" cy="125.5" r="4.5" fill="none" stroke="#ffffff" stroke-width="1.8"/>
+  <line x1="934" y1="129" x2="938" y2="133" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+
+  <rect x="544" y="160" width="414" height="176" rx="10" fill="#132d28" stroke="#264a43" stroke-width="1.2"/>
+  <path d="M545 169 Q545 161 553 161 H949 Q957 161 957 169 V216 H545 Z" fill="#1c4039"/>
+  <rect x="545" y="161" width="3.5" height="55" fill="#149688"/>
+  <rect x="560" y="174" width="48" height="17" rx="3" fill="#183c36" stroke="#265950" stroke-width="1"/>
+  <text x="584" y="186" fill="#6ee7b7" font-size="8.5" font-weight="700" class="mono" text-anchor="middle">STRAIN</text>
+  <text x="618" y="187" fill="#5eead4" font-size="13" font-weight="700">axeA1, sadA-</text>
+  <text x="618" y="205" fill="#9cb5af" font-size="11">DBS0236922 · Genotype</text>
+
+  <line x1="545" y1="216" x2="957" y2="216" stroke="#264a43" stroke-width="1.5"/>
+  <rect x="560" y="232" width="54" height="17" rx="3" fill="#3b2f13" stroke="#5c481c" stroke-width="1"/>
+  <text x="587" y="244" fill="#fcd34d" font-size="8.5" font-weight="700" class="mono" text-anchor="middle">PLASMID</text>
+  <text x="624" y="245" fill="#5eead4" font-size="13" font-weight="700">pSadA-GFP</text>
+  <text x="624" y="263" fill="#9cb5af" font-size="11">DBP0000123 · Plasmid name</text>
+
+  <line x1="545" y1="286" x2="957" y2="286" stroke="#264a43" stroke-width="1"/>
+  <path d="M545 287 H957 V327 Q957 335 949 335 H553 Q545 335 545 327 Z" fill="#0f2420"/>
+  <text x="560" y="316" fill="#5eead4" font-size="12" font-weight="700">See all search results for &quot;sadA&quot; →</text>
+
+  <text x="544" y="370" fill="#9cb5af" font-size="10.5" class="mono">--dcr-surface: #132d28 · --dcr-strip: #0f2420</text>
+  <text x="544" y="388" fill="#6ee7b7" font-size="10.5" class="mono">--dcr-accent: #149688 · zero JS theme listener</text>
+</svg>

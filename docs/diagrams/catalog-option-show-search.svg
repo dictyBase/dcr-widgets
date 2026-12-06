@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1000 490" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="coss-title coss-desc" id="coss-root">
+  <title id="coss-title">Option 1: Built-in search input with show-search, show-filters, and show-view-switcher</title>
+  <desc id="coss-desc">Rendered view of dcr-catalog-list with heading=&quot;Dicty Stock Catalog&quot;, List/Table view switcher, built-in debounced search input filtering for sadA, entity and availability filter pills, matched stock cards, and annotation callouts.</desc>
+  <defs>
+    <style>
+      #coss-root { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #16302b; }
+      .mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; }
+    </style>
+    <marker id="coss-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#0b746a"/>
+    </marker>
+  </defs>
+
+  <rect width="1000" height="490" fill="#f5f5f5"/>
+
+  <rect x="30" y="18" width="234" height="22" rx="4" fill="#dcefea" stroke="#b7ddd4" stroke-width="1"/>
+  <text x="147" y="33" fill="#0a4f47" font-size="10" font-weight="700" class="mono" text-anchor="middle">OPTION 1 · show-search</text>
+
+  <!-- Main catalog container -->
+  <rect x="30" y="50" width="606" height="422" rx="12" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.2"/>
+
+  <!-- Header row: h2 + List | Table switcher -->
+  <text x="48" y="84" fill="#16302b" font-size="21" font-weight="700">Dicty Stock Catalog</text>
+  <rect x="510" y="62" width="108" height="28" rx="8" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.2"/>
+  <path d="M511 69 Q511 63 517 63 H564 V89 H517 Q511 89 511 83 Z" fill="#dcefea"/>
+  <text x="537" y="80" fill="#0b746a" font-size="11.5" font-weight="700" text-anchor="middle">List</text>
+  <line x1="564" y1="63" x2="564" y2="89" stroke="#d7e5e0" stroke-width="1"/>
+  <text x="591" y="80" fill="#5a6a66" font-size="11.5" font-weight="600" text-anchor="middle">Table</text>
+
+  <!-- Inline search-bar -->
+  <rect x="48" y="102" width="570" height="40" rx="10" fill="#ffffff" stroke="#0b746a" stroke-width="1.4"/>
+  <circle cx="67" cy="121" r="5" fill="none" stroke="#5a6a66" stroke-width="1.7"/>
+  <line x1="71" y1="125" x2="75" y2="129" stroke="#5a6a66" stroke-width="1.7" stroke-linecap="round"/>
+  <text x="86" y="127" fill="#16302b" font-size="13.5">sadA</text>
+  <circle cx="598" cy="122" r="11" fill="#f1f6f4"/>
+  <path d="M594 118 L602 126 M602 118 L594 126" stroke="#5a6a66" stroke-width="1.6" stroke-linecap="round"/>
+
+  <!-- Filter pills -->
+  <rect x="48" y="154" width="84" height="26" rx="13" fill="#dcefea" stroke="#0b746a" stroke-width="1.2"/>
+  <text x="90" y="171" fill="#0b746a" font-size="11" font-weight="700" text-anchor="middle">All Results</text>
+
+  <rect x="140" y="154" width="66" height="26" rx="13" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.1"/>
+  <text x="173" y="171" fill="#16302b" font-size="11" font-weight="600" text-anchor="middle">Strains</text>
+
+  <rect x="214" y="154" width="76" height="26" rx="13" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.1"/>
+  <text x="252" y="171" fill="#16302b" font-size="11" font-weight="600" text-anchor="middle">Plasmids</text>
+
+  <line x1="302" y1="158" x2="302" y2="176" stroke="#d7e5e0" stroke-width="1.2"/>
+
+  <rect x="314" y="154" width="144" height="26" rx="13" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.1"/>
+  <text x="386" y="171" fill="#16302b" font-size="11" font-weight="600" text-anchor="middle">Available items only</text>
+
+  <!-- Summary count bar -->
+  <text x="48" y="200" fill="#5a6a66" font-size="11.5" font-weight="600">Found 6 matching stocks for “sadA”</text>
+
+  <!-- Strain card -->
+  <rect x="48" y="212" width="570" height="128" rx="10" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.2"/>
+  <path d="M49 221 Q49 213 57 213 H609 Q617 213 617 221 V252 H49 Z" fill="#f1f6f4"/>
+  <line x1="49" y1="252" x2="617" y2="252" stroke="#d7e5e0" stroke-width="1"/>
+  <rect x="62" y="223" width="52" height="18" rx="4" fill="#dcefea" stroke="#b7ddd4" stroke-width="1"/>
+  <text x="88" y="235" fill="#0a4f47" font-size="9" font-weight="700" class="mono" text-anchor="middle">STRAIN</text>
+  <text x="124" y="237" fill="#0b746a" font-size="13.5" font-weight="700">axeA1, sadA-</text>
+  <text x="212" y="237" fill="#5a6a66" font-size="11.5">DBS0236922</text>
+  <circle cx="536" cy="233" r="4" fill="#10b981"/>
+  <text x="546" y="237" fill="#0f766e" font-size="11.5" font-weight="700">Available</text>
+
+  <text x="62" y="276" fill="#16302b" font-size="12.5">Cell-substrate adhesion mutant in Dictyostelium discoideum;</text>
+  <text x="62" y="294" fill="#16302b" font-size="12.5">defective in phagocytosis and cytokinesis on plates.</text>
+
+  <line x1="49" y1="308" x2="617" y2="308" stroke="#d7e5e0" stroke-width="1"/>
+  <path d="M49 309 H617 V331 Q617 339 609 339 H57 Q49 339 49 331 Z" fill="#f1f6f4"/>
+  <text x="62" y="328" fill="#16302b" font-size="11" font-weight="700">Matches Genotype</text>
+  <text x="174" y="328" fill="#5a6a66" font-size="11" font-style="italic">“axeA1,sadA-[sadA-KO]”</text>
+
+  <!-- Plasmid card -->
+  <rect x="48" y="352" width="570" height="104" rx="10" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.2"/>
+  <path d="M49 361 Q49 353 57 353 H609 Q617 353 617 361 V392 H49 Z" fill="#f1f6f4"/>
+  <line x1="49" y1="392" x2="617" y2="392" stroke="#d7e5e0" stroke-width="1"/>
+  <rect x="62" y="363" width="58" height="18" rx="4" fill="#fef3c7" stroke="#fde68a" stroke-width="1"/>
+  <text x="91" y="375" fill="#8a5b16" font-size="9" font-weight="700" class="mono" text-anchor="middle">PLASMID</text>
+  <text x="130" y="377" fill="#0b746a" font-size="13.5" font-weight="700">pSadA-GFP</text>
+  <text x="212" y="377" fill="#5a6a66" font-size="11.5">DBP0000123</text>
+  <circle cx="520" cy="373" r="4" fill="#94a3b8"/>
+  <text x="530" y="377" fill="#64748b" font-size="11.5" font-weight="700">Out of stock</text>
+  <text x="62" y="416" fill="#16302b" font-size="12.5">C-terminal GFP fusion rescue vector driven by actin-15 promoter.</text>
+  <line x1="49" y1="428" x2="617" y2="428" stroke="#d7e5e0" stroke-width="1"/>
+  <text x="62" y="446" fill="#16302b" font-size="11" font-weight="700">Matches Plasmid name</text>
+  <text x="192" y="446" fill="#5a6a66" font-size="11" font-style="italic">“pSadA-GFP”</text>
+
+  <!-- Right-side Callouts -->
+  <line x1="618" y1="76" x2="660" y2="76" stroke="#0b746a" stroke-width="1.4" marker-end="url(#coss-arrow)"/>
+  <rect x="668" y="50" width="304" height="66" rx="8" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.1"/>
+  <text x="682" y="72" fill="#16302b" font-size="12" font-weight="700">heading + show-view-switcher</text>
+  <text x="682" y="90" fill="#5a6a66" font-size="11">Renders the top title and List | Table toggle</text>
+  <text x="682" y="104" fill="#5a6a66" font-size="11">in one aligned header row.</text>
+
+  <line x1="618" y1="122" x2="660" y2="152" stroke="#0b746a" stroke-width="1.4" marker-end="url(#coss-arrow)"/>
+  <rect x="668" y="132" width="304" height="72" rx="8" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.1"/>
+  <text x="682" y="154" fill="#16302b" font-size="12" font-weight="700">Built-in Search Input (show-search)</text>
+  <text x="682" y="172" fill="#5a6a66" font-size="11">Debounces keystrokes (400ms), switches</text>
+  <text x="682" y="186" fill="#5a6a66" font-size="11">above min-chars (3), and clears cleanly.</text>
+
+  <path d="M458 167 H646 V246 H660" fill="none" stroke="#0b746a" stroke-width="1.4" marker-end="url(#coss-arrow)"/>
+  <rect x="668" y="220" width="304" height="72" rx="8" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.1"/>
+  <text x="682" y="242" fill="#16302b" font-size="12" font-weight="700">Interactive Filter Ribbon (show-filters)</text>
+  <text x="682" y="260" fill="#5a6a66" font-size="11">Selecting Strains, Plasmids, or Available</text>
+  <text x="682" y="274" fill="#5a6a66" font-size="11">items only filters results immediately.</text>
+
+  <rect x="668" y="310" width="304" height="58" rx="8" fill="#dcefea" stroke="#b7ddd4" stroke-width="1.1"/>
+  <text x="682" y="333" fill="#0a4f47" font-size="11.5" font-weight="700">Single standalone script</text>
+  <text x="682" y="351" fill="#0a4f47" font-size="11">Needs only dcr-catalog-list.js — zero JS.</text>
+</svg>

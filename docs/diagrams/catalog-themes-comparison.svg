@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1000 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ctc-title ctc-desc" id="ctc-root">
+  <title id="ctc-title">Catalog list built-in themes: dicty, nord, and dark</title>
+  <desc id="ctc-desc">Side-by-side comparison of dcr-catalog-list rendered in theme=&quot;dicty&quot;, theme=&quot;nord&quot;, and theme=&quot;dark&quot;, showing filter pills, strain and plasmid cards, availability indicators, and theme palette swatches.</desc>
+  <defs>
+    <style>
+      #ctc-root { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+      .mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; }
+    </style>
+  </defs>
+
+  <rect width="1000" height="480" fill="#f5f5f5"/>
+
+  <!-- COLUMN 1: theme="dicty" -->
+  <rect x="24" y="20" width="302" height="440" rx="12" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.2"/>
+  <rect x="40" y="36" width="114" height="22" rx="4" fill="#dcefea" stroke="#b7ddd4" stroke-width="1"/>
+  <text x="97" y="51" fill="#0a4f47" font-size="10.5" font-weight="700" class="mono" text-anchor="middle">theme=&quot;dicty&quot;</text>
+  <rect x="162" y="36" width="68" height="22" rx="4" fill="#0b746a"/>
+  <text x="196" y="51" fill="#ffffff" font-size="9.5" font-weight="700" class="mono" text-anchor="middle">DEFAULT</text>
+
+  <!-- dicty filter pills -->
+  <rect x="40" y="72" width="64" height="22" rx="11" fill="#dcefea" stroke="#0b746a" stroke-width="1.1"/>
+  <text x="72" y="87" fill="#0b746a" font-size="10" font-weight="700" text-anchor="middle">Strains</text>
+  <rect x="112" y="72" width="122" height="22" rx="11" fill="#ffffff" stroke="#d7e5e0" stroke-width="1"/>
+  <text x="173" y="87" fill="#16302b" font-size="10" font-weight="600" text-anchor="middle">Available items only</text>
+
+  <text x="40" y="112" fill="#5a6a66" font-size="10.5" font-weight="600">Showing 20 of 1,420 stocks</text>
+
+  <!-- dicty Strain Card -->
+  <rect x="40" y="122" width="270" height="106" rx="10" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.2"/>
+  <path d="M41 130 Q41 123 48 123 H301 Q309 123 309 130 V156 H41 Z" fill="#f1f6f4"/>
+  <line x1="41" y1="156" x2="309" y2="156" stroke="#d7e5e0" stroke-width="1"/>
+  <rect x="50" y="131" width="44" height="16" rx="3" fill="#dcefea" stroke="#b7ddd4" stroke-width="1"/>
+  <text x="72" y="142" fill="#0a4f47" font-size="8" font-weight="700" class="mono" text-anchor="middle">STRAIN</text>
+  <text x="102" y="143" fill="#0b746a" font-size="12" font-weight="700">axeA1, sadA-</text>
+  <circle cx="242" cy="139" r="3.5" fill="#10b981"/>
+  <text x="250" y="143" fill="#0f766e" font-size="10.5" font-weight="700">Available</text>
+  <text x="50" y="178" fill="#16302b" font-size="11.5">Adhesion mutant in D. discoideum;</text>
+  <text x="50" y="195" fill="#16302b" font-size="11.5">defective in phagocytosis.</text>
+  <text x="50" y="216" fill="#5a6a66" font-size="10">DBS0236922</text>
+
+  <!-- dicty Plasmid Card -->
+  <rect x="40" y="240" width="270" height="106" rx="10" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.2"/>
+  <path d="M41 248 Q41 241 48 241 H301 Q309 241 309 248 V274 H41 Z" fill="#f1f6f4"/>
+  <line x1="41" y1="274" x2="309" y2="274" stroke="#d7e5e0" stroke-width="1"/>
+  <rect x="50" y="249" width="50" height="16" rx="3" fill="#fef3c7" stroke="#fde68a" stroke-width="1"/>
+  <text x="75" y="260" fill="#8a5b16" font-size="8" font-weight="700" class="mono" text-anchor="middle">PLASMID</text>
+  <text x="108" y="261" fill="#0b746a" font-size="12" font-weight="700">pSadA-GFP</text>
+  <circle cx="226" cy="257" r="3.5" fill="#94a3b8"/>
+  <text x="234" y="261" fill="#64748b" font-size="10.5" font-weight="700">Out of stock</text>
+  <text x="50" y="296" fill="#16302b" font-size="11.5">GFP fusion rescue vector driven</text>
+  <text x="50" y="313" fill="#16302b" font-size="11.5">by actin-15 promoter.</text>
+  <text x="50" y="334" fill="#5a6a66" font-size="10">DBP0000123</text>
+
+  <!-- dicty tokens footer -->
+  <text x="40" y="376" fill="#5a6a66" font-size="10" font-weight="700" class="mono">CATALOG TOKENS</text>
+  <rect x="40" y="388" width="26" height="20" rx="4" fill="#0b746a"/>
+  <rect x="72" y="388" width="26" height="20" rx="4" fill="#dcefea" stroke="#b7ddd4" stroke-width="1"/>
+  <rect x="104" y="388" width="26" height="20" rx="4" fill="#10b981"/>
+  <rect x="136" y="388" width="26" height="20" rx="4" fill="#94a3b8"/>
+  <text x="40" y="426" fill="#5a6a66" font-size="10" class="mono">Accent #0b746a · Dot #10b981</text>
+  <text x="40" y="442" fill="#5a6a66" font-size="10" class="mono">Strip #f1f6f4 · Active #dcefea</text>
+
+  <!-- COLUMN 2: theme="nord" -->
+  <rect x="349" y="20" width="302" height="440" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="365" y="36" width="108" height="22" rx="4" fill="#ebf8ff" stroke="#bee3f8" stroke-width="1"/>
+  <text x="419" y="51" fill="#2b6cb0" font-size="10.5" font-weight="700" class="mono" text-anchor="middle">theme=&quot;nord&quot;</text>
+
+  <!-- nord filter pills -->
+  <rect x="365" y="72" width="64" height="22" rx="11" fill="#edf2f7" stroke="#5e81ac" stroke-width="1.1"/>
+  <text x="397" y="87" fill="#5e81ac" font-size="10" font-weight="700" text-anchor="middle">Strains</text>
+  <rect x="437" y="72" width="122" height="22" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="498" y="87" fill="#1a202c" font-size="10" font-weight="600" text-anchor="middle">Available items only</text>
+
+  <text x="365" y="112" fill="#718096" font-size="10.5" font-weight="600">Showing 20 of 1,420 stocks</text>
+
+  <!-- nord Strain Card -->
+  <rect x="365" y="122" width="270" height="106" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <path d="M366 130 Q366 123 373 123 H626 Q634 123 634 130 V156 H366 Z" fill="#f7fafc"/>
+  <line x1="366" y1="156" x2="634" y2="156" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="375" y="131" width="44" height="16" rx="3" fill="#ebf8ff" stroke="#bee3f8" stroke-width="1"/>
+  <text x="397" y="142" fill="#2b6cb0" font-size="8" font-weight="700" class="mono" text-anchor="middle">STRAIN</text>
+  <text x="427" y="143" fill="#5e81ac" font-size="12" font-weight="700">axeA1, sadA-</text>
+  <circle cx="567" cy="139" r="3.5" fill="#38a169"/>
+  <text x="575" y="143" fill="#276749" font-size="10.5" font-weight="700">Available</text>
+  <text x="375" y="178" fill="#1a202c" font-size="11.5">Adhesion mutant in D. discoideum;</text>
+  <text x="375" y="195" fill="#1a202c" font-size="11.5">defective in phagocytosis.</text>
+  <text x="375" y="216" fill="#718096" font-size="10">DBS0236922</text>
+
+  <!-- nord Plasmid Card -->
+  <rect x="365" y="240" width="270" height="106" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <path d="M366 248 Q366 241 373 241 H626 Q634 241 634 248 V274 H366 Z" fill="#f7fafc"/>
+  <line x1="366" y1="274" x2="634" y2="274" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="375" y="249" width="50" height="16" rx="3" fill="#f0fff4" stroke="#c6f6d5" stroke-width="1"/>
+  <text x="400" y="260" fill="#276749" font-size="8" font-weight="700" class="mono" text-anchor="middle">PLASMID</text>
+  <text x="433" y="261" fill="#5e81ac" font-size="12" font-weight="700">pSadA-GFP</text>
+  <circle cx="551" cy="257" r="3.5" fill="#a0aec0"/>
+  <text x="559" y="261" fill="#718096" font-size="10.5" font-weight="700">Out of stock</text>
+  <text x="375" y="296" fill="#1a202c" font-size="11.5">GFP fusion rescue vector driven</text>
+  <text x="375" y="313" fill="#1a202c" font-size="11.5">by actin-15 promoter.</text>
+  <text x="375" y="334" fill="#718096" font-size="10">DBP0000123</text>
+
+  <!-- nord tokens footer -->
+  <text x="365" y="376" fill="#718096" font-size="10" font-weight="700" class="mono">CATALOG TOKENS</text>
+  <rect x="365" y="388" width="26" height="20" rx="4" fill="#5e81ac"/>
+  <rect x="397" y="388" width="26" height="20" rx="4" fill="#edf2f7" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="429" y="388" width="26" height="20" rx="4" fill="#38a169"/>
+  <rect x="461" y="388" width="26" height="20" rx="4" fill="#a0aec0"/>
+  <text x="365" y="426" fill="#718096" font-size="10" class="mono">Accent #5e81ac · Dot #38a169</text>
+  <text x="365" y="442" fill="#718096" font-size="10" class="mono">Strip #f7fafc · Active #edf2f7</text>
+
+  <!-- COLUMN 3: theme="dark" -->
+  <rect x="674" y="20" width="302" height="440" rx="12" fill="#0d211d" stroke="#264a43" stroke-width="1.2"/>
+  <rect x="690" y="36" width="108" height="22" rx="4" fill="#183c36" stroke="#265950" stroke-width="1"/>
+  <text x="744" y="51" fill="#6ee7b7" font-size="10.5" font-weight="700" class="mono" text-anchor="middle">theme=&quot;dark&quot;</text>
+
+  <!-- dark filter pills -->
+  <rect x="690" y="72" width="64" height="22" rx="11" fill="#1c4039" stroke="#149688" stroke-width="1.1"/>
+  <text x="722" y="87" fill="#5eead4" font-size="10" font-weight="700" text-anchor="middle">Strains</text>
+  <rect x="762" y="72" width="122" height="22" rx="11" fill="#132d28" stroke="#264a43" stroke-width="1"/>
+  <text x="823" y="87" fill="#eef6f4" font-size="10" font-weight="600" text-anchor="middle">Available items only</text>
+
+  <text x="690" y="112" fill="#9cb5af" font-size="10.5" font-weight="600">Showing 20 of 1,420 stocks</text>
+
+  <!-- dark Strain Card -->
+  <rect x="690" y="122" width="270" height="106" rx="10" fill="#132d28" stroke="#264a43" stroke-width="1.2"/>
+  <path d="M691 130 Q691 123 698 123 H951 Q959 123 959 130 V156 H691 Z" fill="#0f2420"/>
+  <line x1="691" y1="156" x2="959" y2="156" stroke="#264a43" stroke-width="1"/>
+  <rect x="700" y="131" width="44" height="16" rx="3" fill="#183c36" stroke="#265950" stroke-width="1"/>
+  <text x="722" y="142" fill="#6ee7b7" font-size="8" font-weight="700" class="mono" text-anchor="middle">STRAIN</text>
+  <text x="752" y="143" fill="#5eead4" font-size="12" font-weight="700">axeA1, sadA-</text>
+  <circle cx="892" cy="139" r="3.5" fill="#34d399"/>
+  <text x="900" y="143" fill="#6ee7b7" font-size="10.5" font-weight="700">Available</text>
+  <text x="700" y="178" fill="#eef6f4" font-size="11.5">Adhesion mutant in D. discoideum;</text>
+  <text x="700" y="195" fill="#eef6f4" font-size="11.5">defective in phagocytosis.</text>
+  <text x="700" y="216" fill="#9cb5af" font-size="10">DBS0236922</text>
+
+  <!-- dark Plasmid Card -->
+  <rect x="690" y="240" width="270" height="106" rx="10" fill="#132d28" stroke="#264a43" stroke-width="1.2"/>
+  <path d="M691 248 Q691 241 698 241 H951 Q959 241 959 248 V274 H691 Z" fill="#0f2420"/>
+  <line x1="691" y1="274" x2="959" y2="274" stroke="#264a43" stroke-width="1"/>
+  <rect x="700" y="249" width="50" height="16" rx="3" fill="#3b2f13" stroke="#5c481c" stroke-width="1"/>
+  <text x="725" y="260" fill="#fcd34d" font-size="8" font-weight="700" class="mono" text-anchor="middle">PLASMID</text>
+  <text x="758" y="261" fill="#5eead4" font-size="12" font-weight="700">pSadA-GFP</text>
+  <circle cx="876" cy="257" r="3.5" fill="#6b857e"/>
+  <text x="884" y="261" fill="#9cb5af" font-size="10.5" font-weight="700">Out of stock</text>
+  <text x="700" y="296" fill="#eef6f4" font-size="11.5">GFP fusion rescue vector driven</text>
+  <text x="700" y="313" fill="#eef6f4" font-size="11.5">by actin-15 promoter.</text>
+  <text x="700" y="334" fill="#9cb5af" font-size="10">DBP0000123</text>
+
+  <!-- dark tokens footer -->
+  <text x="690" y="376" fill="#9cb5af" font-size="10" font-weight="700" class="mono">CATALOG TOKENS</text>
+  <rect x="690" y="388" width="26" height="20" rx="4" fill="#149688"/>
+  <rect x="722" y="388" width="26" height="20" rx="4" fill="#132d28" stroke="#264a43" stroke-width="1"/>
+  <rect x="754" y="388" width="26" height="20" rx="4" fill="#34d399"/>
+  <rect x="786" y="388" width="26" height="20" rx="4" fill="#6b857e"/>
+  <text x="690" y="426" fill="#9cb5af" font-size="10" class="mono">Accent #149688 · Dot #34d399</text>
+  <text x="690" y="442" fill="#9cb5af" font-size="10" class="mono">Surface #132d28 · Strip #0f2420</text>
+</svg>

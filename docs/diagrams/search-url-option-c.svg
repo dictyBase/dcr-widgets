@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1000 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="suoc-title suoc-desc" id="suoc-root">
+  <title id="suoc-title">Search box Option C: custom URL templates with {id} and {query}</title>
+  <desc id="suoc-desc">Diagram showing dcr-search-box resolving strain-url-template, plasmid-url-template, and catalog-url-template with URI-encoded {id} and {query} placeholders to custom https://mylab.edu/reagents routes.</desc>
+  <defs>
+    <style>
+      #suoc-root { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #16302b; }
+      .mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; }
+    </style>
+    <marker id="suoc-arrow-blue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#2b6cb0"/>
+    </marker>
+  </defs>
+
+  <rect width="1000" height="400" fill="#f5f5f5"/>
+
+  <rect x="28" y="20" width="320" height="22" rx="4" fill="#2b6cb0"/>
+  <text x="188" y="35" fill="#ffffff" font-size="10" font-weight="700" class="mono" text-anchor="middle">OPTION C · CUSTOM {id} &amp; {query} TEMPLATES</text>
+
+  <!-- Left: Open Dropdown -->
+  <rect x="28" y="54" width="348" height="320" rx="12" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.2"/>
+  <rect x="46" y="72" width="312" height="40" rx="9" fill="#ffffff" stroke="#2b6cb0" stroke-width="1.5"/>
+  <text x="62" y="97" fill="#16302b" font-size="14">sad A</text>
+  <rect x="318" y="78" width="32" height="28" rx="6" fill="#2b6cb0"/>
+  <circle cx="333" cy="91" r="4.5" fill="none" stroke="#ffffff" stroke-width="1.7"/>
+  <line x1="336" y1="94" x2="340" y2="98" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round"/>
+
+  <rect x="46" y="122" width="312" height="232" rx="10" fill="#ffffff" stroke="#bee3f8" stroke-width="1.3"/>
+
+  <!-- Strain row -->
+  <rect x="60" y="138" width="52" height="17" rx="3" fill="#dcefea" stroke="#b7ddd4" stroke-width="1"/>
+  <text x="86" y="150" fill="#0a4f47" font-size="8.5" font-weight="700" class="mono" text-anchor="middle">STRAIN</text>
+  <text x="122" y="151" fill="#2b6cb0" font-size="13" font-weight="700">axeA1, sadA-</text>
+  <text x="122" y="170" fill="#5a6a66" font-size="11">DBS0236922 · Genotype</text>
+
+  <line x1="47" y1="188" x2="357" y2="188" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- Plasmid row -->
+  <rect x="60" y="206" width="58" height="17" rx="3" fill="#fef3c7" stroke="#fde68a" stroke-width="1"/>
+  <text x="89" y="218" fill="#8a5b16" font-size="8.5" font-weight="700" class="mono" text-anchor="middle">PLASMID</text>
+  <text x="126" y="219" fill="#2b6cb0" font-size="13" font-weight="700">pSadA-GFP</text>
+  <text x="126" y="238" fill="#5a6a66" font-size="11">DBP0000123 · Plasmid name</text>
+
+  <line x1="47" y1="262" x2="357" y2="262" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- Footer -->
+  <path d="M47 263 H357 V343 Q357 353 347 353 H57 Q47 353 47 343 Z" fill="#ebf8ff"/>
+  <text x="60" y="298" fill="#1e40af" font-size="12" font-weight="700">See all search results for &quot;sad A&quot; →</text>
+  <text x="60" y="320" fill="#5a6a66" font-size="10.5">or press Enter to submit query</text>
+
+  <!-- Right: Template Outcomes -->
+  <line x1="358" y1="154" x2="424" y2="110" stroke="#2b6cb0" stroke-width="1.8" marker-end="url(#suoc-arrow-blue)"/>
+  <rect x="432" y="64" width="540" height="88" rx="10" fill="#ffffff" stroke="#bee3f8" stroke-width="1.3"/>
+  <rect x="448" y="78" width="166" height="18" rx="4" fill="#ebf8ff" stroke="#bee3f8" stroke-width="1"/>
+  <text x="531" y="90" fill="#2b6cb0" font-size="9" font-weight="700" class="mono" text-anchor="middle">strain-url-template</text>
+  <text x="626" y="91" fill="#5a6a66" font-size="10.5" class="mono">substitutes {id}</text>
+  <text x="448" y="120" fill="#1e40af" font-size="12.5" font-weight="700" class="mono">https://mylab.edu/reagents?strain=DBS0236922</text>
+  <text x="448" y="139" fill="#5a6a66" font-size="11">Click or Enter on a highlighted STRAIN suggestion.</text>
+
+  <line x1="358" y1="222" x2="424" y2="216" stroke="#2b6cb0" stroke-width="1.8" marker-end="url(#suoc-arrow-blue)"/>
+  <rect x="432" y="170" width="540" height="88" rx="10" fill="#ffffff" stroke="#bee3f8" stroke-width="1.3"/>
+  <rect x="448" y="184" width="174" height="18" rx="4" fill="#ebf8ff" stroke="#bee3f8" stroke-width="1"/>
+  <text x="535" y="196" fill="#2b6cb0" font-size="9" font-weight="700" class="mono" text-anchor="middle">plasmid-url-template</text>
+  <text x="634" y="197" fill="#5a6a66" font-size="10.5" class="mono">substitutes {id}</text>
+  <text x="448" y="226" fill="#1e40af" font-size="12.5" font-weight="700" class="mono">https://mylab.edu/reagents?plasmid=DBP0000123</text>
+  <text x="448" y="245" fill="#5a6a66" font-size="11">Click or Enter on a highlighted PLASMID suggestion.</text>
+
+  <line x1="358" y1="306" x2="424" y2="318" stroke="#2b6cb0" stroke-width="1.8" marker-end="url(#suoc-arrow-blue)"/>
+  <rect x="432" y="276" width="540" height="96" rx="10" fill="#ffffff" stroke="#bee3f8" stroke-width="1.3"/>
+  <rect x="448" y="290" width="174" height="18" rx="4" fill="#ebf8ff" stroke="#bee3f8" stroke-width="1"/>
+  <text x="535" y="302" fill="#2b6cb0" font-size="9" font-weight="700" class="mono" text-anchor="middle">catalog-url-template</text>
+  <text x="634" y="303" fill="#5a6a66" font-size="10.5" class="mono">URI-encodes {query}</text>
+  <text x="448" y="332" fill="#1e40af" font-size="12.5" font-weight="700" class="mono">https://mylab.edu/reagents?search=sad%20A</text>
+  <text x="448" y="353" fill="#5a6a66" font-size="11">Used by footer link, Enter submit, and offline fallback link.</text>
+</svg>

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1000 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="clo-title clo-desc" id="clo-root">
+  <title id="clo-title">Default dcr-catalog-list card layout and live elements</title>
+  <desc id="clo-desc">Annotated diagram of dcr-catalog-list showing the result count summary bar, strain card with italic genotype and Available dot, plasmid card with match footer and Out of stock indicator, and Load more stocks pagination button.</desc>
+  <defs>
+    <style>
+      #clo-root { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #16302b; }
+      .mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; }
+    </style>
+    <marker id="clo-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#0b746a"/>
+    </marker>
+  </defs>
+
+  <rect width="1000" height="480" fill="#f5f5f5"/>
+
+  <rect x="30" y="20" width="218" height="22" rx="4" fill="#dcefea" stroke="#b7ddd4" stroke-width="1"/>
+  <text x="139" y="35" fill="#0a4f47" font-size="10" font-weight="700" class="mono" text-anchor="middle" letter-spacing="0.05em">DEFAULT &lt;dcr-catalog-list&gt;</text>
+
+  <!-- Summary count line -->
+  <text x="30" y="64" fill="#5a6a66" font-size="12" font-weight="600">Showing 2 of 1,420 stocks</text>
+
+  <!-- Card 1: Strain -->
+  <rect x="30" y="78" width="596" height="136" rx="12" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.3"/>
+  <path d="M31 89 Q31 79 41 79 H615 Q625 79 625 89 V122 H31 Z" fill="#f1f6f4"/>
+  <line x1="31" y1="122" x2="625" y2="122" stroke="#d7e5e0" stroke-width="1"/>
+
+  <rect x="46" y="91" width="54" height="20" rx="4" fill="#dcefea" stroke="#b7ddd4" stroke-width="1"/>
+  <text x="73" y="105" fill="#0a4f47" font-size="9.5" font-weight="700" class="mono" text-anchor="middle">STRAIN</text>
+  <text x="112" y="106" fill="#0b746a" font-size="14" font-weight="700">axeA1, sadA-</text>
+  <text x="206" y="106" fill="#5a6a66" font-size="12">DBS0236922</text>
+
+  <!-- Available dot -->
+  <circle cx="536" cy="101" r="4" fill="#10b981"/>
+  <text x="546" y="105" fill="#0f766e" font-size="12" font-weight="700">Available</text>
+
+  <!-- Card 1 body -->
+  <text x="46" y="148" fill="#16302b" font-size="13">Cell-substrate adhesion mutant in Dictyostelium discoideum;</text>
+  <text x="46" y="166" fill="#16302b" font-size="13">defective in phagocytosis and cytokinesis on plates.</text>
+
+  <!-- Card 1 match footer -->
+  <line x1="31" y1="180" x2="625" y2="180" stroke="#d7e5e0" stroke-width="1"/>
+  <path d="M31 181 H625 V203 Q625 213 615 213 H41 Q31 213 31 203 Z" fill="#f1f6f4"/>
+  <text x="46" y="201" fill="#16302b" font-size="11.5" font-weight="700">Matches Genotype</text>
+  <text x="166" y="201" fill="#5a6a66" font-size="11.5" font-style="italic">“axeA1,sadA-[sadA-KO]”</text>
+
+  <!-- Card 2: Plasmid -->
+  <rect x="30" y="232" width="596" height="114" rx="12" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.3"/>
+  <path d="M31 243 Q31 233 41 233 H615 Q625 233 625 243 V276 H31 Z" fill="#f1f6f4"/>
+  <line x1="31" y1="276" x2="625" y2="276" stroke="#d7e5e0" stroke-width="1"/>
+
+  <rect x="46" y="245" width="60" height="20" rx="4" fill="#fef3c7" stroke="#fde68a" stroke-width="1"/>
+  <text x="76" y="259" fill="#8a5b16" font-size="9.5" font-weight="700" class="mono" text-anchor="middle">PLASMID</text>
+  <text x="118" y="260" fill="#0b746a" font-size="14" font-weight="700">pSadA-GFP</text>
+  <text x="204" y="260" fill="#5a6a66" font-size="12">DBP0000123</text>
+
+  <!-- Out of stock dot -->
+  <circle cx="520" cy="255" r="4" fill="#94a3b8"/>
+  <text x="530" y="259" fill="#64748b" font-size="12" font-weight="700">Out of stock</text>
+
+  <!-- Card 2 body -->
+  <text x="46" y="302" fill="#16302b" font-size="13">C-terminal GFP fusion rescue vector driven by actin-15 promoter</text>
+  <text x="46" y="320" fill="#16302b" font-size="13">for Dictyostelium transformation (G418 selection).</text>
+
+  <!-- Load more button -->
+  <rect x="242" y="370" width="172" height="38" rx="8" fill="#0b746a" stroke="#0a4f47" stroke-width="1"/>
+  <text x="328" y="394" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">Load more stocks</text>
+
+  <!-- Right-hand Callout Cards -->
+  <!-- Callout 1: Link + Bio formatting -->
+  <path d="M210 96 V64 H654" fill="none" stroke="#0b746a" stroke-width="1.4" marker-end="url(#clo-arrow)"/>
+  <rect x="662" y="34" width="310" height="62" rx="8" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.1"/>
+  <text x="676" y="55" fill="#16302b" font-size="12" font-weight="700">Clickable Stock Link + Bio Markup</text>
+  <text x="676" y="73" fill="#5a6a66" font-size="11">Safely renders italics, superscripts, and</text>
+  <text x="676" y="87" fill="#5a6a66" font-size="11">Greek entities; links via Option A or C.</text>
+
+  <!-- Callout 2: Availability indicator -->
+  <line x1="606" y1="101" x2="654" y2="128" stroke="#0b746a" stroke-width="1.4" marker-end="url(#clo-arrow)"/>
+  <rect x="662" y="110" width="310" height="58" rx="8" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.1"/>
+  <text x="676" y="131" fill="#16302b" font-size="12" font-weight="700">Live Stock Availability</text>
+  <text x="676" y="149" fill="#5a6a66" font-size="11">Green dot for Available stocks, slate</text>
+  <text x="676" y="162" fill="#5a6a66" font-size="11">dot for Out of stock records.</text>
+
+  <!-- Callout 3: Match footer -->
+  <line x1="626" y1="196" x2="654" y2="210" stroke="#0b746a" stroke-width="1.4" marker-end="url(#clo-arrow)"/>
+  <rect x="662" y="184" width="310" height="68" rx="8" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.1"/>
+  <text x="676" y="205" fill="#16302b" font-size="12" font-weight="700">Search Match Context</text>
+  <text x="676" y="223" fill="#5a6a66" font-size="11">Shown automatically in search mode;</text>
+  <text x="676" y="237" fill="#5a6a66" font-size="11">hidden when browsing plain catalog lists.</text>
+
+  <!-- Callout 4: Cursor pagination -->
+  <line x1="414" y1="389" x2="654" y2="389" stroke="#0b746a" stroke-width="1.4" marker-end="url(#clo-arrow)"/>
+  <rect x="662" y="356" width="310" height="66" rx="8" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.1"/>
+  <text x="676" y="377" fill="#16302b" font-size="12" font-weight="700">Cursor-Based Pagination</text>
+  <text x="676" y="395" fill="#5a6a66" font-size="11">Appends the next page-size batch</text>
+  <text x="676" y="409" fill="#5a6a66" font-size="11">inline until all matching stocks load.</text>
+</svg>

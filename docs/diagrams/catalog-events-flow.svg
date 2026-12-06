@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1000 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cef-title cef-desc" id="cef-root">
+  <title id="cef-title">Catalog list custom events: dcr-item-select and dcr-filter-change</title>
+  <desc id="cef-desc">Flow diagram showing dcr-catalog-list dispatching cancelable dcr-item-select when a visitor clicks a stock link (passing detail.href to SPA router or navigateHandler on preventDefault()) and dcr-filter-change whenever search query, entity, group, availability, or view mode changes.</desc>
+  <defs>
+    <style>
+      #cef-root { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #16302b; }
+      .mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; }
+    </style>
+    <marker id="cef-arrow-teal" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#0b746a"/>
+    </marker>
+    <marker id="cef-arrow-blue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#2b6cb0"/>
+    </marker>
+  </defs>
+
+  <rect width="1000" height="420" fill="#f5f5f5"/>
+
+  <rect x="26" y="18" width="292" height="22" rx="4" fill="#16302b"/>
+  <text x="172" y="33" fill="#ffffff" font-size="10" font-weight="700" class="mono" text-anchor="middle">CATALOG EVENTS &amp; SPA ROUTING</text>
+
+  <!-- LEFT: Interactive Catalog List -->
+  <rect x="26" y="50" width="348" height="346" rx="12" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.3"/>
+  <text x="44" y="78" fill="#16302b" font-size="14" font-weight="700">&lt;dcr-catalog-list&gt;</text>
+
+  <!-- Control strip -->
+  <rect x="44" y="92" width="312" height="72" rx="8" fill="#ebf8ff" stroke="#bee3f8" stroke-width="1.2"/>
+  <text x="58" y="114" fill="#1e40af" font-size="11" font-weight="700">Visitor toggles filter / view / query</text>
+  <rect x="58" y="124" width="60" height="22" rx="11" fill="#dcefea" stroke="#0b746a" stroke-width="1.1"/>
+  <text x="88" y="139" fill="#0b746a" font-size="10" font-weight="700" text-anchor="middle">Strains</text>
+  <rect x="126" y="124" width="124" height="22" rx="11" fill="#dcefea" stroke="#0b746a" stroke-width="1.1"/>
+  <text x="188" y="139" fill="#0b746a" font-size="10" font-weight="700" text-anchor="middle">Available only</text>
+  <rect x="262" y="124" width="76" height="22" rx="6" fill="#ffffff" stroke="#bee3f8" stroke-width="1"/>
+  <text x="300" y="139" fill="#1e40af" font-size="10" font-weight="700" text-anchor="middle">Table</text>
+
+  <!-- Stock card click -->
+  <rect x="44" y="184" width="312" height="122" rx="10" fill="#ffffff" stroke="#0b746a" stroke-width="1.4"/>
+  <path d="M45 192 Q45 185 52 185 H347 Q355 185 355 192 V220 H45 Z" fill="#f1f6f4"/>
+  <line x1="45" y1="220" x2="355" y2="220" stroke="#d7e5e0" stroke-width="1"/>
+  <rect x="58" y="194" width="46" height="16" rx="3" fill="#dcefea" stroke="#b7ddd4" stroke-width="1"/>
+  <text x="81" y="205" fill="#0a4f47" font-size="8" font-weight="700" class="mono" text-anchor="middle">STRAIN</text>
+  <text x="112" y="207" fill="#0b746a" font-size="13" font-weight="700" text-decoration="underline">axeA1, sadA-</text>
+  <text x="202" y="207" fill="#5a6a66" font-size="11">DBS0236922</text>
+  <text x="58" y="246" fill="#16302b" font-size="11.5">Visitor clicks stock link (normal click)</text>
+  <text x="58" y="268" fill="#5a6a66" font-size="10.5">Cmd / Ctrl / middle-click keeps native</text>
+  <text x="58" y="283" fill="#5a6a66" font-size="10.5">browser open-in-new-tab behavior.</text>
+
+  <rect x="44" y="324" width="312" height="54" rx="8" fill="#f1f6f4" stroke="#d7e5e0" stroke-width="1"/>
+  <text x="58" y="346" fill="#0a4f47" font-size="10.5" font-weight="700" class="mono">bubbles: true, composed: true</text>
+  <text x="58" y="364" fill="#5a6a66" font-size="10.5">Crosses Shadow DOM to React / Next.js / Astro.</text>
+
+  <!-- RIGHT TOP: dcr-filter-change -->
+  <line x1="356" y1="128" x2="432" y2="112" stroke="#2b6cb0" stroke-width="1.9" marker-end="url(#cef-arrow-blue)"/>
+  <rect x="440" y="50" width="534" height="122" rx="12" fill="#ffffff" stroke="#bee3f8" stroke-width="1.4"/>
+  <rect x="458" y="66" width="164" height="22" rx="4" fill="#2b6cb0"/>
+  <text x="540" y="81" fill="#ffffff" font-size="10" font-weight="700" class="mono" text-anchor="middle">dcr-filter-change</text>
+  <text x="634" y="81" fill="#5a6a66" font-size="11" font-weight="600">Notify-only event (non-cancelable)</text>
+  <text x="458" y="112" fill="#1e40af" font-size="11" font-weight="700" class="mono">event.detail: { query, entity, group, onlyInStock, view }</text>
+  <text x="458" y="135" fill="#16302b" font-size="11.5">Sync analytics, host sidebars, or custom application state whenever</text>
+  <text x="458" y="152" fill="#16302b" font-size="11.5">a visitor filters strains/plasmids, types a query, or switches views.</text>
+
+  <!-- RIGHT BOTTOM: dcr-item-select + SPA outcome -->
+  <line x1="356" y1="244" x2="432" y2="244" stroke="#0b746a" stroke-width="1.9" marker-end="url(#cef-arrow-teal)"/>
+  <rect x="440" y="190" width="534" height="206" rx="12" fill="#ffffff" stroke="#0b746a" stroke-width="1.4"/>
+  <rect x="458" y="206" width="150" height="22" rx="4" fill="#0b746a"/>
+  <text x="533" y="221" fill="#ffffff" font-size="10" font-weight="700" class="mono" text-anchor="middle">dcr-item-select</text>
+  <text x="620" y="221" fill="#0a4f47" font-size="11" font-weight="600">Cancelable stock click event</text>
+  <text x="458" y="250" fill="#0a4f47" font-size="11" font-weight="700" class="mono">detail: { id: &quot;DBS0236922&quot;, entity: &quot;STRAIN&quot;, href, inStock, query }</text>
+
+  <!-- Two outcome boxes inside dcr-item-select card -->
+  <rect x="458" y="270" width="242" height="106" rx="8" fill="#dcefea" stroke="#0b746a" stroke-width="1.1"/>
+  <text x="472" y="292" fill="#0a4f47" font-size="11" font-weight="700">event.preventDefault()</text>
+  <text x="472" y="312" fill="#16302b" font-size="11">Cancels full page reload;</text>
+  <text x="472" y="328" fill="#16302b" font-size="11">hands detail.href directly to</text>
+  <text x="472" y="346" fill="#0b746a" font-size="10.5" font-weight="700" class="mono">router.push(detail.href)</text>
+  <text x="472" y="362" fill="#5a6a66" font-size="10">(React, Next.js, detail drawer).</text>
+
+  <rect x="714" y="270" width="242" height="106" rx="8" fill="#f1f6f4" stroke="#b7ddd4" stroke-width="1.1"/>
+  <text x="728" y="292" fill="#16302b" font-size="11" font-weight="700">Not cancelled</text>
+  <text x="728" y="312" fill="#5a6a66" font-size="11">Runs element.navigateHandler</text>
+  <text x="728" y="328" fill="#5a6a66" font-size="11">when set, or falls back to</text>
+  <text x="728" y="346" fill="#0a4f47" font-size="10.5" font-weight="700" class="mono">window.location.assign</text>
+  <text x="728" y="362" fill="#5a6a66" font-size="10">/ window.open for _blank.</text>
+</svg>

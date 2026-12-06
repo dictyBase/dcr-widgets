@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1000 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ctr-title ctr-desc" id="ctr-root">
+  <title id="ctr-title">Micro-frontend custom tag registration with registerDcrSearchBox and registerDcrCatalogList</title>
+  <desc id="ctr-desc">Diagram showing two micro-frontend shells coexisting on one page: one using custom tag names lab-dcr-search and lab-dcr-catalog registered programmatically while avoiding CustomElementRegistry name collisions.</desc>
+  <defs>
+    <style>
+      #ctr-root { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #16302b; }
+      .mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; }
+    </style>
+    <marker id="ctr-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#0b746a"/>
+    </marker>
+  </defs>
+
+  <rect width="1000" height="360" fill="#f5f5f5"/>
+
+  <rect x="26" y="18" width="290" height="22" rx="4" fill="#16302b"/>
+  <text x="171" y="33" fill="#ffffff" font-size="10" font-weight="700" class="mono" text-anchor="middle">SCOPED TAGS · MICRO-FRONTENDS</text>
+
+  <!-- Left: CustomElementRegistry + DOM -->
+  <rect x="26" y="50" width="440" height="288" rx="12" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.3"/>
+  <text x="44" y="76" fill="#16302b" font-size="13.5" font-weight="700">Browser CustomElementRegistry</text>
+
+  <rect x="44" y="92" width="404" height="62" rx="8" fill="#f1f6f4" stroke="#d7e5e0" stroke-width="1"/>
+  <text x="58" y="114" fill="#5a6a66" font-size="10" font-weight="700" class="mono">OTHER APP VERSION (V1)</text>
+  <text x="58" y="136" fill="#16302b" font-size="12" font-weight="700" class="mono">&lt;dcr-search-box&gt;</text>
+
+  <rect x="44" y="168" width="404" height="96" rx="8" fill="#dcefea" stroke="#0b746a" stroke-width="1.4"/>
+  <text x="58" y="190" fill="#0a4f47" font-size="10" font-weight="700" class="mono">YOUR MICRO-FRONTEND (SCOPED)</text>
+  <text x="58" y="214" fill="#0a4f47" font-size="12.5" font-weight="700" class="mono">&lt;lab-dcr-search id=&quot;nav-search&quot;&gt;</text>
+  <text x="58" y="236" fill="#0a4f47" font-size="12.5" font-weight="700" class="mono">&lt;lab-dcr-catalog search-box=&quot;#nav-search&quot;&gt;</text>
+  <text x="58" y="254" fill="#0b746a" font-size="10.5">Idempotent registration — never throws NotSupportedError.</text>
+
+  <text x="44" y="302" fill="#5a6a66" font-size="11">Both widgets support search-box selectors, themes,</text>
+  <text x="44" y="318" fill="#5a6a66" font-size="11">events, and ::part(...) styling under the custom tag name.</text>
+
+  <!-- Arrow -->
+  <line x1="466" y1="214" x2="520" y2="214" stroke="#0b746a" stroke-width="2" marker-end="url(#ctr-arrow)"/>
+
+  <!-- Right: Rendered Custom Tags -->
+  <rect x="528" y="50" width="446" height="288" rx="12" fill="#ffffff" stroke="#0b746a" stroke-width="1.4"/>
+  <text x="546" y="76" fill="#0a4f47" font-size="13" font-weight="700">Rendered DOM under &lt;lab-dcr-*&gt; tags</text>
+
+  <!-- Search bar rendered -->
+  <text x="546" y="102" fill="#5a6a66" font-size="10" font-weight="700" class="mono">&lt;lab-dcr-search id=&quot;nav-search&quot;&gt;</text>
+  <rect x="546" y="110" width="410" height="40" rx="9" fill="#ffffff" stroke="#0b746a" stroke-width="1.4"/>
+  <text x="562" y="135" fill="#16302b" font-size="13.5">sadA</text>
+  <rect x="916" y="116" width="32" height="28" rx="6" fill="#0b746a"/>
+  <circle cx="931" cy="129" r="4.5" fill="none" stroke="#ffffff" stroke-width="1.7"/>
+  <line x1="934" y1="132" x2="938" y2="136" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round"/>
+
+  <!-- Catalog list rendered -->
+  <text x="546" y="176" fill="#5a6a66" font-size="10" font-weight="700" class="mono">&lt;lab-dcr-catalog search-box=&quot;#nav-search&quot;&gt;</text>
+  <rect x="546" y="186" width="410" height="106" rx="10" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.2"/>
+  <path d="M547 194 Q547 187 554 187 H947 Q955 187 955 194 V222 H547 Z" fill="#f1f6f4"/>
+  <line x1="547" y1="222" x2="955" y2="222" stroke="#d7e5e0" stroke-width="1"/>
+  <rect x="560" y="196" width="48" height="17" rx="4" fill="#dcefea" stroke="#b7ddd4" stroke-width="1"/>
+  <text x="584" y="208" fill="#0a4f47" font-size="8.5" font-weight="700" class="mono" text-anchor="middle">STRAIN</text>
+  <text x="618" y="209" fill="#0b746a" font-size="12.5" font-weight="700">axeA1, sadA-</text>
+  <text x="708" y="209" fill="#5a6a66" font-size="11">DBS0236922</text>
+  <circle cx="882" cy="205" r="4" fill="#10b981"/>
+  <text x="892" y="209" fill="#0f766e" font-size="11" font-weight="700">Available</text>
+  <text x="560" y="248" fill="#16302b" font-size="12">Cell-substrate adhesion mutant in Dictyostelium.</text>
+  <text x="560" y="274" fill="#5a6a66" font-size="10.5" font-style="italic">Matches Genotype “axeA1,sadA-[sadA-KO]”</text>
+
+  <text x="546" y="318" fill="#0b746a" font-size="11" font-weight="700" class="mono">CSS still matches: lab-dcr-search::part(input) { ... }</text>
+</svg>

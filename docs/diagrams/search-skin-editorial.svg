@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1000 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sse-title sse-desc" id="sse-root">
+  <title id="sse-title">Recipe 2: Warm editorial card skin with custom Georgia serif typography</title>
+  <desc id="sse-desc">Before and after comparison showing default sans-serif teal dcr-search-box versus editorial-card class with Georgia serif typography, warm #fffdf8 surface, #f5efe2 footer strip, #e2d5bd border, #2c241b ink, #9a3412 terracotta accent, and #ffedd5 active row.</desc>
+  <defs>
+    <style>
+      #sse-root { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #16302b; }
+      .mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; }
+      .serif { font-family: Georgia, 'Times New Roman', serif; }
+    </style>
+    <marker id="sse-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#9a3412"/>
+    </marker>
+  </defs>
+
+  <rect width="1000" height="470" fill="#f5f5f5"/>
+
+  <!-- LEFT: DEFAULT -->
+  <rect x="24" y="20" width="320" height="430" rx="12" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.2"/>
+  <rect x="42" y="38" width="84" height="20" rx="4" fill="#dcefea" stroke="#b7ddd4" stroke-width="1"/>
+  <text x="84" y="52" fill="#0a4f47" font-size="10" font-weight="700" class="mono" text-anchor="middle">DEFAULT</text>
+  <text x="42" y="78" fill="#16302b" font-size="13" font-weight="700">Default sans-serif + teal</text>
+
+  <!-- Default hero -->
+  <text x="184" y="108" fill="#0b746a" font-size="9" font-weight="700" text-anchor="middle" letter-spacing="0.06em">DICTY STOCK CENTER</text>
+  <text x="184" y="130" fill="#16302b" font-size="17" font-weight="800" text-anchor="middle">Explore the Catalog</text>
+
+  <!-- Default search bar -->
+  <rect x="42" y="144" width="284" height="42" rx="10" fill="#ffffff" stroke="#0b746a" stroke-width="1.4"/>
+  <text x="56" y="170" fill="#16302b" font-size="14">sadA</text>
+  <rect x="288" y="150" width="30" height="30" rx="7" fill="#0b746a"/>
+  <circle cx="301.5" cy="163.5" r="4.5" fill="none" stroke="#ffffff" stroke-width="1.7"/>
+  <line x1="305" y1="167" x2="309" y2="171" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round"/>
+
+  <!-- Default dropdown -->
+  <rect x="42" y="196" width="284" height="172" rx="10" fill="#ffffff" stroke="#d7e5e0" stroke-width="1.2"/>
+  <path d="M43 205 Q43 197 51 197 H317 Q325 197 325 205 V252 H43 Z" fill="#dcefea"/>
+  <rect x="43" y="197" width="3" height="55" fill="#0b746a"/>
+  <text x="58" y="220" fill="#0b746a" font-size="12.5" font-weight="700">axeA1, sadA-</text>
+  <text x="58" y="238" fill="#5a6a66" font-size="11">DBS0236922 · Genotype</text>
+
+  <line x1="43" y1="252" x2="325" y2="252" stroke="#d7e5e0" stroke-width="1.5"/>
+  <text x="58" y="278" fill="#0b746a" font-size="12.5" font-weight="700">pSadA-GFP</text>
+  <text x="58" y="296" fill="#5a6a66" font-size="11">DBP0000123 · Plasmid name</text>
+
+  <line x1="43" y1="318" x2="325" y2="318" stroke="#d7e5e0" stroke-width="1"/>
+  <path d="M43 319 H325 V359 Q325 367 317 367 H51 Q43 367 43 359 Z" fill="#f1f6f4"/>
+  <text x="58" y="347" fill="#0b746a" font-size="11.5" font-weight="700">See all search results →</text>
+
+  <text x="42" y="410" fill="#5a6a66" font-size="10.5" class="mono">Surface #ffffff · Accent #0b746a</text>
+
+  <!-- RIGHT: EDITORIAL CARD SKIN -->
+  <rect x="366" y="20" width="610" height="430" rx="12" fill="#ffffff" stroke="#e2d5bd" stroke-width="1.5"/>
+  <rect x="384" y="38" width="166" height="20" rx="4" fill="#9a3412"/>
+  <text x="467" y="52" fill="#ffffff" font-size="10" font-weight="700" class="mono" text-anchor="middle">.editorial-card SKIN</text>
+  <text x="562" y="52" fill="#2c241b" font-size="13" font-weight="700">Warm Georgia serif &amp; terracotta tokens</text>
+
+  <!-- Editorial Hero -->
+  <text x="556" y="96" fill="#9a3412" font-size="9.5" font-weight="700" text-anchor="middle" letter-spacing="0.08em" class="serif">DICTY STOCK CENTER</text>
+  <text x="556" y="122" fill="#2c241b" font-size="20" font-weight="700" text-anchor="middle" class="serif">Explore the Catalog</text>
+  <text x="556" y="140" fill="#6b5e4e" font-size="11" text-anchor="middle" class="serif">Curated Dictyostelium strains and plasmids</text>
+
+  <!-- Editorial Search Bar -->
+  <rect x="386" y="156" width="340" height="46" rx="11" fill="#fffdf8" stroke="#9a3412" stroke-width="1.5"/>
+  <text x="404" y="184" fill="#2c241b" font-size="15" class="serif">sadA</text>
+  <rect x="684" y="163" width="32" height="32" rx="7" fill="#9a3412"/>
+  <circle cx="698.5" cy="177.5" r="4.5" fill="none" stroke="#ffffff" stroke-width="1.7"/>
+  <line x1="702" y1="181" x2="706" y2="185" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round"/>
+
+  <!-- Editorial Dropdown -->
+  <rect x="386" y="212" width="340" height="194" rx="11" fill="#fffdf8" stroke="#e2d5bd" stroke-width="1.3"/>
+  <path d="M387 221 Q387 213 395 213 H717 Q725 213 725 221 V272 H387 Z" fill="#ffedd5"/>
+  <rect x="387" y="213" width="3.5" height="59" fill="#9a3412"/>
+  <rect x="402" y="226" width="48" height="17" rx="3" fill="#dcefea" stroke="#b7ddd4" stroke-width="1"/>
+  <text x="426" y="238" fill="#0a4f47" font-size="8.5" font-weight="700" class="mono" text-anchor="middle">STRAIN</text>
+  <text x="460" y="239" fill="#9a3412" font-size="13" font-weight="700" class="serif">axeA1, sadA-</text>
+  <text x="460" y="258" fill="#786b59" font-size="11" class="serif">DBS0236922 · Genotype</text>
+
+  <line x1="387" y1="272" x2="725" y2="272" stroke="#e2d5bd" stroke-width="1.5"/>
+  <rect x="402" y="288" width="54" height="17" rx="3" fill="#fef3c7" stroke="#fde68a" stroke-width="1"/>
+  <text x="429" y="300" fill="#8a5b16" font-size="8.5" font-weight="700" class="mono" text-anchor="middle">PLASMID</text>
+  <text x="466" y="301" fill="#9a3412" font-size="13" font-weight="700" class="serif">pSadA-GFP</text>
+  <text x="466" y="320" fill="#786b59" font-size="11" class="serif">DBP0000123 · Plasmid name</text>
+
+  <line x1="387" y1="346" x2="725" y2="346" stroke="#e2d5bd" stroke-width="1"/>
+  <path d="M387 347 H725 V397 Q725 405 717 405 H395 Q387 405 387 397 Z" fill="#f5efe2"/>
+  <text x="402" y="381" fill="#9a3412" font-size="12" font-weight="700" class="serif">See all search results for &quot;sadA&quot; →</text>
+
+  <!-- Token Callouts -->
+  <line x1="654" y1="115" x2="758" y2="115" stroke="#9a3412" stroke-width="1.4" marker-end="url(#sse-arrow)"/>
+  <rect x="764" y="82" width="196" height="68" rx="8" fill="#fffdf8" stroke="#e2d5bd" stroke-width="1.1"/>
+  <text x="776" y="102" fill="#9a3412" font-size="10.5" font-weight="700" class="mono">Typography + Hero</text>
+  <text x="776" y="119" fill="#2c241b" font-size="9.5" class="mono">--dcr-font-family: Georgia</text>
+  <text x="776" y="135" fill="#2c241b" font-size="9.5" class="mono">--dcr-hero-eyebrow: #9a3412</text>
+
+  <line x1="726" y1="178" x2="758" y2="196" stroke="#9a3412" stroke-width="1.4" marker-end="url(#sse-arrow)"/>
+  <rect x="764" y="166" width="196" height="72" rx="8" fill="#fffdf8" stroke="#e2d5bd" stroke-width="1.1"/>
+  <text x="776" y="186" fill="#9a3412" font-size="10.5" font-weight="700" class="mono">Warm Cream Surface</text>
+  <text x="776" y="203" fill="#2c241b" font-size="9.5" class="mono">--dcr-surface: #fffdf8</text>
+  <text x="776" y="218" fill="#2c241b" font-size="9.5" class="mono">--dcr-border: #e2d5bd</text>
+  <text x="776" y="232" fill="#2c241b" font-size="9.5" class="mono">--dcr-ink: #2c241b</text>
+
+  <line x1="726" y1="244" x2="758" y2="284" stroke="#9a3412" stroke-width="1.4" marker-end="url(#sse-arrow)"/>
+  <rect x="764" y="254" width="196" height="68" rx="8" fill="#ffedd5" stroke="#fdba74" stroke-width="1.1"/>
+  <text x="776" y="274" fill="#9a3412" font-size="10.5" font-weight="700" class="mono">Terracotta Accent</text>
+  <text x="776" y="291" fill="#7c2d12" font-size="9.5" class="mono">--dcr-accent: #9a3412</text>
+  <text x="776" y="306" fill="#7c2d12" font-size="9.5" class="mono">--dcr-active-bg: #ffedd5</text>
+
+  <line x1="726" y1="376" x2="758" y2="376" stroke="#9a3412" stroke-width="1.4" marker-end="url(#sse-arrow)"/>
+  <rect x="764" y="338" width="196" height="64" rx="8" fill="#f5efe2" stroke="#e2d5bd" stroke-width="1.1"/>
+  <text x="776" y="358" fill="#7c2d12" font-size="10.5" font-weight="700" class="mono">Warm Strip Footer</text>
+  <text x="776" y="375" fill="#2c241b" font-size="9.5" class="mono">--dcr-strip: #f5efe2</text>
+  <text x="776" y="390" fill="#6b5e4e" font-size="9.5" class="mono">--dcr-muted: #786b59</text>
+</svg>

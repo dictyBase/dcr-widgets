@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1000 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cuoc-title cuoc-desc" id="cuoc-root">
+  <title id="cuoc-title">Catalog list Option C: custom strain-url-template with automatic plasmid fallback</title>
+  <desc id="cuoc-desc">Diagram showing dcr-catalog-list routing clicked strain cards through strain-url-template to https://mylab.edu/stocks?strain=DBS0236922 while plasmid cards automatically fall back to stockcenter-url at https://mirror.dictybase.org/stock/plasmids/DBP0000123.</desc>
+  <defs>
+    <style>
+      #cuoc-root { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #16302b; }
+      .mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; }
+    </style>
+    <marker id="cuoc-arrow-blue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#2b6cb0"/>
+    </marker>
+    <marker id="cuoc-arrow-amber" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#b45309"/>
+    </marker>
+  </defs>
+
+  <rect width="1000" height="400" fill="#f5f5f5"/>
+
+  <rect x="28" y="20" width="320" height="22" rx="4" fill="#2b6cb0"/>
+  <text x="188" y="35" fill="#ffffff" font-size="10" font-weight="700" class="mono" text-anchor="middle">OPTION C + AUTOMATIC FALLBACK</text>
+
+  <!-- Config summary bar -->
+  <rect x="28" y="52" width="944" height="58" rx="10" fill="#ebf8ff" stroke="#bee3f8" stroke-width="1.2"/>
+  <text x="44" y="75" fill="#1e40af" font-size="11.5" font-weight="700" class="mono">strain-url-template=&quot;https://mylab.edu/stocks?strain={id}&quot;</text>
+  <text x="44" y="96" fill="#8a5b16" font-size="11.5" font-weight="700" class="mono">stockcenter-url=&quot;https://mirror.dictybase.org/stock&quot;  (plasmid-url-template omitted)</text>
+
+  <!-- Left Catalog Cards -->
+  <!-- Strain Card -->
+  <rect x="28" y="132" width="388" height="106" rx="10" fill="#ffffff" stroke="#bee3f8" stroke-width="1.4"/>
+  <path d="M29 140 Q29 133 36 133 H407 Q415 133 415 140 V168 H29 Z" fill="#f1f6f4"/>
+  <line x1="29" y1="168" x2="415" y2="168" stroke="#d7e5e0" stroke-width="1"/>
+  <rect x="42" y="142" width="48" height="17" rx="4" fill="#dcefea" stroke="#b7ddd4" stroke-width="1"/>
+  <text x="66" y="154" fill="#0a4f47" font-size="8.5" font-weight="700" class="mono" text-anchor="middle">STRAIN</text>
+  <text x="100" y="155" fill="#2b6cb0" font-size="13" font-weight="700" text-decoration="underline">axeA1, sadA-</text>
+  <text x="188" y="155" fill="#5a6a66" font-size="11">DBS0236922</text>
+  <circle cx="338" cy="151" r="4" fill="#10b981"/>
+  <text x="348" y="155" fill="#0f766e" font-size="11" font-weight="700">Available</text>
+  <text x="42" y="194" fill="#16302b" font-size="12">Cell-substrate adhesion mutant in D. discoideum;</text>
+  <text x="42" y="212" fill="#5a6a66" font-size="11">Clicking title resolves strain-url-template.</text>
+
+  <!-- Plasmid Card -->
+  <rect x="28" y="258" width="388" height="106" rx="10" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
+  <path d="M29 266 Q29 259 36 259 H407 Q415 259 415 266 V294 H29 Z" fill="#f1f6f4"/>
+  <line x1="29" y1="294" x2="415" y2="294" stroke="#d7e5e0" stroke-width="1"/>
+  <rect x="42" y="268" width="54" height="17" rx="4" fill="#fef3c7" stroke="#fde68a" stroke-width="1"/>
+  <text x="69" y="280" fill="#8a5b16" font-size="8.5" font-weight="700" class="mono" text-anchor="middle">PLASMID</text>
+  <text x="106" y="281" fill="#0b746a" font-size="13" font-weight="700" text-decoration="underline">pSadA-GFP</text>
+  <text x="188" y="281" fill="#5a6a66" font-size="11">DBP0000123</text>
+  <circle cx="322" cy="277" r="4" fill="#94a3b8"/>
+  <text x="332" y="281" fill="#64748b" font-size="11" font-weight="700">Out of stock</text>
+  <text x="42" y="320" fill="#16302b" font-size="12">C-terminal GFP fusion rescue vector (G418).</text>
+  <text x="42" y="338" fill="#8a5b16" font-size="11">No plasmid template set → falls back to Option A.</text>
+
+  <!-- Arrows -->
+  <line x1="416" y1="185" x2="500" y2="185" stroke="#2b6cb0" stroke-width="2" marker-end="url(#cuoc-arrow-blue)"/>
+  <line x1="416" y1="311" x2="500" y2="311" stroke="#b45309" stroke-width="2" marker-end="url(#cuoc-arrow-amber)"/>
+
+  <!-- Right Destination 1: Strain Override -->
+  <rect x="508" y="132" width="464" height="106" rx="10" fill="#ffffff" stroke="#bee3f8" stroke-width="1.4"/>
+  <rect x="524" y="148" width="128" height="20" rx="4" fill="#ebf8ff" stroke="#bee3f8" stroke-width="1"/>
+  <text x="588" y="162" fill="#2b6cb0" font-size="9.5" font-weight="700" class="mono" text-anchor="middle">STRAIN OVERRIDE</text>
+  <text x="524" y="192" fill="#1e40af" font-size="13" font-weight="700" class="mono">https://mylab.edu/stocks?strain=DBS0236922</text>
+  <text x="524" y="216" fill="#5a6a66" font-size="11.5">Replaces {id} with URL-encoded stock identifier.</text>
+
+  <!-- Right Destination 2: Plasmid Fallback -->
+  <rect x="508" y="258" width="464" height="106" rx="10" fill="#fffbeb" stroke="#fde68a" stroke-width="1.4"/>
+  <rect x="524" y="274" width="154" height="20" rx="4" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="601" y="288" fill="#8a5b16" font-size="9.5" font-weight="700" class="mono" text-anchor="middle">AUTOMATIC FALLBACK</text>
+  <text x="524" y="318" fill="#8a5b16" font-size="12.5" font-weight="700" class="mono">https://mirror.dictybase.org/stock/plasmids/DBP0000123</text>
+  <text x="524" y="342" fill="#786b59" font-size="11.5">Uses stockcenter-url whenever plasmid-url-template is omitted.</text>
+</svg>
