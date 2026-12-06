@@ -6,10 +6,19 @@ export default defineConfig({
   build: {
     outDir: "dist",
     emptyOutDir: false,
+    minify: "oxc",
+    sourcemap: true,
     lib: {
       entry: "src/widgets/search-box/index.ts",
       formats: ["es"],
-      fileName: () => "dcr-search-box.js",
+      fileName: () => "dcr-search-box.min.js",
+    },
+    rolldownOptions: {
+      output: {
+        comments: {
+          legal: true,
+        },
+      },
     },
   },
 })

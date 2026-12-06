@@ -12,10 +12,19 @@ export default defineConfig({
   build: {
     outDir: "dist",
     emptyOutDir: true,
+    minify: "oxc",
+    sourcemap: true,
     lib: {
       entry: "src/index.ts",
       formats: ["es"],
-      fileName: () => "dcr-widgets.js",
+      fileName: () => "dcr-widgets.min.js",
+    },
+    rolldownOptions: {
+      output: {
+        comments: {
+          legal: true,
+        },
+      },
     },
   },
 })
