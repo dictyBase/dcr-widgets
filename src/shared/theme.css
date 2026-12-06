@@ -62,6 +62,11 @@
   --_hero-title: var(--dcr-hero-title, #16302b);
   --_hero-subtitle: var(--dcr-hero-subtitle, #5a6a66);
 
+  --_available-fg: var(--dcr-available-fg, #0f766e);
+  --_available-dot: var(--dcr-available-dot, #10b981);
+  --_unavailable-fg: var(--dcr-unavailable-fg, #64748b);
+  --_unavailable-dot: var(--dcr-unavailable-dot, #94a3b8);
+
   /* Explicit border fallbacks for Shadow DOM where @property rules are ignored */
   --tw-border-style: solid;
 }
@@ -99,6 +104,11 @@
   --_hero-eyebrow: var(--dcr-hero-eyebrow, #718096);
   --_hero-title: var(--dcr-hero-title, #1a202c);
   --_hero-subtitle: var(--dcr-hero-subtitle, #718096);
+
+  --_available-fg: var(--dcr-available-fg, #276749);
+  --_available-dot: var(--dcr-available-dot, #38a169);
+  --_unavailable-fg: var(--dcr-unavailable-fg, #718096);
+  --_unavailable-dot: var(--dcr-unavailable-dot, #a0aec0);
 }
 
 :host([theme="dark"]) {
@@ -130,4 +140,9 @@
   --_hero-eyebrow: var(--dcr-hero-eyebrow, #5eead4);
   --_hero-title: var(--dcr-hero-title, #eef6f4);
   --_hero-subtitle: var(--dcr-hero-subtitle, #9cb5af);
+
+  --_available-fg: var(--dcr-available-fg, #6ee7b7);
+  --_available-dot: var(--dcr-available-dot, #34d399);
+  --_unavailable-fg: var(--dcr-unavailable-fg, #9cb5af);
+  --_unavailable-dot: var(--dcr-unavailable-dot, #6b857e);
 }
