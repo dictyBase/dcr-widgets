@@ -91,10 +91,11 @@ jobs:
             exit 1
           fi
 
-      - name: Publish the version directory
+      - name: Publish the version directory and the latest pointer
         run: |
-          mkdir -p "cdn/$VERSION"
+          mkdir -p "cdn/$VERSION" cdn/latest
           cp staging/*.js "cdn/$VERSION/"
+          cp staging/*.js cdn/latest/
           cd cdn
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -105,10 +106,12 @@ jobs:
       - name: Refresh the jsDelivr cache
         run: |
           for b in $BUNDLES; do
-            curl -fsS -o /dev/null \
-              "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@${DIST_BRANCH}/${VERSION}/${b}.min.js" || true
-            curl -fsS -o /dev/null \
-              "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@${DIST_BRANCH}/${VERSION}/${b}.js" || true
+            for dir in "$VERSION" latest; do
+              curl -fsS -o /dev/null \
+                "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@${DIST_BRANCH}/${dir}/${b}.min.js" || true
+              curl -fsS -o /dev/null \
+                "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@${DIST_BRANCH}/${dir}/${b}.js" || true
+            done
           done
 
       - name: Verify the published files
