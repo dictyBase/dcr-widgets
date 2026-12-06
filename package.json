@@ -1,6 +1,6 @@
 {
   "name": "dcr-widgets",
-  "version": "0.1.0",
+  "version": "0.0.0-development",
   "private": true,
   "description": "Embeddable Dicty Community Resource (DCR) Web Components built with Lit 3 and Tailwind CSS v4",
   "license": "BSD-2-Clause",
