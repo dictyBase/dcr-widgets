@@ -5,6 +5,11 @@ import {
 } from "fp-ts/Either"
 import { flow, pipe } from "fp-ts/function"
 import {
+  bindTo as IdbindTo,
+  let as Idlet,
+  map as Idmap,
+} from "fp-ts/Identity"
+import {
   bind as Obind,
   bindTo as ObindTo,
   filter as Ofilter,
@@ -13,12 +18,15 @@ import {
   type Option,
 } from "fp-ts/Option"
 import {
+  apS as RAapS,
   concat as RAconcat,
   filter as RAfilter,
   filterMap as RAfilterMap,
   isNonEmpty as RAisNonEmpty,
+  map as RAmap,
   mapWithIndex as RAmapWithIndex,
   match as RAmatch,
+  of as RAof,
   takeLeft as RAtakeLeft,
 } from "fp-ts/ReadonlyArray"
 import {
@@ -179,29 +187,43 @@ const fetchStockSuggestions = ({
     TEflatMapEither(decodeSuggestionsFromData),
   )
 
-const toEntityNavItem = (
-  urlConfig: DcrUrlConfig,
-  showFirstDivider: boolean,
-): ((index: number, suggestion: StockSuggestion) => EntityNavItem) => {
-  const mapItem = (
-    index: number,
-    suggestion: StockSuggestion,
-  ): EntityNavItem => {
-    const item: EntityNavItem = {
-      kind: "entity",
-      entity: suggestion.entity,
-      id: suggestion.id,
-      descriptor: suggestion.displayText,
-      subtitle: joinMiddleDot([
-        suggestion.id,
-        formatFieldLabel(suggestion.field),
-      ]),
-      href: resolveEntityHref(urlConfig, suggestion.entity, suggestion.id),
-      showTopDivider: showFirstDivider && index === 0,
-    }
-    return item
+type IndexedSuggestion = Readonly<{
+  index: number
+  suggestion: StockSuggestion
+}>
+
+type EntityNavItemInput = IndexedSuggestion &
+  Readonly<{
+    urlConfig: DcrUrlConfig
+    showFirstDivider: boolean
+  }>
+
+const toIndexedSuggestion = (
+  index: number,
+  suggestion: StockSuggestion,
+): IndexedSuggestion => {
+  return { index, suggestion }
+}
+
+const toEntityNavItem = ({
+  index,
+  suggestion,
+  urlConfig,
+  showFirstDivider,
+}: EntityNavItemInput): EntityNavItem => {
+  const item: EntityNavItem = {
+    kind: "entity",
+    entity: suggestion.entity,
+    id: suggestion.id,
+    descriptor: suggestion.displayText,
+    subtitle: joinMiddleDot([
+      suggestion.id,
+      formatFieldLabel(suggestion.field),
+    ]),
+    href: resolveEntityHref(urlConfig, suggestion.entity, suggestion.id),
+    showTopDivider: showFirstDivider && index === 0,
   }
-  return mapItem
+  return item
 }
 
 type BuildNavItemsParams = Readonly<{
@@ -217,35 +239,61 @@ const isStrainSuggestion = (item: StockSuggestion): boolean =>
 const isPlasmidSuggestion = (item: StockSuggestion): boolean =>
   item.entity === "PLASMID"
 
-/**
- * Builds the ordered selectable navigation options (`STRAIN` group, optional divider
- * before `PLASMID` group, and `"See all search results"` footer) for the dropdown.
- */
-const buildNavItems = ({
-  suggestions,
-  searchTerm,
-  urlConfig,
-  displayLimit = DISPLAY_LIMIT,
-}: BuildNavItemsParams): ReadonlyArray<NavItem> => {
-  const strainNavItems: ReadonlyArray<NavItem> = pipe(
-    suggestions,
+type NavBuildSeed = Readonly<{ params: BuildNavItemsParams }>
+type NavBuildWithLimit = NavBuildSeed & Readonly<{ displayLimit: number }>
+type NavBuildWithStrains = NavBuildWithLimit &
+  Readonly<{ strainNavItems: ReadonlyArray<NavItem> }>
+type NavBuildWithPlasmids = NavBuildWithStrains &
+  Readonly<{ plasmidNavItems: ReadonlyArray<NavItem> }>
+type NavBuildReady = NavBuildWithPlasmids &
+  Readonly<{ catalogFooter: CatalogFooterNavItem }>
+
+const buildStrainNavItems = ({
+  params,
+  displayLimit,
+}: NavBuildWithLimit): ReadonlyArray<NavItem> =>
+  pipe(
+    params.suggestions,
     RAfilter(isStrainSuggestion),
     RAtakeLeft(displayLimit),
-    RAmapWithIndex(toEntityNavItem(urlConfig, false)),
+    RAmapWithIndex(toIndexedSuggestion),
+    RAapS("urlConfig", RAof(params.urlConfig)),
+    RAapS("showFirstDivider", RAof(false)),
+    RAmap(toEntityNavItem),
   )
-  const plasmidNavItems: ReadonlyArray<NavItem> = pipe(
-    suggestions,
+
+const buildPlasmidNavItems = ({
+  params,
+  displayLimit,
+  strainNavItems,
+}: NavBuildWithStrains): ReadonlyArray<NavItem> =>
+  pipe(
+    params.suggestions,
     RAfilter(isPlasmidSuggestion),
     RAtakeLeft(displayLimit),
-    RAmapWithIndex(toEntityNavItem(urlConfig, RAisNonEmpty(strainNavItems))),
+    RAmapWithIndex(toIndexedSuggestion),
+    RAapS("urlConfig", RAof(params.urlConfig)),
+    RAapS("showFirstDivider", RAof(RAisNonEmpty(strainNavItems))),
+    RAmap(toEntityNavItem),
   )
-  const catalogFooter: CatalogFooterNavItem = {
-    kind: "catalogFooter",
-    label: `See all search results for "${searchTerm}" →`,
-    href: resolveCatalogHref(urlConfig, searchTerm),
-  }
 
-  return pipe(
+const buildCatalogFooter = ({
+  params,
+}: NavBuildWithPlasmids): CatalogFooterNavItem => {
+  const footer: CatalogFooterNavItem = {
+    kind: "catalogFooter",
+    label: `See all search results for "${params.searchTerm}" →`,
+    href: resolveCatalogHref(params.urlConfig, params.searchTerm),
+  }
+  return footer
+}
+
+const combineNavItems = ({
+  strainNavItems,
+  plasmidNavItems,
+  catalogFooter,
+}: NavBuildReady): ReadonlyArray<NavItem> =>
+  pipe(
     strainNavItems,
     RAconcat(plasmidNavItems),
     RAmatch<ReadonlyArray<NavItem>, NavItem>(
@@ -254,7 +302,23 @@ const buildNavItems = ({
         pipe(nonEmptyItems, RAconcat<NavItem>([catalogFooter])),
     ),
   )
-}
+
+/**
+ * Builds the ordered selectable navigation options (`STRAIN` group, optional divider
+ * before `PLASMID` group, and `"See all search results"` footer) for the dropdown.
+ */
+const buildNavItems: (params: BuildNavItemsParams) => ReadonlyArray<NavItem> =
+  flow(
+    IdbindTo("params"),
+    Idlet(
+      "displayLimit",
+      ({ params }: NavBuildSeed) => params.displayLimit ?? DISPLAY_LIMIT,
+    ),
+    Idlet("strainNavItems", buildStrainNavItems),
+    Idlet("plasmidNavItems", buildPlasmidNavItems),
+    Idlet("catalogFooter", buildCatalogFooter),
+    Idmap(combineNavItems),
+  )
 
 export {
   LIST_STOCK_SUGGESTIONS_QUERY,

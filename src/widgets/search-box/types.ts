@@ -1,9 +1,6 @@
-import { pipe } from "fp-ts/function"
-import { getOrElse as OgetOrElse, type Option } from "fp-ts/Option"
-import { findFirstMap as RAfindFirstMap } from "fp-ts/ReadonlyArray"
+import type { Option } from "fp-ts/Option"
 
 import type { StockEntityKind } from "../../shared/decode"
-import { type Case, matchRefinement } from "../../shared/fp"
 import type { DcrTarget, NavigateHandler } from "../../shared/lit"
 
 const DCR_SEARCH_BOX_TAG = "dcr-search-box"
@@ -99,64 +96,6 @@ const isSubmitAction = (
 const isNoneAction = (action: NavigateAction): action is NoneNavigateAction =>
   action.kind === "none"
 
-type NavItemHandlers<R> = {
-  readonly [K in NavItem["kind"]]: (item: Extract<NavItem, { kind: K }>) => R
-}
-
-/**
- * Compile-time exhaustive, cast-free fold over `NavItem`.
- */
-const foldNavItem = <R>(
-  handlers: NavItemHandlers<R>,
-): ((item: NavItem) => R) => {
-  const casesByKind: Readonly<Record<NavItem["kind"], Case<NavItem, R>>> = {
-    entity: matchRefinement(isEntityNavItem, handlers.entity),
-    catalogFooter: matchRefinement(
-      isCatalogFooterNavItem,
-      handlers.catalogFooter,
-    ),
-  }
-  const cases = Object.values(casesByKind)
-  const fold = (item: NavItem): R =>
-    pipe(
-      cases,
-      RAfindFirstMap((arm) => arm(item)),
-      OgetOrElse(() =>
-        handlers.catalogFooter({ kind: "catalogFooter", label: "", href: "" }),
-      ),
-    )
-  return fold
-}
-
-type NavigateActionHandlers<R> = {
-  readonly [K in NavigateAction["kind"]]: (
-    action: Extract<NavigateAction, { kind: K }>,
-  ) => R
-}
-
-/**
- * Compile-time exhaustive, cast-free fold over `NavigateAction`.
- */
-const foldNavigateAction = <R>(
-  handlers: NavigateActionHandlers<R>,
-): ((action: NavigateAction) => R) => {
-  const casesByKind: Readonly<
-    Record<NavigateAction["kind"], Case<NavigateAction, R>>
-  > = {
-    select: matchRefinement(isSelectAction, handlers.select),
-    submit: matchRefinement(isSubmitAction, handlers.submit),
-    none: matchRefinement(isNoneAction, handlers.none),
-  }
-  const cases = Object.values(casesByKind)
-  const fold = (action: NavigateAction): R =>
-    pipe(
-      cases,
-      RAfindFirstMap((arm) => arm(action)),
-      OgetOrElse(() => handlers.none({ kind: "none" })),
-    )
-  return fold
-}
-
 export {
   DCR_SEARCH_BOX_TAG,
   DEFAULT_DEBOUNCE_MS,
@@ -166,8 +105,6 @@ export {
   DEFAULT_STOCKCENTER_URL,
   DISPLAY_LIMIT,
   QUERY_LIMIT,
-  foldNavItem,
-  foldNavigateAction,
   isCatalogFooterNavItem,
   isEntityNavItem,
   isNoneAction,

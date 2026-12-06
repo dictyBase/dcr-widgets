@@ -1,6 +1,6 @@
 import type { Endomorphism } from "fp-ts/Endomorphism"
 import { pipe } from "fp-ts/function"
-import type { IO } from "fp-ts/IO"
+import { flatMap as IOflatMap, type IO } from "fp-ts/IO"
 import { fromNullable as OfromNullable } from "fp-ts/Option"
 import { trim as Strim } from "fp-ts/string"
 import {
@@ -13,6 +13,8 @@ import {
 import { AbortableTaskController } from "../../shared/controllers/abortable-task"
 import { ExternalListenerController } from "../../shared/controllers/external-listeners"
 import {
+  match,
+  matchRefinement,
   minStringLength,
   noopIO,
   optionToIO,
@@ -24,6 +26,7 @@ import {
   defaultNavigateHandler,
   dispatchCancelableEvent,
   handleAnchorNavigationIO,
+  preventDefaultIO,
   registerElement,
   type DcrTarget,
   type NavigateHandler,
@@ -50,7 +53,8 @@ import {
   DEFAULT_MIN_CHARS,
   DEFAULT_PLACEHOLDER,
   DEFAULT_STOCKCENTER_URL,
-  foldNavigateAction,
+  isSelectAction,
+  isSubmitAction,
   QUERY_LIMIT,
   type DcrSelectDetail,
   type DcrSize,
@@ -59,6 +63,8 @@ import {
   type NavigateAction,
   type NavItem,
   type SearchBoxState,
+  type SelectNavigateAction,
+  type SubmitNavigateAction,
 } from "./types"
 import { renderSearchBoxView, type ViewCallbacks } from "./view"
 
@@ -221,19 +227,36 @@ class DcrSearchBoxElement extends LitElement {
     return handleHover
   }
 
+  private readonly closeDropdownIO: IO<void> = () => {
+    this.updateState(applyCloseDropdown)
+  }
+
+  private navigateIO(href: string): IO<void> {
+    const navigate: IO<void> = () => {
+      this.navigateHandler(href, this.target)
+    }
+    return navigate
+  }
+
+  private scheduleSearchIO(trimmedQuery: string): IO<void> {
+    const schedule: IO<void> = () => {
+      this.#searchTask.schedule(
+        this.debounceMs,
+        () => {
+          this.executeSearch(trimmedQuery)
+        },
+        true,
+      )
+    }
+    return schedule
+  }
+
   private scheduleSearch(rawQuery: string): void {
     this.#searchTask.cancel()
     const trimmedQuery = Strim(rawQuery)
     pipe(
-      () => {
-        this.#searchTask.schedule(
-          this.debounceMs,
-          () => {
-            this.executeSearch(trimmedQuery)
-          },
-          true,
-        )
-      },
+      trimmedQuery,
+      this.scheduleSearchIO.bind(this),
       whenIO(pipe(trimmedQuery, minStringLength(this.minChars))),
       runIO,
     )
@@ -271,13 +294,7 @@ class DcrSearchBoxElement extends LitElement {
   private readonly handleDocumentPointerDown = (event: PointerEvent): void => {
     const clickedOutsideOpenDropdown =
       this.searchState.isOpen && !event.composedPath().includes(this)
-    pipe(
-      () => {
-        this.updateState(applyCloseDropdown)
-      },
-      whenIO(clickedOutsideOpenDropdown),
-      runIO,
-    )
+    pipe(this.closeDropdownIO, whenIO(clickedOutsideOpenDropdown), runIO)
   }
 
   private handleInput(event: Event): void {
@@ -298,49 +315,38 @@ class DcrSearchBoxElement extends LitElement {
     )
   }
 
-  private dispatchSelectAndNavigateIO(item: NavItem): IO<void> {
-    const detail: DcrSelectDetail = {
-      item,
-      href: item.href,
-      query: this.searchState.searchTerm,
-    }
-    const navigate: IO<void> = () => {
-      const allowed = runIO(dispatchCancelableEvent(this, "dcr-select", detail))
-      pipe(
-        () => {
-          this.navigateHandler(item.href, this.target)
-        },
-        whenIO(allowed),
-        runIO,
-      )
-    }
-    return navigate
-  }
+  private readonly dispatchSelectIO = ({
+    item,
+  }: SelectNavigateAction): IO<void> =>
+    pipe(
+      dispatchCancelableEvent<DcrSelectDetail>(this, "dcr-select", {
+        item,
+        href: item.href,
+        query: this.searchState.searchTerm,
+      }),
+      IOflatMap((allowed) => pipe(this.navigateIO(item.href), whenIO(allowed))),
+    )
 
-  private dispatchSubmitAndNavigateIO(query: string): IO<void> {
+  private readonly dispatchSubmitIO = ({
+    query,
+  }: SubmitNavigateAction): IO<void> => {
     const href = resolveCatalogHref(this.getUrlConfig(), query)
-    const detail: DcrSubmitDetail = { query, href }
-    const navigate: IO<void> = () => {
-      const allowed = runIO(dispatchCancelableEvent(this, "dcr-submit", detail))
-      pipe(
-        () => {
-          this.navigateHandler(href, this.target)
-        },
-        whenIO(allowed),
-        runIO,
-      )
-    }
-    return navigate
+    return pipe(
+      dispatchCancelableEvent<DcrSubmitDetail>(this, "dcr-submit", {
+        query,
+        href,
+      }),
+      IOflatMap((allowed) => pipe(this.navigateIO(href), whenIO(allowed))),
+    )
   }
 
   private runNavigateAction(action: NavigateAction): void {
     pipe(
       action,
-      foldNavigateAction({
-        select: ({ item }) => this.dispatchSelectAndNavigateIO(item),
-        submit: ({ query }) => this.dispatchSubmitAndNavigateIO(query),
-        none: () => noopIO,
-      }),
+      match<NavigateAction, IO<void>>(noopIO, [
+        matchRefinement(isSelectAction, this.dispatchSelectIO),
+        matchRefinement(isSubmitAction, this.dispatchSubmitIO),
+      ]),
       runIO,
     )
   }
@@ -354,33 +360,28 @@ class DcrSearchBoxElement extends LitElement {
       keyCode: event.keyCode,
       minChars: this.minChars,
     })
-    pipe(
-      () => {
-        event.preventDefault()
-      },
-      whenIO(outcome.preventDefault),
-      runIO,
-    )
+    pipe(event, preventDefaultIO, whenIO(outcome.preventDefault), runIO)
     this.searchState = outcome.state
     this.runNavigateAction(outcome.action)
   }
 
   private handleItemClick(item: NavItem, event: MouseEvent): void {
     this.updateState(applyCloseDropdown)
-    const detail: DcrSelectDetail = {
-      item,
-      href: item.href,
-      query: this.searchState.searchTerm,
-    }
-    const allowed = runIO(dispatchCancelableEvent(this, "dcr-select", detail))
     pipe(
-      handleAnchorNavigationIO({
-        allowed,
-        event,
+      dispatchCancelableEvent<DcrSelectDetail>(this, "dcr-select", {
+        item,
         href: item.href,
-        target: this.target,
-        navigateHandler: this.navigateHandler,
+        query: this.searchState.searchTerm,
       }),
+      IOflatMap((allowed) =>
+        handleAnchorNavigationIO({
+          allowed,
+          event,
+          href: item.href,
+          target: this.target,
+          navigateHandler: this.navigateHandler,
+        }),
+      ),
       runIO,
     )
   }
@@ -388,11 +389,12 @@ class DcrSearchBoxElement extends LitElement {
   private handleSubmit(event: Event): void {
     event.preventDefault()
     const query = Strim(this.searchState.inputValue)
+    const submitQueryIO: IO<void> = pipe(
+      this.closeDropdownIO,
+      IOflatMap(() => this.dispatchSubmitIO({ kind: "submit", query })),
+    )
     pipe(
-      () => {
-        this.updateState(applyCloseDropdown)
-        runIO(this.dispatchSubmitAndNavigateIO(query))
-      },
+      submitQueryIO,
       whenIO(pipe(query, minStringLength(this.minChars))),
       runIO,
     )
