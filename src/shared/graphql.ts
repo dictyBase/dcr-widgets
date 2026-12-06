@@ -6,16 +6,14 @@ import {
   left as Eleft,
   type Either,
 } from "fp-ts/Either"
-import { flow, pipe } from "fp-ts/function"
+import { constant, flow, pipe } from "fp-ts/function"
 import {
   filter as Ofilter,
   flatMap as OflatMap,
   fromNullable as OfromNullable,
-  getOrElse as OgetOrElse,
   match as Omatch,
   type Option,
 } from "fp-ts/Option"
-import { findFirstMap as RAfindFirstMap } from "fp-ts/ReadonlyArray"
 import {
   flatMap as TEflatMap,
   flatMapEither as TEflatMapEither,
@@ -29,7 +27,7 @@ import {
   readString,
   type UnknownRecord,
 } from "./decode"
-import { type Case, matchRefinement } from "./fp"
+import { match, matchRefinement } from "./fp"
 
 type NetworkError = Readonly<{
   type: "NetworkError"
@@ -180,40 +178,15 @@ const isGraphqlResponseError = (
 const isDecodeError = (error: GraphqlError): error is DecodeError =>
   error.type === "DecodeError"
 
-type GraphqlErrorHandlers<R> = {
-  readonly [K in GraphqlError["type"]]: (
-    error: Extract<GraphqlError, { type: K }>,
-  ) => R
-}
-
-/**
- * Compile-time exhaustive, cast-free fold over `GraphqlError`.
- */
-const foldGraphqlError = <R>(
-  handlers: GraphqlErrorHandlers<R>,
-): ((error: GraphqlError) => R) => {
-  const casesByType: Readonly<
-    Record<GraphqlError["type"], Case<GraphqlError, R>>
-  > = {
-    NetworkError: matchRefinement(isNetworkError, handlers.NetworkError),
-    HttpError: matchRefinement(isHttpError, handlers.HttpError),
-    JsonError: matchRefinement(isJsonError, handlers.JsonError),
-    GraphqlError: matchRefinement(isGraphqlResponseError, handlers.GraphqlError),
-    DecodeError: matchRefinement(isDecodeError, handlers.DecodeError),
-  }
-  const cases = Object.values(casesByType)
-  const fold = (error: GraphqlError): R =>
+const formatNetworkError = (
+  networkFallback: string,
+): ((error: NetworkError) => string) => {
+  const format = (error: NetworkError): string =>
     pipe(
-      cases,
-      RAfindFirstMap((arm) => arm(error)),
-      OgetOrElse(() =>
-        handlers.DecodeError({
-          type: "DecodeError",
-          message: "Unexpected GraphQL error.",
-        }),
-      ),
+      error.aborted,
+      Bmatch(constant(networkFallback), constant("Request aborted.")),
     )
-  return fold
+  return format
 }
 
 /**
@@ -222,25 +195,20 @@ const foldGraphqlError = <R>(
 const formatGraphqlError = (
   networkFallback: string,
 ): ((error: GraphqlError) => string) =>
-  foldGraphqlError({
-    NetworkError: (error) =>
-      pipe(
-        error.aborted,
-        Bmatch(
-          () => networkFallback,
-          () => "Request aborted.",
-        ),
-      ),
-    HttpError: (error) => `GraphQL HTTP ${error.status}`,
-    JsonError: () => "Invalid JSON returned by GraphQL server.",
-    GraphqlError: (error) => error.message,
-    DecodeError: (error) => error.message,
-  })
+  match<GraphqlError, string>(networkFallback, [
+    matchRefinement(isNetworkError, formatNetworkError(networkFallback)),
+    matchRefinement(isHttpError, ({ status }) => `GraphQL HTTP ${status}`),
+    matchRefinement(
+      isJsonError,
+      constant("Invalid JSON returned by GraphQL server."),
+    ),
+    matchRefinement(isGraphqlResponseError, ({ message }) => message),
+    matchRefinement(isDecodeError, ({ message }) => message),
+  ])
 
 export {
   decodeGraphqlDataRoot,
   decodeGraphqlErrorMessage,
-  foldGraphqlError,
   formatGraphqlError,
   makeDecodeError,
   postGraphql,
@@ -248,7 +216,6 @@ export {
 export type {
   DecodeError,
   GraphqlError,
-  GraphqlErrorHandlers,
   GraphqlResponseError,
   HttpError,
   JsonError,

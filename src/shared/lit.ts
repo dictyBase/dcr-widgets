@@ -1,13 +1,94 @@
 import { match as Bmatch } from "fp-ts/boolean"
-import { constant, constVoid, pipe, type LazyArg } from "fp-ts/function"
+import { constant, constVoid, flow, pipe, type LazyArg } from "fp-ts/function"
 import type { IO } from "fp-ts/IO"
+import { concatAll as MconcatAll, type Monoid } from "fp-ts/Monoid"
 import { match as Omatch, type Option } from "fp-ts/Option"
-import { nothing, type TemplateResult } from "lit"
+import type { Predicate } from "fp-ts/Predicate"
+import { map as RAmap } from "fp-ts/ReadonlyArray"
+import { html, nothing, type TemplateResult } from "lit"
 
+import type { StockEntityKind } from "./decode"
 import { whenIO } from "./fp"
 
 type DcrTarget = "_self" | "_blank"
 type NavigateHandler = (href: string, target: DcrTarget) => void
+type TemplateNode = TemplateResult | typeof nothing
+type TemplateView<P> = (props: P) => TemplateNode
+
+const MonoidTemplate: Monoid<TemplateNode> = {
+  empty: nothing,
+  concat: (first, second) => html`${first}${second}`,
+}
+
+const foldViews = <P>(
+  views: ReadonlyArray<TemplateView<P>>,
+): TemplateView<P> => {
+  const renderAll: TemplateView<P> = (props) =>
+    pipe(
+      views,
+      RAmap((view) => view(props)),
+      MconcatAll(MonoidTemplate),
+    )
+  return renderAll
+}
+
+const wrapView = <P>(
+  frame: (body: TemplateNode) => TemplateResult,
+): ((view: TemplateView<P>) => (props: P) => TemplateResult) => {
+  const wrap = (view: TemplateView<P>): ((props: P) => TemplateResult) =>
+    flow(view, frame)
+  return wrap
+}
+
+const wrapViewWith = <P>(
+  frame: (props: P, body: TemplateNode) => TemplateResult,
+): ((view: TemplateView<P>) => (props: P) => TemplateResult) => {
+  const wrap = (view: TemplateView<P>): ((props: P) => TemplateResult) => {
+    const wrapped = (props: P): TemplateResult => frame(props, view(props))
+    return wrapped
+  }
+  return wrap
+}
+
+const guardView = <P>(
+  predicate: Predicate<P>,
+): ((view: TemplateView<P>) => TemplateView<P>) => {
+  const guard = (view: TemplateView<P>): TemplateView<P> => {
+    const guarded: TemplateView<P> = (props) =>
+      pipe(
+        props,
+        predicate,
+        Bmatch<TemplateNode>(
+          () => nothing,
+          () => view(props),
+        ),
+      )
+    return guarded
+  }
+  return guard
+}
+
+const ENTITY_BADGE_RENDERERS: Readonly<
+  Record<StockEntityKind, LazyArg<TemplateResult>>
+> = {
+  STRAIN: () => html`
+    <span
+      part="badge-strain"
+      class="inline-flex shrink-0 items-center rounded border border-dcr-strain-border bg-dcr-strain-bg px-1.5 py-0.5 text-[0.65rem] leading-[1.4] font-bold tracking-[0.06em] text-dcr-strain-fg uppercase">
+      strain
+    </span>
+  `,
+  PLASMID: () => html`
+    <span
+      part="badge-plasmid"
+      class="inline-flex shrink-0 items-center rounded border border-dcr-plasmid-border bg-dcr-plasmid-bg px-1.5 py-0.5 text-[0.65rem] leading-[1.4] font-bold tracking-[0.06em] text-dcr-plasmid-fg uppercase">
+      plasmid
+    </span>
+  `,
+}
+
+const renderEntityBadge = (kind: StockEntityKind): TemplateResult =>
+  ENTITY_BADGE_RENDERERS[kind]()
 
 const defaultNavigateHandler: NavigateHandler = (href, target) => {
   pipe(
@@ -41,19 +122,19 @@ const registerElement = (
 const whenTemplate = (
   condition: boolean,
   render: LazyArg<TemplateResult>,
-): TemplateResult | typeof nothing =>
+): TemplateNode =>
   pipe(
     condition,
-    Bmatch<TemplateResult | typeof nothing>(() => nothing, render),
+    Bmatch<TemplateNode>(() => nothing, render),
   )
 
 const fromOptionTemplate = <A>(
   option: Option<A>,
   render: (value: A) => TemplateResult,
-): TemplateResult | typeof nothing =>
+): TemplateNode =>
   pipe(
     option,
-    Omatch<A, TemplateResult | typeof nothing>(() => nothing, render),
+    Omatch<A, TemplateNode>(() => nothing, render),
   )
 
 const classWhen = (
@@ -79,6 +160,13 @@ const toRelAttr = (target: DcrTarget): string | typeof nothing =>
       () => "noopener noreferrer",
     ),
   )
+
+const preventDefaultIO = (event: Event): IO<void> => {
+  const prevent: IO<void> = () => {
+    event.preventDefault()
+  }
+  return prevent
+}
 
 const dispatchCancelableEvent = <D>(
   host: EventTarget,
@@ -156,15 +244,28 @@ const handleAnchorNavigationIO = ({
 }
 
 export {
+  MonoidTemplate,
   classWhen,
   defaultNavigateHandler,
   dispatchCancelableEvent,
   dispatchComposedEvent,
+  foldViews,
   fromOptionTemplate,
+  guardView,
   handleAnchorNavigationIO,
+  preventDefaultIO,
   registerElement,
+  renderEntityBadge,
   toAriaBool,
   toRelAttr,
   whenTemplate,
+  wrapView,
+  wrapViewWith,
 }
-export type { AnchorClickNavigationParams, DcrTarget, NavigateHandler }
+export type {
+  AnchorClickNavigationParams,
+  DcrTarget,
+  NavigateHandler,
+  TemplateNode,
+  TemplateView,
+}

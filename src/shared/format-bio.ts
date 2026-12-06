@@ -1,6 +1,12 @@
-import { flow, pipe } from "fp-ts/function"
-import { fromNullable as OfromNullable, match as Omatch } from "fp-ts/Option"
 import { match as Bmatch } from "fp-ts/boolean"
+import { flow, pipe } from "fp-ts/function"
+import {
+  apS as IdapS,
+  Do as IdDo,
+  let as Idlet,
+  map as Idmap,
+} from "fp-ts/Identity"
+import { fromNullable as OfromNullable, match as Omatch } from "fp-ts/Option"
 import {
   replace as Sreplace,
   slice as Sslice,
@@ -36,16 +42,19 @@ const decodeBioEntities = (raw: string): string =>
  * Truncates text at `maxLength` characters with an ellipsis when exceeded.
  */
 const truncateText = (maxLength: number): ((text: string) => string) => {
-  const applyTruncation = (text: string): string => {
-    const clean = Strim(text)
-    return pipe(
-      clean.length > maxLength,
-      Bmatch(
-        () => clean,
-        () => `${Strim(pipe(clean, Sslice(0, maxLength)))}…`,
-      ),
+  const applyTruncation = (text: string): string =>
+    pipe(
+      text,
+      Strim,
+      (clean) =>
+        pipe(
+          clean.length > maxLength,
+          Bmatch(
+            () => clean,
+            () => `${Strim(pipe(clean, Sslice(0, maxLength)))}…`,
+          ),
+        ),
     )
-  }
   return applyTruncation
 }
 
@@ -63,23 +72,46 @@ const wrapBioTag = (
     ]),
   )
 
+type BioMatchSeed = Readonly<{ text: string; found: RegExpExecArray }>
+type BioMatchWithPrefix = BioMatchSeed & Readonly<{ prefix: string }>
+type BioMatchWithSuffix = BioMatchWithPrefix & Readonly<{ suffix: string }>
+type BioMatchWithTag = BioMatchWithSuffix & Readonly<{ tag: string }>
+type BioMatchReady = BioMatchWithTag &
+  Readonly<{ inner: TemplateResult | string }>
+
+const renderMatchedBioNode = ({
+  prefix,
+  suffix,
+  tag,
+  inner,
+}: BioMatchReady): TemplateResult =>
+  html`${prefix}${wrapBioTag(tag, inner)}${renderBioNodes(suffix)}`
+
 const renderBioNodes = (text: string): TemplateResult | string =>
   pipe(
     BIO_TAG_PATTERN.exec(text),
     OfromNullable,
     Omatch<RegExpExecArray, TemplateResult | string>(
       () => text,
-      (found) => {
-        const matchedLength = found[0].length
-        const prefix = pipe(text, Sslice(0, found.index))
-        const suffix = pipe(
-          text,
-          Sslice(found.index + matchedLength, text.length),
-        )
-        const tag = pipe(found[1] ?? "", StoLowerCase)
-        const inner = renderBioNodes(found[2] ?? "")
-        return html`${prefix}${wrapBioTag(tag, inner)}${renderBioNodes(suffix)}`
-      },
+      (found) =>
+        pipe(
+          IdDo,
+          IdapS("text", text),
+          IdapS("found", found),
+          Idlet("prefix", ({ text: src, found: m }: BioMatchSeed) =>
+            pipe(src, Sslice(0, m.index)),
+          ),
+          Idlet("suffix", ({ text: src, found: m }: BioMatchWithPrefix) =>
+            pipe(src, Sslice(m.index + m[0].length, src.length)),
+          ),
+          Idlet("tag", ({ found: m }: BioMatchWithSuffix) =>
+            pipe(m[1] ?? "", StoLowerCase),
+          ),
+          Idlet("inner", ({ found: m }: BioMatchWithTag) =>
+            renderBioNodes(m[2] ?? ""),
+          ),
+          Idmap(renderMatchedBioNode),
+        ),
     ),
   )
 

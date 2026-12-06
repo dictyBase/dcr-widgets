@@ -1,5 +1,10 @@
 import { match as Bmatch } from "fp-ts/boolean"
 import { flow, pipe } from "fp-ts/function"
+import {
+  apS as IdapS,
+  Do as IdDo,
+  map as Idmap,
+} from "fp-ts/Identity"
 import { replace as Sreplace, trim as Strim } from "fp-ts/string"
 
 import type { StockEntityKind } from "./decode"
@@ -25,11 +30,13 @@ const hasTemplate: (template: string) => boolean = flow(Strim, isNonEmptyString)
 const resolveStockCenterHref = (
   stockcenterUrl: string,
   path: string,
-): string => {
-  const cleanBase = pipe(stockcenterUrl, Sreplace(/\/+$/, ""))
-  const cleanPath = pipe(path, Sreplace(/^\/+/, ""))
-  return `${cleanBase}/${cleanPath}`
-}
+): string =>
+  pipe(
+    IdDo,
+    IdapS("cleanBase", pipe(stockcenterUrl, Sreplace(/\/+$/, ""))),
+    IdapS("cleanPath", pipe(path, Sreplace(/^\/+/, ""))),
+    Idmap(({ cleanBase, cleanPath }) => `${cleanBase}/${cleanPath}`),
+  )
 
 /**
  * Replaces `{id}` and `{query}` placeholders in a URL template with encoded values.
@@ -37,16 +44,13 @@ const resolveStockCenterHref = (
 const applyUrlTemplate = (
   template: string,
   params: UrlTemplateParams,
-): string => {
-  const encodedId = encodeURIComponent(params.id ?? "")
-  const encodedQuery = encodeURIComponent(params.query ?? "")
-  return pipe(
+): string =>
+  pipe(
     template,
     Strim,
-    Sreplace(/\{id\}/g, encodedId),
-    Sreplace(/\{query\}/g, encodedQuery),
+    Sreplace(/\{id\}/g, encodeURIComponent(params.id ?? "")),
+    Sreplace(/\{query\}/g, encodeURIComponent(params.query ?? "")),
   )
-}
 
 /**
  * Resolves a strain detail URL using Option C (`strainUrlTemplate`) when present,
