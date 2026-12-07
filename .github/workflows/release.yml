@@ -17,7 +17,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DIST_BRANCH: dist
-      BUNDLES: dcr-widgets dcr-search-box dcr-catalog-list
     steps:
       - name: Check out code
         uses: actions/checkout@v7
@@ -35,12 +34,16 @@ jobs:
         run: yarn build
 
       - name: Push CDN bundles
-        id: push
         run: |
           set -euo pipefail
+          shopt -s nullglob
           version="${GITHUB_REF_NAME#v}"
           dist_tag="dist-v${version}"
-          echo "dist_tag=${dist_tag}" >> "$GITHUB_OUTPUT"
+          bundles=(dist/*.min.js)
+          if [ "${#bundles[@]}" -eq 0 ]; then
+            echo "No *.min.js bundles found in dist/" >&2
+            exit 1
+          fi
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -53,32 +56,32 @@ jobs:
           git rm -rfq --ignore-unmatch .
 
           printf '%s\n' "This branch holds the latest built widget bundles. Do not edit it by hand." > README.md
-          git add README.md
-          for b in $BUNDLES; do
-            cp "dist/${b}.min.js" "dist/${b}.min.js.map" .
-            git add "${b}.min.js" "${b}.min.js.map"
-          done
+          cp dist/*.min.js dist/*.min.js.map .
+          git add README.md ./*.min.js ./*.min.js.map
 
           git commit -q --allow-empty -m "release: ${version}"
           git tag -a "$dist_tag" -m "CDN bundles for ${GITHUB_REF_NAME}"
           git push --atomic -q origin "refs/heads/${DIST_BRANCH}" "refs/tags/${dist_tag}"
+
+          {
+            echo "## CDN Bundles (jsDelivr)"
+            echo
+            echo "Pinned (\`${dist_tag}\`):"
+            for f in ./*.min.js; do
+              echo "- \`https://cdn.jsdelivr.net/gh/${GITHUB_REPOSITORY}@${dist_tag}/${f#./}\`"
+            done
+            echo
+            echo "Rolling latest (\`@${DIST_BRANCH}\`):"
+            for f in ./*.min.js; do
+              echo "- \`https://cdn.jsdelivr.net/gh/${GITHUB_REPOSITORY}@${DIST_BRANCH}/${f#./}\`"
+            done
+          } > /tmp/release-body.md
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ github.ref_name }}
           name: ${{ github.ref_name }}
+          body_path: /tmp/release-body.md
           generate_release_notes: true
           make_latest: "true"
-          body: |
-            ## CDN Bundles (jsDelivr)
-
-            Pinned (`${{ steps.push.outputs.dist_tag }}`):
-            - `https://cdn.jsdelivr.net/gh/${{ github.repository }}@${{ steps.push.outputs.dist_tag }}/dcr-widgets.min.js`
-            - `https://cdn.jsdelivr.net/gh/${{ github.repository }}@${{ steps.push.outputs.dist_tag }}/dcr-search-box.min.js`
-            - `https://cdn.jsdelivr.net/gh/${{ github.repository }}@${{ steps.push.outputs.dist_tag }}/dcr-catalog-list.min.js`
-
-            Rolling latest (`@dist`):
-            - `https://cdn.jsdelivr.net/gh/${{ github.repository }}@dist/dcr-widgets.min.js`
-            - `https://cdn.jsdelivr.net/gh/${{ github.repository }}@dist/dcr-search-box.min.js`
-            - `https://cdn.jsdelivr.net/gh/${{ github.repository }}@dist/dcr-catalog-list.min.js`
