@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Example: dcr-search-box on the Alliance of Genome Resources landing page</title>
+    <meta
+      name="description"
+      content="Unofficial integration example. It embeds the dcr-search-box widget below the search bar of a replica of the Alliance of Genome Resources landing page." />
+    <link rel="icon" type="image/png" href="assets/favicon.png" />
+
+    <!-- The live Alliance site loads the same fonts and icon set. -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css?family=Lato:300,400,700&display=swap" />
+    <link
+      rel="stylesheet"
+      href="https://maxcdn.bootstrapcdn.com/font-awesome/4.6.3/css/font-awesome.min.css" />
+    <link rel="stylesheet" href="styles.css" />
+
+    <!--
+      The dcr-search-box widget bundle from the jsDelivr CDN.
+      Serve this page over HTTP (for example `python3 -m http.server`).
+      The GraphQL API blocks requests from file:// pages.
+    -->
+    <script
+      type="module"
+      src="https://cdn.jsdelivr.net/gh/dictyBase/dcr-widgets@dist/dcr-search-box.min.js"></script>
+  </head>
+
+  <body>
+    <header class="agr-header">
+      <a class="agr-header__logo" href="https://www.alliancegenome.org/">
+        <img src="assets/alliance-logo.png" alt="Alliance of Genome Resources" />
+      </a>
+      <small class="agr-header__meta">
+        Unofficial replica<br />
+        dcr-search-box embed example
+      </small>
+    </header>
+
+    <nav class="agr-nav" aria-label="Main">
+      <ul>
+        <li><a href="https://www.alliancegenome.org/" aria-current="page">Home</a></li>
+        <li><a class="caret" href="https://www.alliancegenome.org/downloads">Data and Tools</a></li>
+        <li><a class="caret" href="https://www.alliancegenome.org/members/flybase">Members</a></li>
+        <li><a class="caret" href="https://www.alliancegenome.org/news">News</a></li>
+        <li><a class="caret" href="https://www.alliancegenome.org/about-us">About</a></li>
+        <li><a class="caret" href="https://www.alliancegenome.org/help">Help</a></li>
+        <li><a class="caret" href="https://community.alliancegenome.org/categories">Community</a></li>
+        <li><a href="https://www.alliancegenome.org/contact-us">Contact Us</a></li>
+        <li><a href="https://www.alliancegenome.org/cite-us">Cite Us</a></li>
+      </ul>
+    </nav>
+
+    <main>
+      <section class="agr-hero">
+        <div class="container">
+          <h1>Search Across Species</h1>
+          <h2 class="agr-hero__subtitle">
+            Explore model organism and human comparative genomics
+          </h2>
+
+          <!-- Original Alliance search bar: submits to the live Alliance search page. -->
+          <form
+            class="agr-search"
+            role="search"
+            action="https://www.alliancegenome.org/search"
+            method="get">
+            <span class="agr-search__category" aria-hidden="true">All</span>
+            <input
+              id="agr-q"
+              class="agr-search__input"
+              type="text"
+              name="q"
+              autocomplete="off"
+              aria-label="Search the Alliance"
+              placeholder="Search for genes, alleles, disease models, and more" />
+            <button class="agr-search__submit" type="submit" aria-label="Search">
+              <i class="fa fa-search" aria-hidden="true"></i>
+            </button>
+          </form>
+
+          <ul class="agr-examples">
+            <li>Examples:</li>
+            <li><a href="https://www.alliancegenome.org/search?q=RPB7">RPB7</a></li>
+            <li><a href="https://www.alliancegenome.org/search?q=kinase">kinase</a></li>
+            <li><a href="https://www.alliancegenome.org/search?q=asthma">asthma</a></li>
+            <li><a href="https://www.alliancegenome.org/search?q=liver">liver</a></li>
+            <li><a href="https://www.alliancegenome.org/help#how">More...</a></li>
+          </ul>
+
+          <!--
+            Embedded widget. The "alliance-theme" class in styles.css sets the
+            --dcr-* tokens so the widget matches the Alliance palette.
+          -->
+          <div class="dcr-embed">
+            <p class="dcr-embed__label">
+              <strong>Dictyostelium stocks</strong>
+              <span>Search strains and plasmids at the Dicty Stock Center</span>
+            </p>
+            <dcr-search-box
+              class="alliance-theme"
+              size="md"
+              target="_blank"
+              backdrop
+              placeholder="Search Dicty strains and plasmids, e.g. sadA"></dcr-search-box>
+          </div>
+
+          <div class="agr-actions">
+            <a href="https://www.alliancegenome.org/downloads">
+              <i class="fa fa-download" aria-hidden="true"></i>Download Data
+            </a>
+            <a href="https://www.alliancegenome.org/swagger-ui">
+              <i class="fa fa-code" aria-hidden="true"></i>Browse APIs
+            </a>
+            <a href="https://www.alliancegenome.org/disease-portal">
+              <i class="fa fa-stethoscope" aria-hidden="true"></i>Disease Portal
+            </a>
+            <a href="https://www.alliancegenome.org/publications">
+              <i class="fa fa-book" aria-hidden="true"></i>View Publications
+            </a>
+            <a href="https://www.alliancegenome.org/tutorials">
+              <i class="fa fa-lightbulb-o" aria-hidden="true"></i>Learn More
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="agr-section">
+        <div class="container agr-alerts">
+          <a class="agr-alert agr-alert--secondary" href="https://www.alliancegenome.org/event-calendar">
+            <h4><i class="fa fa-calendar" aria-hidden="true"></i> Watch Live Events</h4>
+            <p>Register for scheduled webinars and view previous recorded Alliance events.</p>
+          </a>
+          <a class="agr-alert agr-alert--primary" href="https://community.alliancegenome.org/categories">
+            <h4><i class="fa fa-comments" aria-hidden="true"></i> Join the Alliance User Community</h4>
+            <p>
+              Access official announcements, ask questions, and view discussions
+              with other members of the Alliance Community.
+            </p>
+            <p>Join today to stay up-to-date.</p>
+          </a>
+        </div>
+      </section>
+
+      <section class="agr-section">
+        <div class="container agr-members">
+          <h2>Members</h2>
+          <ul>
+            <li><a href="https://www.alliancegenome.org/members/flybase"><img src="assets/flybase.png" alt="" />FlyBase</a></li>
+            <li><a href="https://www.alliancegenome.org/members/mgd"><img src="assets/mgd.png" alt="" />MGD</a></li>
+            <li><a href="https://www.alliancegenome.org/members/rgd"><img src="assets/rgd.png" alt="" />RGD</a></li>
+            <li><a href="https://www.alliancegenome.org/members/sgd"><img src="assets/sgd.png" alt="" />SGD</a></li>
+            <li><a href="https://www.alliancegenome.org/members/wormbase"><img src="assets/wormbase.png" alt="" />WormBase</a></li>
+            <li><a href="https://www.alliancegenome.org/members/xenbase"><img src="assets/xenbase.png" alt="" />Xenbase</a></li>
+            <li><a href="https://www.alliancegenome.org/members/zfin"><img src="assets/zfin.png" alt="" />ZFIN</a></li>
+            <li><a href="https://www.alliancegenome.org/members/goc"><img src="assets/goc.png" alt="" />GOC</a></li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="agr-footer">
+      <div class="agr-footer__inner">
+        <a href="https://www.alliancegenome.org/">
+          <img src="assets/alliance-logo-light.png" alt="Alliance of Genome Resources" />
+        </a>
+        <div>
+          <h3>Data and Tools</h3>
+          <ul>
+            <li><a href="https://www.alliancegenome.org/downloads">Downloads</a></li>
+            <li><a href="https://www.alliancegenome.org/swagger-ui">API</a></li>
+            <li><a href="https://www.alliancegenome.org/jbrowse2/">JBrowse 2</a></li>
+            <li><a href="https://www.alliancegenome.org/disease-portal">Disease Portal</a></li>
+            <li><a href="https://www.alliancegenome.org/blastservice">BLAST Service</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Members</h3>
+          <ul>
+            <li><a href="https://www.alliancegenome.org/members/flybase">FlyBase</a></li>
+            <li><a href="https://www.alliancegenome.org/members/mgd">MGD</a></li>
+            <li><a href="https://www.alliancegenome.org/members/rgd">RGD</a></li>
+            <li><a href="https://www.alliancegenome.org/members/sgd">SGD</a></li>
+            <li><a href="https://www.alliancegenome.org/members/wormbase">WormBase</a></li>
+            <li><a href="https://www.alliancegenome.org/members/xenbase">Xenbase</a></li>
+            <li><a href="https://www.alliancegenome.org/members/zfin">ZFIN</a></li>
+            <li><a href="https://www.alliancegenome.org/members/goc">GOC</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>News</h3>
+          <ul>
+            <li><a href="https://www.alliancegenome.org/news">News / Events</a></li>
+            <li><a href="https://www.alliancegenome.org/release-notes">Release Notes</a></li>
+            <li><a href="https://www.alliancegenome.org/event-calendar">Event Calendar</a></li>
+          </ul>
+          <h3>About</h3>
+          <ul>
+            <li><a href="https://www.alliancegenome.org/about-us">About Us</a></li>
+            <li><a href="https://www.alliancegenome.org/funding">Funding</a></li>
+            <li><a href="https://www.alliancegenome.org/publications">Publications</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Help</h3>
+          <ul>
+            <li><a href="https://www.alliancegenome.org/faq">FAQ</a></li>
+            <li><a href="https://www.alliancegenome.org/glossary">Glossary</a></li>
+            <li><a href="https://www.alliancegenome.org/tutorials">Tutorials</a></li>
+            <li><a href="https://www.alliancegenome.org/help">User Docs</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3><a href="https://www.alliancegenome.org/cite-us">Cite Us</a></h3>
+          <ul>
+            <li><a href="https://www.alliancegenome.org/contact-us">Contact Us</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="agr-footer__note">
+        This page is an unofficial replica of the Alliance of Genome Resources
+        landing page. It shows how to embed the dcr-search-box widget from
+        dictyBase. Logos and content belong to the Alliance of Genome Resources.
+      </p>
+    </footer>
+  </body>
+</html>

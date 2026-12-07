@@ -1,0 +1,541 @@
+/*
+ * Replica of the Alliance of Genome Resources landing page
+ * (https://www.alliancegenome.org/) used to show how <dcr-search-box>
+ * embeds into a third-party site. Values come from the computed styles
+ * of the live page.
+ */
+
+:root {
+  --agr-primary: #2598c5;
+  --agr-link: #2681a6;
+  --agr-link-hover: #1b5d78;
+  --agr-deep: #134f66;
+  --agr-ink: #212529;
+  --agr-body: #495057;
+  --agr-muted: #7f7f7f;
+  --agr-rule: #dee2e6;
+  --agr-info-bg: #d3eaf3;
+  --agr-info-border: #c2e2ef;
+  --agr-peach: #fbba96;
+  --agr-lilac: #d2bce3;
+  --agr-sky: #8fc0dc;
+  --agr-font: Lato, Helvetica, Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+  font-family: var(--agr-font);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--agr-ink);
+  background: #ffffff;
+}
+
+a {
+  color: var(--agr-link);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--agr-link-hover);
+  text-decoration: underline;
+}
+
+img {
+  max-width: 100%;
+}
+
+.container {
+  width: 100%;
+  max-width: 832px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* ---------- Header ---------- */
+
+.agr-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 56px;
+  padding: 0 15px;
+}
+
+.agr-header__logo img {
+  display: block;
+  height: 46px;
+  width: auto;
+}
+
+.agr-header__meta {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--agr-muted);
+}
+
+/* ---------- Navbar ---------- */
+
+.agr-nav {
+  background: var(--agr-primary);
+}
+
+.agr-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0 4px;
+  list-style: none;
+}
+
+.agr-nav a {
+  display: block;
+  margin-right: 16px;
+  padding: 11px 8px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.9rem;
+}
+
+.agr-nav a:hover {
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.agr-nav a[aria-current="page"] {
+  color: #ffffff;
+}
+
+.agr-nav .caret::after {
+  content: "";
+  display: inline-block;
+  margin-left: 0.3em;
+  vertical-align: 0.2em;
+  border-top: 0.3em solid;
+  border-right: 0.3em solid transparent;
+  border-left: 0.3em solid transparent;
+}
+
+/* ---------- Hero search section ---------- */
+
+.agr-hero {
+  padding: 48px 16px;
+  background-image: linear-gradient(
+    13deg,
+    var(--agr-peach),
+    var(--agr-lilac) 25%,
+    var(--agr-sky)
+  );
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+}
+
+.agr-hero h1 {
+  margin: 0 0 4px;
+  font-size: 3.5rem;
+  font-weight: 400;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.agr-hero__subtitle {
+  margin: 0 0 48px;
+  font-size: 1.35rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.agr-search {
+  display: flex;
+  height: 62px;
+  border-radius: 4px;
+  background: #ffffff;
+  font-size: 1.665rem;
+}
+
+.agr-search__category,
+.agr-search__submit {
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  border: 1px solid var(--agr-muted);
+  background: #ffffff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.agr-search__category {
+  gap: 10px;
+  border-right: 0;
+  border-radius: 4px 0 0 4px;
+  color: var(--agr-muted);
+}
+
+.agr-search__category::after {
+  content: "";
+  border-top: 0.3em solid;
+  border-right: 0.3em solid transparent;
+  border-left: 0.3em solid transparent;
+}
+
+.agr-search__input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 5px;
+  border: 1px solid var(--agr-muted);
+  border-right: 0;
+  border-left: 0;
+  font: inherit;
+  color: #000000;
+  outline: none;
+}
+
+.agr-search__input::placeholder {
+  color: var(--agr-muted);
+}
+
+.agr-search__submit {
+  border-left: 0;
+  border-radius: 0 4px 4px 0;
+  color: var(--agr-primary);
+}
+
+.agr-search:focus-within {
+  box-shadow: 0 0 0 3px rgba(37, 152, 197, 0.35);
+}
+
+.agr-examples {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1rem;
+}
+
+.agr-examples li {
+  padding: 4px;
+}
+
+.agr-examples li:first-child {
+  color: var(--agr-body);
+}
+
+/* ---------- Embedded DCR widget ---------- */
+
+.dcr-embed {
+  margin-top: 28px;
+}
+
+.dcr-embed__label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0 0 8px;
+  color: var(--agr-ink);
+  font-size: 1rem;
+}
+
+.dcr-embed__label strong {
+  font-weight: 700;
+}
+
+.dcr-embed__label span {
+  color: var(--agr-body);
+  font-size: 0.9rem;
+}
+
+/*
+ * "alliance" theme for <dcr-search-box>.
+ * The widget reads every --dcr-* token before it falls back to its
+ * built-in theme, so this class reskins it with the Alliance palette.
+ */
+dcr-search-box.alliance-theme {
+  --dcr-font-family: var(--agr-font);
+  --dcr-max-width: 800px;
+  --dcr-radius: 4px;
+  --dcr-btn-radius: 4px;
+  --dcr-dropdown-radius: 4px;
+
+  --dcr-surface: #ffffff;
+  --dcr-strip: #eef7fb;
+  --dcr-ink: #212529;
+  --dcr-muted: #6c757d;
+  --dcr-border: #a9b4bb;
+  --dcr-accent: #1b6f91;
+  --dcr-accent-hover: #134f66;
+  --dcr-accent-fg: #ffffff;
+  --dcr-active-bg: #d3eaf3;
+  --dcr-hover-bg: #eef7fb;
+  --dcr-ring: rgba(37, 152, 197, 0.3);
+  --dcr-bar-shadow: 0 4px 12px rgba(19, 79, 102, 0.12);
+  --dcr-dropdown-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+  --dcr-backdrop: rgba(19, 79, 102, 0.3);
+
+  --dcr-strain-bg: #d3eaf3;
+  --dcr-strain-fg: #134f66;
+  --dcr-strain-border: #a8d4e6;
+  --dcr-plasmid-bg: #fdeadf;
+  --dcr-plasmid-fg: #8a4220;
+  --dcr-plasmid-border: #fbba96;
+
+  --dcr-available-fg: #1b6f91;
+  --dcr-available-dot: #2598c5;
+}
+
+/* Hide the element until the bundle defines it, to prevent a flash. */
+dcr-search-box:not(:defined) {
+  display: block;
+  min-height: 48px;
+  visibility: hidden;
+}
+
+/* ---------- Action buttons ---------- */
+
+.agr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 40px;
+}
+
+.agr-actions a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--agr-body);
+  font-size: 1.25rem;
+}
+
+.agr-actions a:hover {
+  color: var(--agr-ink);
+  text-decoration: none;
+}
+
+.agr-actions .fa {
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+/* ---------- Content sections ---------- */
+
+.agr-section {
+  padding: 48px 0;
+  border-top: 1px solid var(--agr-rule);
+}
+
+.agr-hero + .agr-section {
+  margin-top: 96px;
+}
+
+.agr-alerts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 30px;
+}
+
+.agr-alert {
+  display: block;
+  width: 247px;
+  padding: 12px 20px;
+  border: 1px solid;
+  border-radius: 4px;
+}
+
+.agr-alert:hover {
+  text-decoration: none;
+}
+
+.agr-alert h4 {
+  margin: 0 0 8px;
+  font-size: 1.35rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.agr-alert p {
+  margin: 0 0 16px;
+}
+
+.agr-alert p:last-child {
+  margin-bottom: 0;
+}
+
+.agr-alert--secondary {
+  border-color: #dbdbdb;
+  background: #e5e5e5;
+  color: #424242;
+}
+
+.agr-alert--primary {
+  border-color: var(--agr-info-border);
+  background: var(--agr-info-bg);
+  color: var(--agr-deep);
+}
+
+.agr-alert--secondary:hover {
+  color: #424242;
+}
+
+.agr-alert--primary:hover {
+  color: var(--agr-deep);
+}
+
+.agr-members h2 {
+  margin: 0 0 12px;
+  font-size: 2.25rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.agr-members ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agr-members a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 92px;
+  gap: 4px;
+}
+
+.agr-members img {
+  width: 92px;
+  height: auto;
+}
+
+/* ---------- Footer ---------- */
+
+.agr-footer {
+  padding: 16px;
+  background: var(--agr-primary);
+  color: #ffffff;
+}
+
+.agr-footer__inner {
+  display: grid;
+  grid-template-columns: 230px repeat(5, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 1110px;
+  margin: 0 auto;
+}
+
+.agr-footer img {
+  width: 211px;
+}
+
+.agr-footer h3 {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.agr-footer ul {
+  margin: 0 0 8px;
+  padding: 0 0 0 16px;
+  list-style: none;
+}
+
+.agr-footer a {
+  color: #ffffff;
+}
+
+.agr-footer__note {
+  max-width: 1110px;
+  margin: 24px auto 0;
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+  .agr-footer__inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .agr-footer__inner > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .agr-header__meta {
+    display: none;
+  }
+
+  .agr-nav ul {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .agr-nav a {
+    margin-right: 4px;
+    white-space: nowrap;
+  }
+
+  .agr-hero {
+    padding: 32px 0;
+  }
+
+  .agr-hero h1 {
+    font-size: 2.25rem;
+  }
+
+  .agr-hero__subtitle {
+    margin-bottom: 28px;
+    font-size: 1.1rem;
+  }
+
+  .agr-search {
+    height: 48px;
+    font-size: 1.05rem;
+  }
+
+  .agr-search__category,
+  .agr-search__submit {
+    padding: 0 12px;
+  }
+
+  .agr-examples {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0 12px;
+  }
+
+  .agr-actions {
+    justify-content: center;
+  }
+
+  .agr-actions a {
+    width: 40%;
+    font-size: 1rem;
+  }
+
+  .agr-hero + .agr-section {
+    margin-top: 48px;
+  }
+
+  .agr-alert {
+    width: 100%;
+  }
+}
