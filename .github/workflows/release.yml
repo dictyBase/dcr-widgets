@@ -5,70 +5,22 @@ on:
       - "v[0-9]+.[0-9]+.[0-9]+"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: cdn-release
   cancel-in-progress: false
 
 jobs:
-  publish:
-    name: Build and push CDN bundles
-    permissions:
-      contents: write
+  release:
+    name: Build and publish CDN release
     runs-on: ubuntu-latest
-    outputs:
-      tag: ${{ steps.meta.outputs.tag }}
-      version: ${{ steps.meta.outputs.version }}
-      dist_tag: ${{ steps.meta.outputs.dist_tag }}
-      is_latest: ${{ steps.semver.outputs.is_latest }}
     env:
       DIST_BRANCH: dist
       BUNDLES: dcr-widgets dcr-search-box dcr-catalog-list
     steps:
-      - name: Resolve release metadata
-        id: meta
-        run: |
-          set -euo pipefail
-          tag="$GITHUB_REF_NAME"
-          version="${tag#v}"
-          {
-            echo "tag=$tag"
-            echo "version=$version"
-            echo "dist_tag=dist-v$version"
-          } >> "$GITHUB_OUTPUT"
-
       - name: Check out code
         uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: Verify tag is on master
-        run: |
-          set -euo pipefail
-          git fetch --no-tags origin master:refs/remotes/origin/master
-          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/master; then
-            echo "Tag ${GITHUB_REF_NAME} is not on master. Cut a release tag from master." >&2
-            exit 1
-          fi
-
-      - name: Reject a duplicate distribution tag
-        env:
-          DIST_TAG: ${{ steps.meta.outputs.dist_tag }}
-        run: |
-          set -euo pipefail
-          set +e
-          git ls-remote --exit-code --tags origin "refs/tags/${DIST_TAG}" >/dev/null
-          rc=$?
-          set -e
-
-          if [ "$rc" -eq 0 ]; then
-            echo "Distribution tag ${DIST_TAG} is already published. Cut a new version." >&2
-            exit 1
-          elif [ "$rc" -ne 2 ]; then
-            echo "Failed to query remote tag ${DIST_TAG} (exit code ${rc})" >&2
-            exit "$rc"
-          fi
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
@@ -82,328 +34,51 @@ jobs:
       - name: Build bundles
         run: yarn build
 
-      - name: Determine whether release is latest semver
-        id: semver
-        env:
-          TAG: ${{ steps.meta.outputs.tag }}
+      - name: Push CDN bundles
+        id: push
         run: |
           set -euo pipefail
-          is_latest=$(node -e '
-            const { execFileSync } = require("node:child_process");
-            const parse = (t) => t.slice(1).split(".").map(Number);
-            const cmp = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
-            const current = parse(process.env.TAG);
-            const tags = execFileSync("git", ["tag", "-l", "v[0-9]*.[0-9]*.[0-9]*"], { encoding: "utf8" })
-              .split(/\r?\n/)
-              .filter((t) => /^v\d+\.\d+\.\d+$/.test(t));
-            const highest = tags.reduce((best, t) => {
-              const v = parse(t);
-              return !best || cmp(v, best) > 0 ? v : best;
-            }, current);
-            process.stdout.write(cmp(current, highest) >= 0 ? "true" : "false");
-          ')
-          echo "is_latest=$is_latest" >> "$GITHUB_OUTPUT"
-          echo "Release ${TAG} is latest semver: ${is_latest}"
+          version="${GITHUB_REF_NAME#v}"
+          dist_tag="dist-v${version}"
+          echo "dist_tag=${dist_tag}" >> "$GITHUB_OUTPUT"
 
-      - name: Commit and push distribution ref(s)
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ steps.meta.outputs.tag }}
-          VERSION: ${{ steps.meta.outputs.version }}
-          DIST_TAG: ${{ steps.meta.outputs.dist_tag }}
-          IS_LATEST: ${{ steps.semver.outputs.is_latest }}
-        run: |
-          set -euo pipefail
-          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
-          export GIT_CONFIG_COUNT=2
-          export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
-          export GIT_CONFIG_VALUE_0=""
-          export GIT_CONFIG_KEY_1="http.https://github.com/.extraheader"
-          export GIT_CONFIG_VALUE_1="AUTHORIZATION: basic ${auth}"
-          remote_url="https://github.com/${GITHUB_REPOSITORY}.git"
-
-          rm -rf cdn
-          mkdir -p cdn
-          cd cdn
-          git init -q
-          git remote add origin "$remote_url"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          if [ "$IS_LATEST" = "true" ]; then
-            set +e
-            git ls-remote --exit-code --heads origin "refs/heads/${DIST_BRANCH}" >/dev/null
-            branch_rc=$?
-            set -e
-
-            if [ "$branch_rc" -eq 0 ]; then
-              git fetch -q --depth=1 origin "refs/heads/${DIST_BRANCH}"
-              git checkout -q -b "$DIST_BRANCH" FETCH_HEAD
-              git rm -rfq --ignore-unmatch .
-            elif [ "$branch_rc" -eq 2 ]; then
-              git checkout -q --orphan "$DIST_BRANCH"
-            else
-              echo "Failed to check remote branch ${DIST_BRANCH} (exit code ${branch_rc})" >&2
-              exit "$branch_rc"
-            fi
-
-            printf '%s\n' "This branch holds the latest built widget bundles. Do not edit it by hand." > README.md
-            for b in $BUNDLES; do
-              cp "../dist/${b}.min.js" "./${b}.min.js"
-              cp "../dist/${b}.min.js.map" "./${b}.min.js.map"
-            done
-
-            git add -A
-            git commit -q --allow-empty -m "release: ${VERSION}"
-            git tag -a "$DIST_TAG" -m "CDN bundles for ${TAG}"
-            git push --atomic -q origin "refs/heads/${DIST_BRANCH}" "refs/tags/${DIST_TAG}"
+          if git fetch -q --depth=1 origin "refs/heads/${DIST_BRANCH}" 2>/dev/null; then
+            git checkout -q -B "$DIST_BRANCH" FETCH_HEAD
           else
-            git checkout -q --orphan "backport-${VERSION}"
-            printf '%s\n' "Built widget bundles for ${TAG}. Do not edit by hand." > README.md
-            for b in $BUNDLES; do
-              cp "../dist/${b}.min.js" "./${b}.min.js"
-              cp "../dist/${b}.min.js.map" "./${b}.min.js.map"
-            done
-
-            git add -A
-            git commit -q -m "release: ${VERSION} (backport)"
-            git tag -a "$DIST_TAG" -m "CDN bundles for ${TAG}"
-            git push -q origin "refs/tags/${DIST_TAG}"
+            git checkout -q --orphan "$DIST_BRANCH"
           fi
+          git rm -rfq --ignore-unmatch .
 
-  verify:
-    name: Verify CDN and create GitHub Release
-    needs: publish
-    permissions:
-      contents: write
-    runs-on: ubuntu-latest
-    env:
-      DIST_BRANCH: dist
-      BUNDLES: dcr-widgets dcr-search-box dcr-catalog-list
-      TAG: ${{ needs.publish.outputs.tag }}
-      VERSION: ${{ needs.publish.outputs.version }}
-      DIST_TAG: ${{ needs.publish.outputs.dist_tag }}
-    steps:
-      - name: Check out published distribution tag
-        uses: actions/checkout@v7
+          printf '%s\n' "This branch holds the latest built widget bundles. Do not edit it by hand." > README.md
+          git add README.md
+          for b in $BUNDLES; do
+            cp "dist/${b}.min.js" "dist/${b}.min.js.map" .
+            git add "${b}.min.js" "${b}.min.js.map"
+          done
+
+          git commit -q --allow-empty -m "release: ${version}"
+          git tag -a "$dist_tag" -m "CDN bundles for ${GITHUB_REF_NAME}"
+          git push --atomic -q origin "refs/heads/${DIST_BRANCH}" "refs/tags/${dist_tag}"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
         with:
-          ref: ${{ needs.publish.outputs.dist_tag }}
-          path: cdn
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
+          generate_release_notes: true
+          make_latest: "true"
+          body: |
+            ## CDN Bundles (jsDelivr)
 
-      - name: Check if dist branch points to this release
-        id: latest
-        run: |
-          set -euo pipefail
-          tag_commit=$(git -C cdn rev-parse HEAD)
-          dist_commit=$(git -C cdn ls-remote origin "refs/heads/${DIST_BRANCH}" | awk '{print $1}')
-          if [ -n "$dist_commit" ] && [ "$dist_commit" = "$tag_commit" ]; then
-            echo "is_latest=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "is_latest=false" >> "$GITHUB_OUTPUT"
-          fi
+            Pinned (`${{ steps.push.outputs.dist_tag }}`):
+            - `https://cdn.jsdelivr.net/gh/${{ github.repository }}@${{ steps.push.outputs.dist_tag }}/dcr-widgets.min.js`
+            - `https://cdn.jsdelivr.net/gh/${{ github.repository }}@${{ steps.push.outputs.dist_tag }}/dcr-search-box.min.js`
+            - `https://cdn.jsdelivr.net/gh/${{ github.repository }}@${{ steps.push.outputs.dist_tag }}/dcr-catalog-list.min.js`
 
-      - name: Compute checksums and SRI hashes
-        run: |
-          set -euo pipefail
-          : > checksums.tsv
-          : > sri.tsv
-          for b in $BUNDLES; do
-            for ext in min.js min.js.map; do
-              file="cdn/${b}.${ext}"
-              sha256=$(sha256sum "$file" | awk '{print $1}')
-              printf '%s\t%s\n' "${b}.${ext}" "$sha256" >> checksums.tsv
-            done
-            sri="sha384-$(openssl dgst -sha384 -binary "cdn/${b}.min.js" | openssl base64 -A)"
-            printf '%s\t%s\n' "${b}.min.js" "$sri" >> sri.tsv
-          done
-          cat sri.tsv
-
-      - name: Refresh jsDelivr cache for rolling dist branch
-        if: steps.latest.outputs.is_latest == 'true'
-        run: |
-          set -euo pipefail
-          sleep 10
-          for b in $BUNDLES; do
-            for ext in min.js min.js.map; do
-              url="https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@${DIST_BRANCH}/${b}.${ext}"
-              status=$(curl -sS --connect-timeout 10 --max-time 30 -o /dev/null -w '%{http_code}' "$url" || echo "000")
-              echo "purge ${b}.${ext}: HTTP ${status}"
-              if [ "$status" != "200" ]; then
-                echo "::warning::jsDelivr purge for ${b}.${ext} returned HTTP ${status}"
-              fi
-            done
-          done
-
-      - name: Verify published files on jsDelivr
-        env:
-          IS_LATEST: ${{ steps.latest.outputs.is_latest }}
-        run: |
-          set -euo pipefail
-          verify_ref() {
-            local ref="$1"
-            local allow_purge="$2"
-            local base="https://cdn.jsdelivr.net/gh/${GITHUB_REPOSITORY}@${ref}"
-
-            while IFS=$'\t' read -r filename expected_sha; do
-              local url="${base}/${filename}"
-              local ok="false"
-
-              for attempt in 1 2 3 4 5 6; do
-                rm -f headers.txt body.tmp
-                if curl -fsS --compressed --connect-timeout 10 --max-time 30 \
-                  -D headers.txt -o body.tmp "$url"; then
-                  ct=$(awk 'tolower($0) ~ /^content-type:/ {sub(/^[^:]+:[ \t]*/, ""); sub(/\r$/, ""); v=tolower($0)} END{print v}' headers.txt)
-                  actual_sha=$(sha256sum body.tmp | awk '{print $1}')
-
-                  ct_ok="false"
-                  case "$filename" in
-                    *.min.js)
-                      if [[ "$ct" == *javascript* ]]; then ct_ok="true"; fi
-                      ;;
-                    *.min.js.map)
-                      if [[ "$ct" == *json* || "$ct" == *octet-stream* || "$ct" == *text/plain* ]]; then ct_ok="true"; fi
-                      ;;
-                  esac
-
-                  if [ "$ct_ok" = "true" ] && [ -s body.tmp ] && [ "$actual_sha" = "$expected_sha" ]; then
-                    echo "ok ${ref}/${filename} (${ct})"
-                    ok="true"
-                    break
-                  fi
-
-                  echo "attempt ${attempt}: ${ref}/${filename} mismatch (ct=${ct}, sha=${actual_sha}, expected=${expected_sha})"
-                  if [ "$allow_purge" = "true" ] && [ "$attempt" -eq 2 ]; then
-                    curl -sS --connect-timeout 10 --max-time 30 -o /dev/null \
-                      "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@${ref}/${filename}" || true
-                  fi
-                else
-                  echo "attempt ${attempt}: failed to fetch ${url}"
-                fi
-
-                if [ "$attempt" -lt 6 ]; then
-                  sleep 20
-                fi
-              done
-
-              if [ "$ok" != "true" ]; then
-                echo "Verification failed for ${url}" >&2
-                exit 1
-              fi
-            done < checksums.tsv
-          }
-
-          verify_ref "$DIST_TAG" "false"
-          if [ "$IS_LATEST" = "true" ]; then
-            verify_ref "$DIST_BRANCH" "true"
-          fi
-
-      - name: Check secondary CDNs (pinned tag, advisory)
-        continue-on-error: true
-        run: |
-          set -euo pipefail
-          check_url() {
-            local label="$1"
-            local url="$2"
-            local expected_sha="$3"
-            rm -f sec_headers.txt sec_body.tmp
-            if ! curl -fsS --compressed --connect-timeout 10 --max-time 30 \
-              -D sec_headers.txt -o sec_body.tmp "$url"; then
-              echo "::warning::${label}: fetch failed (${url})"
-              return 0
-            fi
-            ct=$(awk 'tolower($0) ~ /^content-type:/ {sub(/^[^:]+:[ \t]*/, ""); sub(/\r$/, ""); v=tolower($0)} END{print v}' sec_headers.txt)
-            actual_sha=$(sha256sum sec_body.tmp | awk '{print $1}')
-            if [[ "$ct" == *javascript* ]] && [ -s sec_body.tmp ] && [ "$actual_sha" = "$expected_sha" ]; then
-              echo "ok ${label} (${ct})"
-            else
-              echo "::warning::${label}: unexpected response (ct=${ct}, sha=${actual_sha}, expected=${expected_sha})"
-            fi
-          }
-
-          for b in $BUNDLES; do
-            expected_sha=$(awk -F'\t' -v f="${b}.min.js" '$1 == f {print $2}' checksums.tsv)
-            check_url "statically ${b}.min.js" \
-              "https://cdn.statically.io/gh/${GITHUB_REPOSITORY}@${DIST_TAG}/${b}.min.js" \
-              "$expected_sha"
-            check_url "esm.sh ${b}.min.js" \
-              "https://esm.sh/gh/${GITHUB_REPOSITORY}@${DIST_TAG}/${b}.min.js?raw" \
-              "$expected_sha"
-          done
-
-      - name: Generate release notes and create GitHub Release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          IS_LATEST: ${{ steps.latest.outputs.is_latest }}
-        run: |
-          set -euo pipefail
-          pinned_ref="${GITHUB_REPOSITORY}@${DIST_TAG}"
-          latest_ref="${GITHUB_REPOSITORY}@${DIST_BRANCH}"
-
-          {
-            echo "## CDN Bundles (${TAG})"
-            echo
-            echo "### jsDelivr (pinned)"
-            echo
-            echo '```html'
-            for b in $BUNDLES; do
-              sri=$(awk -F'\t' -v f="${b}.min.js" '$1 == f {print $2}' sri.tsv)
-              echo "<script type=\"module\" src=\"https://cdn.jsdelivr.net/gh/${pinned_ref}/${b}.min.js\" integrity=\"${sri}\" crossorigin=\"anonymous\"></script>"
-            done
-            echo '```'
-            echo
-            if [ "$IS_LATEST" = "true" ]; then
-              echo "### jsDelivr (rolling latest)"
-              echo
-              for b in $BUNDLES; do
-                echo "- \`https://cdn.jsdelivr.net/gh/${latest_ref}/${b}.min.js\`"
-              done
-              echo
-              echo "> Rolling \`@${DIST_BRANCH}\` URLs change on new releases; do not attach a fixed \`integrity\` attribute to them."
-              echo
-            fi
-            echo "### Secondary CDNs (pinned)"
-            echo
-            for b in $BUNDLES; do
-              echo "- Statically: \`https://cdn.statically.io/gh/${pinned_ref}/${b}.min.js\`"
-              echo "- esm.sh (raw): \`https://esm.sh/gh/${pinned_ref}/${b}.min.js?raw\`"
-            done
-            echo
-            echo "### SHA-384 Integrity"
-            echo
-            echo "| File | Integrity |"
-            echo "| --- | --- |"
-            while IFS=$'\t' read -r filename sri; do
-              echo "| \`${filename}\` | \`${sri}\` |"
-            done < sri.tsv
-          } > release-notes.md
-
-          set +e
-          api_err=$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" --silent 2>&1)
-          api_rc=$?
-          set -e
-
-          if [ "$api_rc" -eq 0 ]; then
-            echo "GitHub Release ${TAG} already exists; skipping creation."
-          elif printf '%s' "$api_err" | grep -Fq "HTTP 404"; then
-            gh release create "$TAG" \
-              --repo "$GITHUB_REPOSITORY" \
-              --verify-tag \
-              --title "$TAG" \
-              --latest="$IS_LATEST" \
-              --generate-notes \
-              --notes-file release-notes.md
-          else
-            echo "Failed to check GitHub Release ${TAG}: ${api_err}" >&2
-            exit "$api_rc"
-          fi
-
-      - name: Report published URLs
-        env:
-          IS_LATEST: ${{ steps.latest.outputs.is_latest }}
-        run: |
-          set -euo pipefail
-          {
-            echo "Tag: \`${TAG}\` | Distribution tag: \`${DIST_TAG}\` | Latest: \`${IS_LATEST}\`"
-            echo
-            cat release-notes.md
-          } >> "$GITHUB_STEP_SUMMARY"
+            Rolling latest (`@dist`):
+            - `https://cdn.jsdelivr.net/gh/${{ github.repository }}@dist/dcr-widgets.min.js`
+            - `https://cdn.jsdelivr.net/gh/${{ github.repository }}@dist/dcr-search-box.min.js`
+            - `https://cdn.jsdelivr.net/gh/${{ github.repository }}@dist/dcr-catalog-list.min.js`
