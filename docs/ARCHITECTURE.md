@@ -231,9 +231,9 @@ Three Vite library configs emit standalone ES module bundles into `dist/`:
 
 | Config | Entrypoint | Output | `emptyOutDir` | Purpose |
 | :--- | :--- | :--- | :--- | :--- |
-| `vite.config.ts` | `src/index.ts` | `dist/dcr-widgets.js` | `true` | Full widget suite bundle |
-| `vite.search-box.config.ts` | `src/widgets/search-box/index.ts` | `dist/dcr-search-box.js` | `false` | Standalone `<dcr-search-box>` bundle |
-| `vite.catalog-list.config.ts` | `src/widgets/catalog-list/index.ts` | `dist/dcr-catalog-list.js` | `false` | Standalone `<dcr-catalog-list>` bundle |
+| `vite.config.ts` | `src/index.ts` | `dist/dcr-widgets.min.js` | `true` | Full widget suite bundle |
+| `vite.search-box.config.ts` | `src/widgets/search-box/index.ts` | `dist/dcr-search-box.min.js` | `false` | Standalone `<dcr-search-box>` bundle |
+| `vite.catalog-list.config.ts` | `src/widgets/catalog-list/index.ts` | `dist/dcr-catalog-list.min.js` | `false` | Standalone `<dcr-catalog-list>` bundle |
 
 The two servers (dev and preview) set `cors: true` in `vite.config.ts` for cross-origin embed tests.
 
@@ -325,9 +325,9 @@ dcr-widgets/
 ├── README.md                                         # Suite overview & entry portal
 ├── setup.ts                                          # Vitest @testing-library/jest-dom setup
 ├── tsconfig.json                                     # Strict bundler TypeScript configuration
-├── vite.catalog-list.config.ts                       # Vite ES library build -> dist/dcr-catalog-list.js
-├── vite.config.ts                                    # Vite ES library build -> dist/dcr-widgets.js
-├── vite.search-box.config.ts                         # Vite ES library build -> dist/dcr-search-box.js
+├── vite.catalog-list.config.ts                       # Vite ES library build -> dist/dcr-catalog-list.min.js
+├── vite.config.ts                                    # Vite ES library build -> dist/dcr-widgets.min.js
+├── vite.search-box.config.ts                         # Vite ES library build -> dist/dcr-search-box.min.js
 └── vitest.config.ts                                  # Vitest + jsdom test runner configuration
 ```
 
@@ -342,7 +342,7 @@ corepack yarn install
 # Start the local playground at http://localhost:5174
 corepack yarn dev
 
-# Build all three ES module bundles (dist/dcr-widgets.js, dist/dcr-search-box.js, and dist/dcr-catalog-list.js)
+# Build all three ES module bundles (dist/dcr-widgets.min.js, dist/dcr-search-box.min.js, and dist/dcr-catalog-list.min.js)
 corepack yarn build
 
 # Preview built bundles locally at http://127.0.0.1:4174

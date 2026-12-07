@@ -167,7 +167,7 @@ In vanilla JavaScript or TypeScript, cancel `dcr-select` and `dcr-submit`—or a
 <dcr-search-box id="stock-search"></dcr-search-box>
 
 <script type="module">
-  import "https://dictybase.org/widgets/dcr-search-box.js"
+  import "https://cdn.jsdelivr.net/gh/dictyBase/dcr-widgets@dist/dcr-search-box.min.js"
 
   const widget = document.querySelector("#stock-search")
 

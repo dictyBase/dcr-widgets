@@ -20,10 +20,10 @@ Looking for full catalog browsing, filters, or pairing search with a results lis
 
 ## Quick start
 
-Paste two lines into any HTML page, CMS block, or static site (use `dcr-search-box.js` alone, or `dcr-widgets.js` if you also embed `<dcr-catalog-list>` on the same page):
+Paste two lines into any HTML page, CMS block, or static site (use `dcr-search-box.min.js` alone, or `dcr-widgets.min.js` if you also embed `<dcr-catalog-list>` on the same page):
 
 ```html
-<script type="module" src="https://dictybase.org/widgets/dcr-search-box.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/gh/dictyBase/dcr-widgets@dist/dcr-search-box.min.js"></script>
 
 <dcr-search-box></dcr-search-box>
 ```

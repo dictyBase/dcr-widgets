@@ -23,10 +23,10 @@ Looking for the standalone autocomplete bar? See **[Search Box Guide](SEARCH_BOX
 
 ## Quick start
 
-Cherry-pick `dcr-catalog-list.js` when a page only needs the catalog list, or load `dcr-widgets.js` if you also embed `<dcr-search-box>`:
+Use `dcr-catalog-list.min.js` when a page only needs the catalog list, or load `dcr-widgets.min.js` if you also embed `<dcr-search-box>`:
 
 ```html
-<script type="module" src="https://dictybase.org/widgets/dcr-catalog-list.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/gh/dictyBase/dcr-widgets@dist/dcr-catalog-list.min.js"></script>
 
 <dcr-catalog-list></dcr-catalog-list>
 ```
@@ -48,10 +48,10 @@ Pick whichever layout matches your site—none of these three patterns require w
 
 ### Option 1: Built-in search input (`show-search`)
 
-Use `dcr-catalog-list.js` by itself when the search input belongs directly above the filter pills and results:
+Use `dcr-catalog-list.min.js` by itself when the search input belongs directly above the filter pills and results:
 
 ```html
-<script type="module" src="https://dictybase.org/widgets/dcr-catalog-list.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/gh/dictyBase/dcr-widgets@dist/dcr-catalog-list.min.js"></script>
 
 <dcr-catalog-list
   heading="Dicty Stock Catalog"
@@ -67,10 +67,10 @@ Use `dcr-catalog-list.js` by itself when the search input belongs directly above
 
 ### Option 2: Link a header `<dcr-search-box>` on the same page (`search-box`)
 
-Use `dcr-widgets.js` when `<dcr-search-box>` sits in a top navbar or hero banner and `<dcr-catalog-list>` sits down in `<main>`. Point `search-box` at the search element's CSS selector (just like `<label for="...">`):
+Use `dcr-widgets.min.js` when `<dcr-search-box>` sits in a top navbar or hero banner and `<dcr-catalog-list>` sits down in `<main>`. Point `search-box` at the search element's CSS selector (just like `<label for="...">`):
 
 ```html
-<script type="module" src="https://dictybase.org/widgets/dcr-widgets.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/gh/dictyBase/dcr-widgets@dist/dcr-widgets.min.js"></script>
 
 <header>
   <dcr-search-box id="top-search" size="sm"></dcr-search-box>
@@ -95,19 +95,23 @@ Use `dcr-widgets.js` when `<dcr-search-box>` sits in a top navbar or hero banner
 
 ### Option 3: Two-page handoff via URL query parameters (`sync-url`)
 
-Keep your home page lightweight with only `dcr-search-box.js`, and send `"See all search results"` / `Enter` submissions to a dedicated `/catalog.html` page running `dcr-catalog-list.js`:
+Keep your home page lightweight with only `dcr-search-box.min.js`, and send `"See all search results"` / `Enter` submissions to a dedicated `/catalog.html` page that runs `dcr-catalog-list.min.js`:
+
+**1. `index.html`**
 
 ```html
-<!-- 1. index.html -->
-<script type="module" src="https://dictybase.org/widgets/dcr-search-box.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/gh/dictyBase/dcr-widgets@dist/dcr-search-box.min.js"></script>
 
 <dcr-search-box
   show-hero
   catalog-url-template="/catalog.html?q={query}"
 ></dcr-search-box>
+```
 
-<!-- 2. catalog.html -->
-<script type="module" src="https://dictybase.org/widgets/dcr-catalog-list.js"></script>
+**2. `catalog.html`**
+
+```html
+<script type="module" src="https://cdn.jsdelivr.net/gh/dictyBase/dcr-widgets@dist/dcr-catalog-list.min.js"></script>
 
 <dcr-catalog-list
   sync-url
